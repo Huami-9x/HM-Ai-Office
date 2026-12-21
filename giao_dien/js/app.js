@@ -119,6 +119,7 @@ function App() {
   const p = { tt, lenh, bao, mo_hop, xac_nhan };
   let noi_dung;
   if (trang === "kho_ky_nang") noi_dung = html`<${TrangKhoKyNang} ...${p} />`;  // của cả app, không cần mở dự án
+  else if (trang === "tai_khoan") noi_dung = html`<${TrangTaiKhoan} ...${p} />`;
   else if (!tt.du_an) {
     noi_dung = html`<main class="trang" id="noi-dung"><div class="chao">
       <h1>Chào bạn, mở một dự án để bắt đầu</h1>
@@ -135,7 +136,6 @@ function App() {
   else if (trang === "ky_nang") noi_dung = html`<${TrangKyNang} ...${p} />`;
   else if (trang === "bo_nho") noi_dung = html`<${TrangBoNho} ...${p} />`;
   else if (trang === "kiem_dinh") noi_dung = html`<${TrangKiemDinh} ...${p} />`;
-  else if (trang === "tai_khoan") noi_dung = html`<${TrangTaiKhoan} ...${p} />`;
   else noi_dung = html`<${VanPhong} ...${p} chon_trang=${dat_trang} them_tin_cu=${them_tin_cu} dang_chat=${ref_dang_doc.current}
     mo_chat=${(id) => dong_duoc && ref_dang_doc.current === id ? dat_chat({ ...chat, mo: false }) : mo_chat(id)}
     bo_cuc=${bo_cuc} o_phong=${chat.tab === "phong"}

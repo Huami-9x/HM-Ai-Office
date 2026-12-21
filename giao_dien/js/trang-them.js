@@ -218,7 +218,7 @@ export function TrangTaiKhoan({ tt, lenh, bao }) {
       <table class="bang"><thead><tr><th>Tài khoản</th><th>Trạng thái</th><th>Dự án này</th><th></th></tr></thead>
         <tbody>${kq.claude.map((x) => html`<tr key=${x.ten}>
           <td>${x.nhan}</td><td>${x.mo_ta}</td>
-          <td><input type="radio" name="tk-du-an" aria-label=${"Dùng " + x.nhan + " cho dự án này"} checked=${kq.dang_chon === x.ten}
+          <td><input type="radio" name="tk-du-an" aria-label=${"Dùng " + x.nhan + " cho dự án này"} disabled=${!tt.du_an?.co_git} checked=${kq.dang_chon === x.ten}
             onChange=${() => lenh("du_an_cai_dat", { tai_khoan_claude: x.ten }).then(tai)} /></td>
           <td><button class="nut trong nho" onClick=${() => lenh("dang_nhap", { ai: "claude", ten: x.ten, doi: x.da_dang_nhap }).then((r) => r.ok && bao(r.chu))}>${x.da_dang_nhap ? "Đăng nhập lại" : "Đăng nhập"}</button></td></tr>`)}</tbody></table>
       <div class="hang-so" style="flex-wrap: nowrap">

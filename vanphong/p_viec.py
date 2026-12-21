@@ -55,7 +55,8 @@ class PhanViec:
             return "chờ " + ", ".join(f"#{m}" for m in cho)
         if v["bi_chan_boi"]:
             return ""  # đã khai cần kết quả của việc nào thì chỉ đợi đúng việc đó, không đợi cả giai đoạn trước
-        truoc = [x for x in tat_ca if x["giai_doan"] < v["giai_doan"] and x["trang_thai"] not in ("xong", "huy")]
+        # sửa nhanh (giai đoạn 0) và việc giao thẳng nằm ngoài kế hoạch, không chặn giai đoạn nào
+        truoc = [x for x in tat_ca if 0 < x["giai_doan"] < v["giai_doan"] and not x["giao_thang"] and x["trang_thai"] not in ("xong", "huy")]
         if truoc:
             return f"chờ giai đoạn {min(x['giai_doan'] for x in truoc)} xong"
         return ""
@@ -385,8 +386,6 @@ class PhanViec:
         lenh = self.db.lay_cd("lenh_kiem", {}) or {}
         self.ghi_hoat_dong(v["nguoi"], f"Cổng kiểm tra việc #{ma}…", "dang_chay")
         kq = cong_kiem.chay_cong(v["thu_muc"], tep, ngoai, lenh)
-        if not lenh.get("da_duyet"):
-            kq["phan"].append({"ten": "Lệnh test, kiểm lỗi", "dat": True, "ra": "Chưa đặt (xem Cài đặt dự án)"})
         self.db.sua("viec", "ma", ma, {"cong": kq})
         self._ghi_nhat_ky_viec(ma, f"Cổng kiểm tra việc #{ma}: " + ("đạt" if kq["dat"] else "trượt") + "\n" + cong_kiem.tom_tat(kq))
         if not kq["dat"]:
@@ -626,6 +625,7 @@ class PhanViec:
                              quy_tac=f"Kiểm tra cả phần liên quan trên nhánh chính: chạy `{hong['ten'].split(': ', 1)[-1]}` trước khi báo xong.")
                 return
         self._xong_viec(ma, commit, f"Đã đưa việc #{ma} vào dự án chính.")
+        self.kiem_lenh_kiem()  # việc vừa gộp có thể đã thêm bài test
 
     def _xung_dot(self, v: dict, tep: list):
         """Xung đột: dự án chính đã được hủy gộp. Cập nhật nhánh của việc theo nhánh chính và để nhân viên sửa."""
@@ -652,14 +652,14 @@ class PhanViec:
         self.them_tin("duyet", "he_thong", chu + (f" (commit {commit[:8]})" if commit else ""), den=v["nguoi"], ma_viec=ma,
                       du_lieu={"commit": commit})
         self.khong_tien_trien.pop(ma, None)
-        cung = self.db.nhieu("SELECT trang_thai FROM viec WHERE giai_doan=?", (v["giai_doan"],))
+        cung = self.db.nhieu("SELECT trang_thai FROM viec WHERE giai_doan=? AND giao_thang=0", (v["giai_doan"],))
         if not v["giai_doan"]:  # sửa nhanh: báo cáo bằng tóm tắt có sẵn, không gọi AI thêm lượt nào
             self.the_bao_cao_moi(self.truong_nhom()["ma"], luu=False, ngan=f"Đã sửa xong: {v['tieu_de']}", chu=v["tom_tat"] or chu)
-        elif not dang_thu and all(x["trang_thai"] in ("xong", "huy") for x in cung):
-            con = self.db.mot("SELECT MIN(giai_doan) AS g FROM viec WHERE trang_thai NOT IN ('xong','huy')")
+        elif not v["giao_thang"] and not dang_thu and all(x["trang_thai"] in ("xong", "huy") for x in cung):
+            con = self.db.mot("SELECT MIN(giai_doan) AS g FROM viec WHERE giai_doan>0 AND giao_thang=0 AND trang_thai NOT IN ('xong','huy')")
             self.he_thong(f"Giai đoạn {v['giai_doan']} xong." + (f" Mở giai đoạn {con['g']}." if con and (con["g"] or 0) > v["giai_doan"] else ""))
             self.nen_som_truong_nhom()
-            if not (con and con["g"]) and self.ke_hoach_da_duyet() and not v["giao_thang"]:
+            if not (con and con["g"]) and self.ke_hoach_da_duyet():
                 self.xep_hang(self.truong_nhom()["ma"], 0, f"Giai đoạn {v['giai_doan']} xong, {loi_dan.HET_BUOC}. Đối chiếu với kế hoạch người dùng đã duyệt:\n"
                               "- Còn bước chưa làm: giao ngay các việc của giai đoạn kế bằng giao_viec, không hỏi lại và không chờ người dùng nhắn.\n"
                               "- Kết quả vừa rồi làm kế hoạch phải đổi: hỏi người dùng bằng hoi_nguoi_dung, kèm phương án bạn khuyên.\n"
@@ -687,7 +687,7 @@ class PhanViec:
         thu = [x for x in ds if x["thu"]]
         moi = [x for x in ds if not x["thu"] and x["trang_thai"] == "xong" and x["tep_doi"] and x["ma"] > (thu[-1]["ma"] if thu else 0)]
         if not moi or len(thu) >= 2 or not self.db.lay_cd("thu_giai_doan", True) or \
-                self.db.mot("SELECT 1 AS c FROM viec WHERE giai_doan=? AND trang_thai NOT IN ('xong','huy')", (gd,)):
+                self.db.mot("SELECT 1 AS c FROM viec WHERE giai_doan=? AND giao_thang=0 AND trang_thai NOT IN ('xong','huy')", (gd,)):
             return False
         doi = self.nguoi_thu()
         duoc = [t for t in doi if self._ai_dung_duoc(t["ai"], t["mo_hinh"] or "") or self._ai_thay(t)]
@@ -921,18 +921,29 @@ class PhanViec:
                 self._nen(self._don_thu_muc, v)
         for v in db.nhieu("SELECT ma FROM viec WHERE trang_thai='cho_duyet' AND cong IS NULL"):
             self._nen(self._chay_cong, v["ma"])  # lần trước đóng giữa lúc chạy cổng kiểm tra
+        for v in db.nhieu("SELECT * FROM viec WHERE trang_thai='cho_duyet' AND giao_thang=1 AND ket=0 AND cong IS NOT NULL"):
+            if isinstance(v["cong"], dict) and v["cong"].get("dat") and not any(t["loai"] == "gop" and t.get("viec") == v["ma"] for t in self.ds_the()):  # app tắt giữa lúc gộp: hiện lại thẻ, đã gộp rồi thì việc tự đóng
+                self._nen(self._de_xuat_gop, v["ma"], v["tom_tat"] or v["tieu_de"], [])
         git_viec.git(self.du_an["duong_dan"], "worktree", "prune")
 
     def kiem_lenh_kiem(self):
-        if self.db.lay_cd("lenh_kiem") is not None:
+        """Mở dự án và sau mỗi lần gộp: chưa có lệnh test mà giờ đoán ra được thì hỏi người dùng, mỗi lệnh đoán ra chỉ hỏi một lần."""
+        lk = self.db.lay_cd("lenh_kiem")
+        if lk and lk.get("test"):
             return
         doan = cong_kiem.doan_lenh(self.du_an["duong_dan"])
-        self.db.dat_cd("lenh_kiem", {**doan, "da_duyet": False})
-        self.them_the("lenh_kiem", {"test": doan["test"], "kiem_loi": doan["kiem_loi"]})
+        if lk is not None and (not doan["test"] or doan["test"] == self.db.lay_cd("test_da_hoi")):
+            return
+        self.db.dat_cd("test_da_hoi", doan["test"])
+        if lk is None or not lk.get("da_duyet"):
+            self.db.dat_cd("lenh_kiem", {**doan, "da_duyet": False})
+        self.xoa_the_loai("lenh_kiem")
+        self.them_the("lenh_kiem", {"test": doan["test"], "kiem_loi": (lk or {}).get("kiem_loi") or doan["kiem_loi"]})
 
     def the_lenh_kiem(self, the: dict, d: dict):
         if d.get("chon") == "bo_qua":
-            self.db.dat_cd("lenh_kiem", {"test": "", "kiem_loi": "", "da_duyet": True})
+            if not (self.db.lay_cd("lenh_kiem") or {}).get("da_duyet"):  # đã duyệt từ trước thì giữ nguyên lệnh cũ
+                self.db.dat_cd("lenh_kiem", {"test": "", "kiem_loi": "", "da_duyet": True})
         else:
             self.db.dat_cd("lenh_kiem", {"test": str(d.get("test", "")).strip(), "kiem_loi": str(d.get("kiem_loi", "")).strip(),
                                          "da_duyet": True})

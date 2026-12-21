@@ -92,7 +92,8 @@ def kiem_tra_duong(duong: str | Path):
 
 
 def tao_du_an_moi(thu_muc_cha: str, ten: str) -> str:
-    cha = Path((thu_muc_cha or "").strip().strip('"'))
+    cha = (thu_muc_cha or "").strip().strip('"')
+    cha = Path(cha + "\\" if re.fullmatch("[A-Za-z]:", cha) else cha)  # "C:" không có gạch chéo là thư mục app đang chạy, không phải gốc ổ đĩa
     if not cha.is_dir():
         raise LoiDuAn("Thư mục cha không tồn tại.")
     from .kien_thuc import slug  # kien_thuc cần tệp này nên nạp tại đây

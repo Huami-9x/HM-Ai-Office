@@ -42,7 +42,9 @@ NHAY_CAM = [(ly_do, re.compile(mau, re.I)) for ly_do, mau in (
      r"(?<!\w)\.env\b|(?<![$\w{])env:|\.(?:ssh|aws|npmrc|netrc|pypirc|claude|codex|gemini(?![\\/]+antigravity-cli[\\/]+brain[\\/]))\b|\bid_(?:rsa|ed25519)\b"
      r"|\b(?:passwords?|credentials?|secrets?|api[_-]?keys?|cmdkey|keyring|auth\.json)\b"),
     ("lệnh bị che nội dung",
-     r"\s-e(?:nc|ncodedcommand)?\s+[A-Za-z0-9+/=]{24,}|\b(?:Invoke-Expression|iex|FromBase64String|b64decode)\b"
+     r"\s-e(?:nc|ncodedcommand)?\s+[A-Za-z0-9+/=]{24,}"
+     r"|\b(?:powershell|pwsh)(?:\.exe)?[\"']?(?:\s+[-/](?!(?:f|fi|fil|file|c|co|com|comm|comma|comman|command)\b)\w+(?::\S+)?(?:\s+(?![-/])(?:\"[^\"]*\"|'[^']*'|[^\s;&|\"']+))?)*\s+[-/]e(?:c|n[a-z]*)?(?=[\s:])"  # PowerShell nhận mọi cách viết tắt của -EncodedCommand
+     r"|\b(?:Invoke-Expression|iex|FromBase64String|b64decode)\b"
      r"|(?<!\|)\|\s*(?:sh|bash|powershell|cmd)\b"),
 )]
 NGOAI = re.compile(
@@ -50,8 +52,12 @@ NGOAI = re.compile(
      r"|\b(?:cd|pushd|Set-Location|ls|dir|cat|type|Get-Content|Get-ChildItem)\s+[\"']?(?:[\\/](?:[\s;\"'&|]|$)|[A-Za-z]:)"
      r"|\brm\s(?:[^;&|\n]*\s)?[\"']?/\w*[\"']?\*?(?=[\s;&|]|$)"  # rm -rf /, /c, /tmp
      r"|(?<![\w.:/\\])/(?:[a-z]|tmp|home|etc|usr|mnt|var|root)/|(?<![\w\\])\\\\\w|(?<!\w)~(?=[\\/\s]|$)|\$HOME\b"
-     r"|\$\{?env:(?:USERPROFILE|HOME\w*|APPDATA|LOCALAPPDATA|TEMP|TMP|ProgramFiles|SystemRoot|windir|PUBLIC|OneDrive)\b"
-     r"|%(?:USERPROFILE|APPDATA|LOCALAPPDATA|TEMP|TMP|ProgramFiles|SystemRoot|windir|PUBLIC)%|\bPath\.home\b|\bexpanduser\b|\b(?:HKLM|HKCU|HKEY_\w+)\b", re.I)
+     r"|\$\{?env:(?:USERPROFILE|HOME\w*|APPDATA|LOCALAPPDATA|TEMP|TMP|ProgramFiles|ProgramData|ALLUSERSPROFILE|SystemDrive|SystemRoot|windir|PUBLIC|OneDrive)\b"
+     r"|\b(?:rm|del|erase|rd|rmdir|ri|Remove-Item|move|mv|copy|cp|xcopy|robocopy|Move-Item|Copy-Item|Set-Content|Add-Content|Out-File|New-Item|Clear-Content|Rename-Item"
+     r"|ren|tee|touch|mkdir|md|mklink)(?:/\w+)*\s(?:[^;&|\n]*\s)?[\"']?\\[\w*]"  # del \Users\a, del/q \a: gốc ổ đĩa
+     r"|\b(?:ri|Remove-Item|Move-Item|Copy-Item|Set-Content|Add-Content|Out-File|New-Item|Clear-Content|Rename-Item)\s(?:[^;&|\n]*\s)?[\"']?/[\w*]"  # PowerShell: /Users là gốc ổ đĩa
+     r"|>\s*[\"']?(?:\\|/(?!dev/null))\w[\w-]*[\\/.]"  # chỉ bắt đường dẫn thật, không bắt chuỗi '<p>\n' hay r'>\s+' 
+     r"|%(?:USERPROFILE|HOME\w*|APPDATA|LOCALAPPDATA|TEMP|TMP|(?:Common)?ProgramFiles(?:\(x86\))?|ProgramData|ALLUSERSPROFILE|SystemDrive|SystemRoot|windir|PUBLIC|OneDrive\w*)(?::[^%\s]*)?%|\bPath\.home\b|\bexpanduser\b|\b(?:HKLM|HKCU|HKEY_\w+)\b", re.I)
 # tệp tạm có tên rõ ràng: "$env:TEMP\diag.py", %TEMP%\a.log
 TEP_TAM = re.compile(r"(?:\$\{?env:TE?MP\}?|%TE?MP%)[\\/](?!\.\.)[\w-][\w.\-]*(?![\w.\-*?\\/])", re.I)
 # tệp, thư mục có tên rõ ràng trong thư mục tạm, viết đủ đường dẫn: C:\Users\a\AppData\Local\Temp\x\y.log, /c/Users/..., /tmp/x
@@ -72,7 +78,7 @@ GUI_WEB = re.compile(r"\s(?:(?-i:-d|-F|-T)|--data[\w-]*|--form[\w-]*|--json|--up
                      r"|(?:-X|--request|-Method|--method)[\s=:]*[\"']?(?:POST|PUT|PATCH|DELETE)", re.I)
 TAI_WEB = re.compile(r"\b(?:curl|wget|Invoke-WebRequest|Invoke-RestMethod|iwr|irm)\b", re.I)
 # mức 3 của nút gạt "Tự duyệt": thư mục hệ thống thì khóa; tắt chương trình thì Trợ lý xét được; script tự tải tệp về thì khóa
-HE_THONG = re.compile(r"Windows\b|System32|Program Files|ProgramData|AppData[\\/]+Roaming[\\/]+Microsoft|\b(?:HKLM|HKCU|HKEY_\w+)\b|\$\{?env:(?:SystemRoot|windir|ProgramFiles)|%(?:SystemRoot|windir|ProgramFiles)%", re.I)
+HE_THONG = re.compile(r"Windows\b|System32|Program Files|ProgramData|AppData[\\/]+Roaming[\\/]+Microsoft|\b(?:HKLM|HKCU|HKEY_\w+)\b|\$\{?env:(?:SystemRoot|windir|ProgramFiles)|%(?:SystemRoot|windir|(?:Common)?ProgramFiles(?:\(x86\))?|ALLUSERSPROFILE)(?::[^%\s]*)?%", re.I)
 CHAY_EXE = re.compile(r"""(?:^|(?<=[;&|\n]))\s*&?\s*["'][^"'\n]*\.exe["']""", re.I)  # chạy Chrome trong Program Files để chụp ảnh không phải là ghi vào đó
 # chỉ xem cài đặt máy, không đổi gì (netsh wlan thì không: nó hiện được mật khẩu wifi)
 XEM_MAY = re.compile(r"\b(?:sc(?:\.exe)?\s+(?:query|queryex|qc)\b|schtasks(?:\.exe)?\s+/query\b|netsh\s+(?!wlan\b)[\w \t]*?\bshow\b)", re.I)

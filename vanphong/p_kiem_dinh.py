@@ -2,7 +2,6 @@
 (chỉ đọc, phiên mới, không biết chuyện của đội), rồi trưởng nhóm kiểm định (khác hãng với trưởng nhóm dự án) gộp lỗi."""
 
 import re
-import threading
 import time
 import unicodedata
 
@@ -93,9 +92,7 @@ class PhanKiemDinh:
         self._nen(self._kd_chay, id_, ai)
 
     def _kd_chay(self, id_: int, ai: list[str]):
-        th = [threading.Thread(target=self._kd_ra, args=(id_, a), daemon=True) for a in ai]
-        for x in th:
-            x.start()
+        th = [self._nen(self._kd_ra, id_, a) for a in ai]
         for x in th:
             x.join()
         self._kd_gop(id_)
@@ -383,9 +380,7 @@ class PhanKiemDinh:
             ai = next((a for a in x["nguoi_tim"].split(", ") if a in con), con[0] if con else "")
             if ai:
                 theo_ai.setdefault(ai, []).append(x)
-        th = [threading.Thread(target=self._kd_kiem_lai_mot, args=(ai, ds), daemon=True) for ai, ds in theo_ai.items()]
-        for x in th:
-            x.start()
+        th = [self._nen(self._kd_kiem_lai_mot, ai, ds) for ai, ds in theo_ai.items()]
         for x in th:
             x.join()
         if not theo_ai:

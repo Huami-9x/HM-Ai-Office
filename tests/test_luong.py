@@ -247,6 +247,22 @@ class LuongChinh(NenLuong):
         v2 = next(x for x in self.vp.xem_viec() if x["ma"] == 2)
         self.assertIn("giai đoạn 1", v2["chua_mo"])
 
+    def test_viec_ngoai_ke_hoach_khong_chan_giai_doan(self):
+        os.environ["GIA_TN"] = "cho"
+        nen = {"ket": 0, "bi_chan_boi": [], "trang_thai": "dang_lam", "giao_thang": 0}
+        v = {**nen, "ma": 9, "giai_doan": 2, "trang_thai": "cho_lam"}
+        chua_mo = lambda **x: self.vp._ly_do_chua_mo(v, [v, {**nen, "ma": 1, **x}])
+        self.assertEqual(chua_mo(giai_doan=0), "", "sửa nhanh")
+        self.assertEqual(chua_mo(giai_doan=1, giao_thang=1), "", "việc giao thẳng")
+        self.assertIn("giai đoạn 1", chua_mo(giai_doan=1))
+
+    def test_app_tat_giua_luc_gop_viec_giao_thang_thi_hien_lai_the(self):
+        self.lenh("gui_tin", den="laptrinh1", noi_dung="Thêm hàm chia")
+        gop = self.cho(lambda: self.the("gop", viec=1), mo_ta="thẻ gộp")
+        self.vp.xoa_the(gop["id"])  # the_gop xóa thẻ rồi mới gộp
+        self.lenh("mo_du_an", duong_dan=str(self.da))
+        self.cho(lambda: self.the("gop", viec=1), mo_ta="thẻ hiện lại")
+
     def test_chi_doi_dung_viec_can_ket_qua(self):
         self.lenh("them_thanh_vien", ten="Lập trình 2", vai="Lập trình", ai="antigravity")
         tao = lambda nguoi, tep, gd, doi=(): self.vp.tao_viec(nguoi, tep, "x", [], [tep], gd, list(doi))

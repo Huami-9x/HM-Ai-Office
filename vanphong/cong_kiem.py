@@ -9,6 +9,7 @@ import subprocess
 from pathlib import Path
 
 from .tien_ich import KHONG_HIEN_CUA_SO, TREN_WINDOWS
+from .tien_trinh import ViecNhom
 
 THOI_HAN_GIAY = 600
 
@@ -20,7 +21,7 @@ def doan_lenh(du_an: str) -> dict:
     pkg = p / "package.json"
     if pkg.exists():
         try:
-            sc = (json.loads(pkg.read_text("utf-8")).get("scripts") or {})
+            sc = (json.loads(pkg.read_text("utf-8-sig")).get("scripts") or {})
         except (ValueError, OSError):
             sc = {}
         if "test" in sc and "no test specified" not in str(sc["test"]):
@@ -56,15 +57,23 @@ def chay_lenh_shell(lenh: str, cwd: str, thoi_gian: float = THOI_HAN_GIAY) -> tu
     """Lệnh người dùng đã duyệt, chạy qua cmd (Windows) hoặc sh."""
     # Windows: truyền nguyên chuỗi; /s bỏ cặp ngoặc kép ngoài cùng nên lệnh của người dùng giữ nguyên dấu ngoặc
     ts = f'cmd /d /s /c "{lenh}"' if TREN_WINDOWS else ["sh", "-c", lenh]
+    nhom = ViecNhom()  # quá giờ phải tắt cả cây: chỉ tắt cmd thì lệnh test còn chạy, giữ ống ra và app đứng đợi
     try:
-        kq = subprocess.run(ts, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                            timeout=thoi_gian, stdin=subprocess.DEVNULL, creationflags=KHONG_HIEN_CUA_SO)
-        ra = ((kq.stdout or "") + (kq.stderr or "")).strip()
-        return kq.returncode, ra[-3000:]
-    except subprocess.TimeoutExpired:
-        return -1, f"Quá {int(thoi_gian // 60)} phút, đã dừng."
+        p = subprocess.Popen(ts, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8",
+                             errors="replace", stdin=subprocess.DEVNULL, creationflags=KHONG_HIEN_CUA_SO)
+        da_gan = nhom.gan(p)
+        try:
+            ra, loi = p.communicate(timeout=thoi_gian)
+        except subprocess.TimeoutExpired:
+            if not (da_gan and nhom.tat()):
+                p.kill()
+            p.communicate()
+            return -1, f"Quá {int(thoi_gian // 60)} phút, đã dừng."
+        return p.returncode, (ra + loi).strip()[-3000:]
     except OSError as e:
         return -1, str(e)
+    finally:
+        nhom.dong()
 
 
 def chay_cong(cwd: str, tep_doi: list[str], tep_ngoai: list[str], lenh: dict) -> dict:
@@ -81,11 +90,16 @@ def chay_cong(cwd: str, tep_doi: list[str], tep_ngoai: list[str], lenh: dict) ->
                 phan.append({"ten": f"{ten}: {lenh[k]}", "dat": ma == 0, "ra": ra[-1500:]})
                 if ma != 0:
                     break
+    if not (lenh.get("da_duyet") and lenh.get("test")):
+        # không chặn việc (dự án không phải phần mềm cũng qua đây), nhưng không được hiện như đã kiểm
+        phan.append({"ten": "Chưa có lệnh test: phần này chưa được chạy thử tự động (đặt trong Cài đặt dự án)",
+                     "dat": True, "chua_kiem": True, "ra": ""})
     return {"dat": all(x["dat"] for x in phan), "phan": phan, "tep_ngoai": [], "tep_doi": tep_doi}
 
 
 def tom_tat(kq: dict) -> str:
     dong = []
     for x in kq.get("phan", []):
-        dong.append(("✅ " if x["dat"] else "❌ ") + x["ten"] + ("" if x["dat"] else f"\n{x['ra']}"))
+        dau = "⚠ " if x.get("chua_kiem") else "✅ " if x["dat"] else "❌ "
+        dong.append(dau + x["ten"] + ("" if x["dat"] else f"\n{x['ra']}"))
     return "\n".join(dong)

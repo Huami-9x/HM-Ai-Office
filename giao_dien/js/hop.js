@@ -445,7 +445,7 @@ export function HopNhatKy({ tt, ma, tieu_de, dong }) {
 export function HopBaoCao({ tt, moc, dong }) {
   const [kq, dat] = useState(null);
   useEffect(() => { goi("bao_cao_ke_hoach", { moc }).then(dat); }, []);
-  const k = cac_ke_hoach(tt).find((x) => x.moc === moc), bc = kq && kq.bao_cao, ds = k.viec.filter((v) => v.trang_thai === "xong");
+  const k = cac_ke_hoach(tt).find((x) => x.moc === moc) || { viec: [] }, bc = kq && kq.bao_cao, ds = k.viec.filter((v) => v.trang_thai === "xong");
   const viec = (loc) => ds.filter(loc).map((v) => html`<li key=${v.ma}><b>#${v.ma} ${v.tieu_de}</b> <small>${ten_nguoi(tt, v.nguoi)}</small>${v.tom_tat && html`<p>${chu_dep(v.tom_tat)}</p>`}</li>`);
   const sua = viec((v) => !v.giai_doan), lam = viec((v) => v.giai_doan);
   return html`<${Hop} tieu_de=${bc ? bc.ngan : "Báo cáo: " + (k.ten || "kế hoạch")} dong=${dong} rong=${true}>

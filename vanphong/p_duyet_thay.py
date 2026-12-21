@@ -47,7 +47,7 @@ class PhanDuyetThay:
         if the["loai"] == "gop":
             ten = f"đưa việc #{the['viec']} “{the['tieu_de']}” vào dự án chính"
         try:
-            tep = tep_lien_quan(the["lenh"], the["thu_muc"]) if the.get("lenh") else []
+            tep = tep_lien_quan(the["lenh"], the.get("noi_chay") or the["thu_muc"]) if the.get("lenh") else []
             duoc, vi_sao, tra_loi = self._chon_khuyen_dung(the) if the["loai"] == "hoi" else self._tro_ly_doc(the, tep)
             if duoc is None:  # hết lượt: giữ thẻ, 1 phút nữa xem lại
                 self.the_thay[the["id"]] = time.monotonic()
@@ -58,7 +58,7 @@ class PhanDuyetThay:
             if duoc:
                 if not self._vang() or self.tam_dung or self.muc_tu_duyet() != TRO_LY or not self.lay_the(the["id"]):
                     return  # người dùng vừa quay lại: để họ quyết, vắng tiếp thì xét lại
-                if tep != (tep_lien_quan(the["lenh"], the["thu_muc"]) if the.get("lenh") else []):
+                if tep != (tep_lien_quan(the["lenh"], the.get("noi_chay") or the["thu_muc"]) if the.get("lenh") else []):
                     duoc, vi_sao = False, "script vừa đổi trong lúc Trợ lý đang đọc"
             if duoc:
                 try:
@@ -94,10 +94,7 @@ class PhanDuyetThay:
         def het(a, mh):
             kl = self.khoa_luot(a, mh)
             return self.so_luot.bi_chan(kl) or self.so_luot.lay(kl).get("tinh_tien") or not self.gioi_han.cho_phep(a)[0]
-        dung = [x for x in [(ai, self.cd["tro_ly_mo_hinh"], self.cd["tro_ly_muc_nghi"])] + [(dp, "", "")] * bool(dp) if not het(*x[:2])]
         het_luot = None, f"{' và '.join(self.ten_ai(a) for a in (ai, dp) if a)} của Trợ lý đang hết lượt", {}
-        if not dung:
-            return het_luot
         if sum(len(x) for _, x in tep) > 120000:
             return False, "script quá dài để Trợ lý đọc hết", {}
         du_an = self.du_an["duong_dan"]
@@ -112,7 +109,9 @@ class PhanDuyetThay:
             tin += (f"Thẻ: {the['ngan']}\n```\n{the.get('chi_tiet') or ''}\n```\n"
                     + "".join(f"\nNội dung {ten}:\n```\n{nd}\n```\n" for ten, nd in tep))
         cwd = the.get("thu_muc") or du_an
-        for a, mo_hinh, muc in dung:
+        for a, mo_hinh, muc in [(ai, self.cd["tro_ly_mo_hinh"], self.cd["tro_ly_muc_nghi"])] + [(dp, "", "")] * bool(dp):
+            if het(a, mo_hinh):  # hỏi là trừ một lượt mỗi giờ, nên tới lượt AI nào mới hỏi AI đó
+                continue
             kq = self._mot_luot(a, cwd, loi_dan.DUYET_THAY, tin, "chi_doc", self._chinh_sach_chi_doc(cwd), 120, mo_hinh=mo_hinh, muc_nghi=muc)
             m = XET.findall(kq.get("van_ban") or "")
             if m or not self.so_luot.bi_chan(self.khoa_luot(a, mo_hinh)):

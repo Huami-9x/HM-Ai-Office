@@ -7,8 +7,10 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 GOC = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(GOC))
@@ -255,6 +257,61 @@ class LoiTest(NenTang):
         self.assertEqual(the["test"], "python -B -m unittest discover -s tests")
         self.loi.xu_ly("tra_loi_the", {"id": the["id"], "chon": "duyet", "test": "python -B -m unittest", "kiem_loi": ""})
         self.assertEqual(self.loi.db.lay_cd("lenh_kiem")["da_duyet"], True)
+
+    def test_chua_co_test_thi_cong_bao_chua_kiem_khong_bao_dat(self):
+        from vanphong import cong_kiem
+        for lenh in ({}, {"da_duyet": True, "test": "", "kiem_loi": ""}, {"da_duyet": False, "test": "npm test"}):
+            kq = cong_kiem.chay_cong(".", ["a.py"], [], lenh)
+            chu = cong_kiem.tom_tat(kq)
+            self.assertTrue(kq["dat"], "không chặn việc")
+            self.assertIn("⚠ Chưa có lệnh test", chu)
+            self.assertNotIn("✅ Lệnh test", chu)
+
+    def test_lenh_test_qua_gio_thi_tat_ca_tien_trinh_con(self):
+        from vanphong import cong_kiem
+        dau = time.monotonic()
+        ma, ra = cong_kiem.chay_lenh_shell(f'"{sys.executable}" -c "import time; print(1, flush=True); time.sleep(12)"', str(self.goc), thoi_gian=1.5)
+        self.assertEqual((ma, "đã dừng" in ra), (-1, True))
+        self.assertLess(time.monotonic() - dau, 8, "không đợi tiến trình con chạy hết")
+
+    def test_tao_du_an_o_goc_o_dia(self):
+        with mock.patch.object(Path, "mkdir", autospec=True) as tao, mock.patch.object(Path, "write_text"), mock.patch.object(du_an, "khoi_tao_git"):
+            self.assertEqual(du_an.tao_du_an_moi("C:", "thu goc o dia"), "C:\\thu-goc-o-dia")
+        tao.assert_called_once_with(Path("C:/thu-goc-o-dia"))
+
+    def test_mo_dang_nhap_khi_duong_dan_co_dau_cach(self):
+        from vanphong import tai_khoan
+        p = self.goc / "Nguyen Van A"
+        p.mkdir()
+        (p / "claude.cmd").write_text(f'@echo %1 %2>>"{self.goc}\\ra.txt"\n', "utf-8")
+        that = subprocess.Popen
+        with mock.patch.object(tai_khoan.subprocess, "Popen") as mo:
+            tai_khoan.mo_cua_so_dang_nhap("claude", {"claude": [str(p / "claude.cmd")]}, doi=True)
+        that(mo.call_args[0][0].replace(" /k ", " /c "), creationflags=0x08000000, stdout=subprocess.DEVNULL).wait(20)
+        self.assertEqual((self.goc / "ra.txt").read_text("utf-8").split("\n")[:2], ["auth logout", "auth login"])
+
+    def test_doan_lenh_khi_package_json_co_bom(self):
+        from vanphong import cong_kiem
+        (self.goc / "package.json").write_text('\ufeff{"scripts": {"test": "vitest run"}}', "utf-8")
+        self.assertEqual(cong_kiem.doan_lenh(str(self.goc))["test"], "npm test")
+
+    def test_co_test_sau_nay_thi_doan_lai_va_hoi_mot_lan(self):
+        p = self.du_an_git()
+        self.loi.xu_ly("mo_du_an", {"duong_dan": str(p)})
+        the = next(t for t in self.loi.ds_the() if t["loai"] == "lenh_kiem")
+        self.assertEqual(the["test"], "", "dự án trống: chưa đoán được")
+        self.loi.xu_ly("du_an_cai_dat", {"lenh_kiem": {"test": "", "kiem_loi": "ruff check ."}})
+        self.loi.kiem_lenh_kiem()
+        self.assertIsNone(next((t for t in self.loi.ds_the() if t["loai"] == "lenh_kiem"), None), "chưa có test thì không hỏi lại")
+        (p / "tests").mkdir()
+        (p / "tests" / "test_a.py").write_text("", "utf-8")
+        self.loi.kiem_lenh_kiem()
+        the = next(t for t in self.loi.ds_the() if t["loai"] == "lenh_kiem")
+        self.assertEqual((the["test"], the["kiem_loi"]), ("python -B -m unittest discover -s tests", "ruff check ."))
+        self.loi.xu_ly("tra_loi_the", {"id": the["id"], "chon": "bo_qua"})
+        self.assertEqual(self.loi.db.lay_cd("lenh_kiem")["kiem_loi"], "ruff check .", "bỏ qua không xóa lệnh đã duyệt")
+        self.loi.kiem_lenh_kiem()
+        self.assertIsNone(next((t for t in self.loi.ds_the() if t["loai"] == "lenh_kiem"), None), "đã hỏi lệnh này rồi")
 
 
 class MayChuTest(NenTang):

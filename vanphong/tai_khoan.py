@@ -103,9 +103,10 @@ def mo_cua_so_dang_nhap(ai: str, cau_hinh_lenh: dict, env: dict | None = None, d
     else:
         chuoi = f"{lenh} logout & {lenh} login" if doi else f"{lenh} login"
     if TREN_WINDOWS:
-        subprocess.Popen(["cmd", "/c", "start", "Dang nhap", "cmd", "/k",
-                          f"echo Dang nhap {ai}... & {chuoi} & echo. & echo Xong. Dong cua so nay roi bam 'Kiem tra lai' trong app."],
-                         env=dict(os.environ, **(env or {})))
+        # truyền nguyên chuỗi: truyền danh sách thì dấu " quanh đường dẫn có dấu cách bị đổi thành \\", cmd không hiểu
+        subprocess.Popen(f'cmd /d /s /k "title Dang nhap & echo Dang nhap {ai}... & {chuoi} & echo. '
+                         "& echo Xong. Dong cua so nay roi bam 'Kiem tra lai' trong app.\"",
+                         env=dict(os.environ, **(env or {})), creationflags=subprocess.CREATE_NEW_CONSOLE)
     else:
         subprocess.Popen([sys.executable, "-c", "print('Hay chay: " + chuoi.replace("'", "") + "')"], env=dict(os.environ, **(env or {})))
     return "Đã mở cửa sổ đăng nhập. Đăng nhập trên trình duyệt, đóng cửa sổ đó rồi bấm “Kiểm tra lại”."

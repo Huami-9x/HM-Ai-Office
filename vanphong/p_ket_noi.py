@@ -514,7 +514,7 @@ class PhanKetNoi:
 
     # ---------- sự kiện từ kết nối ----------
     def kn_phien(self, kn, ma: str):
-        if getattr(kn, "loai", "") != "thuong" or not ma or not self.db:
+        if getattr(kn, "loai", "") != "thuong" or not ma or not self.db or kn.da_dung:  # kết nối đã đóng không ghi đè phiên mới
             return
         cu = self.db.mot("SELECT tong_token, dem_truoc, luc_cuoi FROM phien WHERE thanh_vien=? AND ma_viec=?", (kn.ma_tv, kn.ma_viec))
         self.db.chay("INSERT OR REPLACE INTO phien VALUES (?,?,?,?,?,?,?,?,?,?)",
@@ -1067,7 +1067,7 @@ class PhanKetNoi:
                 lenh = str(dv.get("command") or "")
                 if GIT_DOI_KHO.search(lenh):
                     return "tu_choi", "Không chạy lệnh git làm đổi kho. App tự commit khi bạn báo xong, và chỉ app mới gộp."
-                if getattr(kn, "chi_hoi", 0) != 2 and ("lenh:" + lenh in luon or kn.ma_viec and lenh.strip() in self.lenh_da_duyet()):
+                if self._chi_hoi_cho(kn, lenh) and ("lenh:" + lenh in luon or kn.ma_viec and lenh.strip() in self.lenh_da_duyet()):
                     return "cho_phep", ""
                 ly_do = str(yc.get("ly_do") or dv.get("description") or "")[:500]
                 duoc, vi_sao = self._xet_lenh(kn, t, lenh, ly_do)
@@ -1094,19 +1094,19 @@ class PhanKetNoi:
         if GIT_DOI_KHO.search(chi_tiet):
             return "tu_choi", "Không chạy lệnh git làm đổi kho."
         khoa_luon = f"acp:{yc.get('ngan', '')}\n{chi_tiet}"  # có tên công cụ: chi tiết trống không được mở cho mọi công cụ
-        if getattr(kn, "chi_hoi", 0) != 2 and (khoa_luon in luon or kn.ma_viec and str(ri.get("CommandLine") or "").strip() in self.lenh_da_duyet()
-                                 and trong(str(ri.get("Cwd") or kn.cwd), kn.cwd)):
+        lenh = next((str(ri[k]) for k in ("CommandLine", "command", "commandLine", "cmd") if ri.get(k)), "")
+        noi, vi_sao = str(ri.get("Cwd") or ri.get("cwd") or ""), ""
+        trong_viec = trong(self._noi_chay(kn, noi), kn.cwd)
+        if self._chi_hoi_cho(kn, lenh) and (khoa_luon in luon or kn.ma_viec and lenh.strip() in self.lenh_da_duyet() and trong_viec):
             return "cho_phep", ""
-        lenh, vi_sao = str(ri.get("CommandLine") or ri.get("command") or ""), ""
         if lenh and yc.get("kind") == "execute":
-            duoc, vi_sao = self._xet_lenh(kn, t, lenh, str(ri.get("toolSummary") or "")[:500], str(ri.get("Cwd") or ri.get("cwd") or ""))
+            duoc, vi_sao = self._xet_lenh(kn, t, lenh, str(ri.get("toolSummary") or "")[:500], noi)
             if duoc:
                 return duoc, ""
-        noi = str(ri.get("Cwd") or ri.get("cwd") or "")
         return self._hoi_the(kn, t, {"loai": "quyen", "ngan": f"{t['ten']} (Antigravity): {yc.get('ngan', '')}",
-                                     "lenh": lenh, "thu_muc": kn.cwd, "khoa": self._khoa_cung(kn, t, lenh, noi) if lenh else "",
+                                     "lenh": lenh, "thu_muc": self._noi_chay(kn, noi) if trong_viec else kn.cwd, "noi_chay": self._noi_chay(kn, noi), "khoa": self._khoa_cung(kn, t, lenh, noi) if lenh else "",
                                      "chi_tiet": chi_tiet[:4000] + vi_sao, "khoa_luon": khoa_luon,
-                                     "tu_duoc": self._lenh_tu_duoc(kn, t, lenh, str(ri.get("Cwd") or ri.get("cwd") or "")) if lenh
+                                     "tu_duoc": self._chi_hoi_cho(kn, lenh) and self._lenh_tu_duoc(kn, t, lenh, noi) if lenh
                                      else yc.get("kind") == "fetch" or self._tim_thuong(tc),
                                      "co_luon": yc.get("kind") not in ("edit", "delete", "move"),  # không rõ sửa tệp nào
                                      "nhan_luon": "Luôn cho phép lệnh này"})
@@ -1117,25 +1117,35 @@ class PhanKetNoi:
         chu = json.dumps(tc.get("rawInput") or {}, ensure_ascii=False).replace("\\\\", "\\")
         return bool(AGY_TIM.fullmatch(str(tc.get("name") or ""))) and not RIENG_TU.search(chu) and not dung_mat_khau(chu)
 
+    def _chi_hoi_cho(self, kn, lenh: str) -> bool:
+        """Lệnh đã "Luôn cho phép" có được chạy luôn không: lượt Chỉ hỏi thì không cho xóa, ghi tệp; Trợ lý hỏi thăm thì phải xét lại hết."""
+        ch = getattr(kn, "chi_hoi", 0)
+        return not ch or ch != 2 and not (XOA.search(lenh) or self._co_ghi(lenh))
+
+    @staticmethod
+    def _noi_chay(kn, cwd: str) -> str:
+        """Thư mục lệnh thật sự chạy: tên script trong lệnh tính từ đây."""
+        return os.path.join(kn.cwd, cwd) if cwd else kn.cwd
+
     @staticmethod
     def _co_ghi(lenh: str) -> bool:
         return bool(GHI.search(re.sub(r"\d?>&\d|\d?>\s*(?:\$null|nul|/dev/null)\b", "", lenh, flags=re.I)))
 
     def _lenh_tu_duoc(self, kn, t: dict, lenh: str, cwd: str = "") -> bool:
         """Lệnh mà nút gạt "Tự duyệt" cho chạy luôn. App chỉ đọc mặt chữ của lệnh và script mà lệnh gọi thẳng."""
-        return not self._dung_cam(kn, t, lenh) and tu_duyet_duoc(lenh, kn.cwd, cwd)
+        return not self._dung_cam(kn, t, lenh, cwd=cwd) and tu_duyet_duoc(lenh, kn.cwd, cwd)
 
     def _khoa_cung(self, kn, t: dict, lenh: str, cwd: str = "") -> str:
         """Mức 3: việc chỉ người dùng được bấm, dù họ vắng bao lâu. Trả về lý do, rỗng là Trợ lý xét được."""
-        if self._dung_cam(kn, t, lenh, tro_ly_doc=True):
+        if self._dung_cam(kn, t, lenh, tro_ly_doc=True, cwd=cwd):
             return "đụng kho git, dữ liệu của app, tệp hệ thống hoặc thanh toán"
-        return khoa_cung(lenh, kn.cwd, cwd, tep_lien_quan(lenh, kn.cwd))
+        return khoa_cung(lenh, kn.cwd, cwd, tep_lien_quan(lenh, self._noi_chay(kn, cwd)))
 
     def _duoc_luon(self, tu_duoc: bool, khoa: str) -> bool:
         muc = self.muc_tu_duyet()
         return tu_duoc and (muc == BAT or muc == TRO_LY and not khoa)
 
-    def _dung_cam(self, kn, t: dict, lenh: str, tro_ly_doc: bool = False) -> bool:
+    def _dung_cam(self, kn, t: dict, lenh: str, tro_ly_doc: bool = False, cwd: str = "") -> bool:
         sua = XOA.search(lenh) or self._co_ghi(lenh)
         if sua and re.search(r"\.git(?![\w-])", lenh):
             return True
@@ -1144,7 +1154,7 @@ class PhanKetNoi:
         dung_app = XOA.search(lenh) or ghi_vao if tro_ly_doc else XOA.search(lenh) or ghi_vao or self._co_ghi(lenh.replace(">", " "))
         if t["la_truong_nhom"] and (dung_app and ".van-phong-ai" in lenh or XOA.search(lenh) and re.search(r"[*]|\s\.[\\/]?(?:\s|$)", lenh)):
             return True  # ở dự án chính: đừng đụng dữ liệu của app hay xóa cả loạt tệp
-        return any(NGUY_SCRIPT.search(nd) for _, nd in tep_lien_quan(lenh, kn.cwd))
+        return any(NGUY_SCRIPT.search(nd) for _, nd in tep_lien_quan(lenh, self._noi_chay(kn, cwd)))
 
     def _xet_lenh(self, kn, t: dict, lenh: str, ly_do: str, cwd: str = "") -> tuple[str, str]:
         """Lệnh của nhân viên và của trưởng nhóm: ("cho_phep" | "tu_choi", "") nếu quyết được, không thì ("", câu nói vì sao phải hỏi người dùng)."""
@@ -1171,7 +1181,7 @@ class PhanKetNoi:
         if loai == "thuong":
             kn.bat_dau_duyet()
             try:
-                duoc, vi_sao = self._truong_nhom_xet(kn, t, v, lenh, ly_do)
+                duoc, vi_sao = self._truong_nhom_xet(kn, t, v, lenh, ly_do, cwd)
             finally:
                 kn.het_duyet()
             if not self.db or kn.bi_dung or kn.da_dung:  # người dùng dừng trong lúc chờ: đừng hiện thẻ nữa
@@ -1182,9 +1192,10 @@ class PhanKetNoi:
                 return "cho_phep", ""
         return "", f"\n\nVì sao cần bạn quyết: {vi_sao}"
 
-    def _truong_nhom_xet(self, kn, t: dict, v: dict, lenh: str, ly_do: str) -> tuple[bool, str]:
+    def _truong_nhom_xet(self, kn, t: dict, v: dict, lenh: str, ly_do: str, cwd: str = "") -> tuple[bool, str]:
         """Trưởng nhóm đọc lệnh trong một lượt riêng, không chen vào lượt đang chạy của trưởng nhóm."""
-        tep = tep_lien_quan(lenh, kn.cwd)
+        noi = self._noi_chay(kn, cwd)
+        tep = tep_lien_quan(lenh, noi)
         khoa = (v["ma"], lenh, tuple(tep))  # script đổi nội dung thì xét lại
         if khoa in self.lenh_tn_duyet:
             return True, ""
@@ -1207,7 +1218,7 @@ class PhanKetNoi:
         if len(m) != 1 or not self.db:
             return False, "trưởng nhóm chưa xem được lệnh này"
         dap, vi_sao = m[0][0], m[0][1][:400]
-        if dap == "DUYET" and tep != tep_lien_quan(lenh, kn.cwd):
+        if dap == "DUYET" and tep != tep_lien_quan(lenh, noi):
             return False, "script vừa đổi trong lúc trưởng nhóm đang đọc"
         self._ghi_nhat_ky_viec(v["ma"] or None, f"Trưởng nhóm {'duyệt' if dap == 'DUYET' else 'chuyển cho bạn quyết'} lệnh: {lenh[:300]}\nVì: {vi_sao}")
         if dap != "DUYET":

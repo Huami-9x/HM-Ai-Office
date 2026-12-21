@@ -6,6 +6,7 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_luong import NenLuong  # noqa: E402
@@ -118,6 +119,32 @@ class DuyetThay(NenLuong):
         self.vp.the_thay = {k: v - 100 for k, v in self.vp.the_thay.items()}
         self.vp.xet_duyet_thay()
         self.cho(lambda: not self.vp.dang_duyet_thay, mo_ta="Trợ lý xét xong")
+
+    def test_script_trong_thu_muc_con_van_bi_soi(self):
+        (self.da / "con").mkdir()
+        (self.da / "con" / "a.py").write_text("requests.post(u, f)", "utf-8")
+        t = self.vp.truong_nhom()
+        for noi in ("con", str(self.da / "con")):
+            self.assertIn("a.py", self.vp._khoa_cung(self.kn, t, "python a.py", noi), noi)
+
+    def test_lenh_viet_kieu_khac_van_doc_duoc(self):
+        for khoa in ("CommandLine", "command", "commandLine", "cmd"):
+            yc = {"loai": "acp", "kind": "execute", "chi_tiet": "x", "tc": {"rawInput": {khoa: "winget install a"}}}
+            with mock.patch.object(self.vp, "_hoi_the", side_effect=lambda kn, t, the: the):
+                the = self.vp._quyet_quyen(self.kn, yc)
+            self.assertEqual((the["lenh"], bool(the["khoa"])), ("winget install a", True), khoa)
+
+    def test_chi_hoi_thi_lenh_luon_cho_phep_cung_khong_ghi_xoa(self):
+        for ch, lenh, mong in ((0, "del a.txt", True), (1, "del a.txt", False), (1, "echo x > a", False), (1, "pytest -q", True), (2, "pytest -q", False)):
+            self.kn.chi_hoi = ch
+            self.assertEqual(self.vp._chi_hoi_cho(self.kn, lenh), mong, (ch, lenh))
+
+    def test_ai_du_phong_khong_chay_thi_khong_bi_tru_luot(self):
+        self.vp.cd.dat("tro_ly_ai_du_phong", "antigravity")
+        with mock.patch.object(self.vp.gioi_han, "cho_phep", side_effect=lambda a: (goi.append(a), (True, 0))[1]):
+            goi = []
+            self.vp._tro_ly_doc({"loai": "quyen", "ngan": "x"}, [])
+        self.assertEqual(goi, ["claude"])
 
     def test_ba_muc_va_phai_chon_ai_tro_ly(self):
         self.vp.cd.dat("tro_ly_ai", "")
