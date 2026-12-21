@@ -367,8 +367,10 @@ class VanPhong(PhanDoi, PhanLapDoi, PhanKetNoi, PhanViec, PhanMoc, PhanMCP, Phan
 
     def _mo_csdl(self):
         """Mở dự án: đội mặc định nếu mới, dọn lượt cũ, thẻ tin chờ, đoán lệnh kiểm tra."""
+        lan_dau = not self.ds_tv()
         self.doi_mac_dinh()
         self.don_khi_mo()
+        self.kiem_du_an_cu(lan_dau)
         self.kiem_lenh_kiem()
         self.don_nhat_ky()
         self.hoi_so_het_han()

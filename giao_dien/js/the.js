@@ -104,6 +104,27 @@ function TheLenhKiem({ t, tt, lenh }) {
       ${nut_tra(t, lenh)("bo_qua", "Bỏ qua, chỉ kiểm phạm vi tệp")}`} />`;
 }
 
+// Dự án có sẵn: mời tìm hiểu, đang đọc, rồi bản tóm tắt kèm mục đích để người dùng sửa.
+function TheTimHieu({ t, tt, lenh }) {
+  const nut = nut_tra(t, lenh);
+  if (t.dang) return html`<${Khung} t=${t} tt=${tt} dong="đang đọc dự án" hoi="Đang tìm hiểu dự án…" ly="Có thể mất vài phút, dự án lớn thì lâu hơn. Đọc xong thẻ này hiện bản tóm tắt." />`;
+  if (t.tom_tat) return html`<${KetQuaTimHieu} t=${t} tt=${tt} lenh=${lenh} />`;
+  return html`<${Khung} t=${t} tt=${tt} hoi=${t.ngan}
+    ly="Trưởng nhóm đọc tài liệu, lịch sử và code, rồi tóm tắt: để làm gì, đã xong gì, còn dở gì. Chỉ đọc, không sửa. Tốn một lượt AI."
+    phai=${t.loi && html`<p class="canh-bao" role="alert">Chưa tìm hiểu được: ${t.loi}</p>`}
+    nut=${html`${nut("tim", t.loi ? "Thử lại" : "Tìm hiểu dự án", "chinh")}${nut("khong", "Không cần")}`} />`;
+}
+
+function KetQuaTimHieu({ t, tt, lenh }) {
+  const [muc_dich, dat] = useState(t.muc_dich);
+  return html`<${Khung} t=${t} tt=${tt} rong=${true} dong="đã đọc xong" hoi=${t.ngan} ly="Sửa mục đích nếu chưa đúng. Bấm Lưu thì cả đội dùng mục đích và bản tóm tắt này."
+    phai=${html`${t.loi && html`<p class="canh-bao" role="alert">Lần tìm hiểu lại không xong, đây là bản trước: ${t.loi}</p>`}<label class="nhan" for=${"th-" + t.id}>Mục đích dự án</label>
+      <textarea id=${"th-" + t.id} class="o-chu" rows="3" value=${muc_dich} onInput=${(e) => dat(e.target.value)}></textarea>
+      <div class="bao-cao">${chu_dep(t.tom_tat)}</div>`}
+    nut=${html`<button class="nut chinh" disabled=${!muc_dich.trim()} onClick=${() => lenh("tra_loi_the", { id: t.id, chon: "luu", muc_dich })}>Đúng rồi, lưu</button>
+      ${nut_tra(t, lenh)("tim", "Tìm hiểu lại")}${nut_tra(t, lenh)("khong", "Bỏ")}`} />`;
+}
+
 const NUT_THE = {
   tam_dung: (t) => t.ly_do === "khoi_dong" ? [["tiep", "Làm tiếp", "chinh"], ["bo", "Bỏ", ""]] : [["tiep", "Cho nhóm làm tiếp", "chinh"]],
   het_luot: (t, tt) => [...t.doi_sang.map((a, i) => ["doi:" + a, `Đổi sang ${tt.ten_ai[a]}`, i ? "" : "chinh"]), ["giu", t.het ? "Đợi" : "Giữ nguyên", ""]],
@@ -250,7 +271,7 @@ export function TheHoi({ t, lenh }) {
 const THE = {
   quyen: ["Xin quyền", TheQuyen], treo: ["AI im lặng", TheTreo], duyet_ke_hoach: ["Duyệt kế hoạch", TheKeHoach],
   tinh_tien: ["Có thể bị tính tiền", TheChung], het_luot: ["Hết lượt", TheChung], tam_dung: ["Nhóm tạm dừng", TheChung], ket: ["Việc bị kẹt", TheChung],
-  git: ["Tạo git", TheGit], hoi: ["Câu hỏi", TheCauHoi], gop: ["Gộp việc", TheGop], lenh_kiem: ["Lệnh kiểm tra", TheLenhKiem],
+  git: ["Tạo git", TheGit], tim_hieu: ["Tìm hiểu dự án", TheTimHieu], hoi: ["Câu hỏi", TheCauHoi], gop: ["Gộp việc", TheGop], lenh_kiem: ["Lệnh kiểm tra", TheLenhKiem],
   lap_doi: ["Gợi ý đội", TheLapDoi], phan_vai: ["Phân vai", ThePhanVai], kd_cho_ban: ["Lỗi chưa thống nhất", TheKdChoBan],
   kd_kiem_lai: ["Kiểm lại lỗi", TheKdKiemLai], kiem_dinh: ["Kiểm định", TheKiemDinh], nang_cap: ["Tự nâng cấp", TheNangCap],
   xem_anh: ["Xem ảnh", TheXemAnh], bao_cao: ["Báo cáo", TheBaoCao], ky_nang: ["Kỹ năng mới", TheKyNang], thong_bao: ["Thông báo", TheChung],

@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from . import deepseek, du_an, goi_y_ai, nganh_nghe, tai_khoan
+from . import deepseek, du_an, goi_y_ai, kien_thuc, loi_dan, nganh_nghe, tai_khoan
 from .cai_dat import THU_MUC_DU_LIEU as DL_APP
 from .du_an import LoiDuAn
 from .kien_thuc import slug
@@ -16,6 +16,7 @@ from .tai_lieu import la_link, trong
 
 AI_HOP_LE = ("claude", "antigravity", "codex", "deepseek")
 KHOI_DOI = re.compile(r"<<<DOI\s*(\{.*\})\s*DOI>>>", re.S)
+KHOI_HIEU = re.compile(r"<<<HIEU\s*MUC_DICH:(.*?)\nTOM_TAT:(.*?)HIEU>>>", re.S)
 
 
 def _sach(ds, n: int = 11) -> list[dict]:
@@ -91,6 +92,53 @@ class PhanLapDoi:
         vp.db.chay("DELETE FROM thanh_vien WHERE la_truong_nhom=0")
         vp._goi_y_doi(str(d.get("nganh") or ""))
         vp._phat({"loai": "tai_lai"})
+
+    # ---------- mở lần đầu một thư mục đã có dự án ----------
+    def kiem_du_an_cu(self, lan_dau: bool):
+        for t in self.ds_the():
+            if t["loai"] == "tim_hieu" and t["dang"]:  # lần trước đóng giữa lúc đang đọc
+                self.sua_the(t["id"], {"dang": False})
+        bo_qua = {".git", du_an.THU_MUC_DU_LIEU, "README.md"}  # README: tệp duy nhất app tạo cho dự án mới
+        if lan_dau and any(f.name not in bo_qua for f in Path(self.du_an["duong_dan"]).iterdir()):
+            self.them_the("tim_hieu", {"nguoi": "truong_nhom", "ngan": "Dự án này có sẵn từ trước. Để Trưởng nhóm tìm hiểu?",
+                                       "dang": False, "loi": "", "muc_dich": "", "tom_tat": ""})
+
+    def the_tim_hieu(self, the: dict, d: dict):
+        if d.get("chon") == "tim":
+            if not the["dang"]:
+                self.sua_the(the["id"], {"dang": True, "loi": ""})
+                self._nen(self._tim_hieu, the["id"])
+            return False
+        if d.get("chon") == "luu":
+            muc_dich = str(d.get("muc_dich") or "").strip()[:2000]
+            if not muc_dich:
+                raise LoiDuAn("Hãy ghi mục đích dự án.")
+            kien_thuc.ghi_bo_nho(self.du_an["duong_dan"], "chung", "", "tim-hieu-du-an",
+                                 "Dự án lúc mới nhận: đã xong gì, còn dở gì, chỗ chưa chắc", the["tom_tat"])
+            self.db.dat_cd("muc_dich", muc_dich)
+            self.he_thong("Đã lưu mục đích dự án, và phần tóm tắt vào Bộ nhớ chung cho cả đội.")
+            self.phat_phan("du_an")
+        return True
+
+    def _tim_hieu(self, id_: int):
+        goc = self.du_an["duong_dan"]
+        # AI chỉ được đọc tệp, không chạy lệnh, nên app đưa sẵn phần lấy từ git
+        tep = du_an.git(goc, "ls-files")[1].splitlines()
+        tin = ("Tìm hiểu dự án này: để làm gì, ai dùng, đã xong gì, còn dở gì. Đọc README, tệp bàn giao, tiến độ, tài liệu trước, rồi đối chiếu với code. "
+               "Không mở tệp chứa mật khẩu, khóa (.env, *.key…).\n\n"
+               f"Lịch sử git (mới nhất trước):\n{du_an.git(goc, 'log', '-n', '40', '--date=short', '--format=%ad %s')[1][:6000]}\n\n"
+               f"Thay đổi chưa commit:\n{du_an.git(goc, 'status', '--porcelain')[1][:2000] or '(không có)'}\n\n"
+               f"Tệp trong dự án ({len(tep)}):\n" + "\n".join(tep)[:8000] + "\n\nTrả lời đúng một khối:\n"
+               "<<<HIEU\nMUC_DICH: 1–3 câu\nTOM_TAT:\n**Đã xong**\n- …\n**Còn dở**\n- …\n**Chỗ chưa chắc**\n- …\n**Nên làm tiếp**\n- …\nHIEU>>>")
+        tn = self.truong_nhom()
+        kq = self._mot_luot(tn["ai"], goc, loi_dan.TIM_HIEU, tin, "chi_doc", self._chinh_sach_chi_doc(goc),
+                            mo_hinh=tn["mo_hinh"] or "", muc_nghi=tn["muc_nghi"] or "")
+        m = KHOI_HIEU.search(kq.get("van_ban") or "")
+        if m:
+            self.sua_the(id_, {"dang": False, "muc_dich": m[1].strip()[:2000], "tom_tat": m[2].strip()[:8000],
+                               "ngan": "Trưởng nhóm đã tìm hiểu xong dự án. Đúng chưa?"})
+        else:
+            self.sua_the(id_, {"dang": False, "loi": str(kq.get("loi") or "Trưởng nhóm trả lời không đúng mẫu.")[:300]})
 
     # ---------- các AI được dùng ----------
     @staticmethod

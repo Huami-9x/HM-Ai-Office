@@ -9,6 +9,7 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 GOC = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(GOC))
@@ -24,6 +25,7 @@ def git(cwd, *ts):
 
 class NenLuong(unittest.TestCase):
     LOI = None  # lớp lõi khác (test_nhieu_du_an.py)
+    GIU_TIM_HIEU = False  # thư mục thử đã có code nên mở lần đầu có thẻ Tìm hiểu dự án; bài khác bỏ thẻ này
 
     def setUp(self):
         self._tam = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
@@ -35,6 +37,10 @@ class NenLuong(unittest.TestCase):
             for ten in ("THU_MUC_DU_LIEU", "DL_APP"):
                 if hasattr(m, ten) and ten == "DL_APP" or (m is cd_mod and ten == "THU_MUC_DU_LIEU"):
                     pass
+        if not self.GIU_TIM_HIEU:
+            vo = mock.patch.object(p_lap_doi.PhanLapDoi, "kiem_du_an_cu", lambda *a: None)
+            vo.start()
+            self.addCleanup(vo.stop)
         cd_mod.THU_MUC_DU_LIEU = self.goc / "du-lieu-app"
         loi.THU_MUC_DU_LIEU = cd_mod.THU_MUC_DU_LIEU
         p_ket_noi.DL_APP = cd_mod.THU_MUC_DU_LIEU
