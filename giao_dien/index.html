@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FBF7F0">
+<meta name="ma-giao-dien" content="__MA_GIAO_DIEN__">
+<title>HM Ai Office</title>
+<link rel="icon" href="/tinh/logo.png">
+<link rel="apple-touch-icon" href="/tinh/logo-dien-thoai.png">
+<link rel="stylesheet" href="/tinh/css/chu-de.css">
+<link rel="stylesheet" href="/tinh/css/app.css">
+<link rel="stylesheet" href="/tinh/css/kieu-trung-hoa.css">
+</head>
+<body>
+<div id="app"><p class="dang-tai">Đang mở HM Ai Office…</p></div>
+<script>
+// App không mở được (thường trên điện thoại): hiện lỗi thay vì đứng mãi ở "Đang mở…"
+(function () {
+  var bao = function (chu) { var p = document.querySelector(".dang-tai"); if (p) p.textContent = "Không mở được app: " + chu; };
+  addEventListener("error", function (e) { bao(e.message || ("không tải được " + ((e.target && (e.target.src || e.target.href)) || "một tệp"))); }, true);
+  addEventListener("unhandledrejection", function (e) { bao(String(e.reason && e.reason.message || e.reason)); });
+})();
+</script>
+<script src="/tinh/thu-vien/qrcode.js"></script>
+<script type="module" src="/tinh/js/app.js"></script>
+</body>
+</html>
