@@ -59,9 +59,13 @@ Bấm vào ảnh để xem video khoảng một phút, có nhạc, quay trên b�
 - Ít nhất một công cụ AI đã cài và đăng nhập. DeepSeek chạy nhờ Claude Code nên cần có Claude Code trên máy. Đội mặc định dùng Claude Code làm trưởng nhóm và Antigravity làm nhân viên, đổi được trong app.
 
 ### Cài đặt
-1. Bấm **Code → Download ZIP** ở đầu trang này rồi giải nén vào một thư mục cố định, hoặc dùng lệnh:
+1. Tải tệp `HM-Ai-Office-<phiên bản>.zip` ở trang [Releases](https://github.com/Huami-9x/HM-Ai-Office/releases/latest) rồi giải nén vào một thư mục cố định, hoặc dùng lệnh:
    ```powershell
    git clone https://github.com/Huami-9x/HM-Ai-Office.git
+   ```
+   Muốn chắc tệp zip không bị ai sửa: mở PowerShell ở thư mục chứa tệp, chạy lệnh dưới (đổi số phiên bản), rồi so mã in ra với dòng `sha256` cạnh tệp trên trang Releases. Khác nhau thì đừng cài.
+   ```powershell
+   Get-FileHash .\HM-Ai-Office-2.3.0.zip
    ```
 2. Bấm đúp `cai-dat.bat`, chờ tới khi báo "Xong". Windows có thể hỏi trước khi chạy tệp tải từ mạng.
 3. Mở app bằng biểu tượng **HM Ai Office** trên Desktop.
@@ -96,6 +100,13 @@ Hãy lấy câu hướng dẫn **trong app của bạn**, đừng dùng câu c�
 - App không đọc mã đăng nhập của các công cụ AI. Key DeepSeek (nếu có) được Windows mã hóa.
 - Nội dung bạn gửi cho AI vẫn đi tới hãng của AI đó, như khi bạn dùng trực tiếp.
 - Bản sao lưu không có key và đăng nhập, cũng không có code của dự án.
+
+### Giới hạn và rủi ro
+- **Chưa ký số:** các tệp `.bat` và bộ cài chưa có chữ ký số, nên Windows (SmartScreen) có thể cảnh báo. Hãy tải từ trang Releases và kiểm mã sha256 như ở mục Cài đặt.
+- **Dựa vào công cụ của từng hãng:** app điều khiển Claude Code, Antigravity, Codex qua dòng lệnh chính thức của họ. Hãng đổi cách công cụ chạy thì một phần app có thể hỏng cho tới khi được sửa.
+- **Dùng hạn mức của bạn:** mọi lượt AI trong app trừ vào gói của chính bạn, như khi bạn dùng trực tiếp. Đội nhiều người, làm song song thì hết lượt nhanh hơn. DeepSeek tính tiền theo token.
+- **Mới thử chủ yếu trên máy tác giả:** chưa thử nhiều trên máy khác, trên điện thoại thật hay với mọi phiên bản của các công cụ AI. Gặp lỗi thì báo ở mục Issues.
+- **AI vẫn có thể sai:** app có test, rà soát và chờ bạn duyệt trước khi gộp, nhưng không thay được việc bạn tự xem lại thay đổi quan trọng.
 
 ### Dành cho người sửa code
 | Thư mục | Nội dung |
@@ -170,9 +181,13 @@ Click the image to watch the one-minute video (with music), recorded on the **Ta
 - At least one AI tool, installed and signed in. DeepSeek runs through Claude Code, so it needs Claude Code installed. The default team uses Claude Code as the lead and Antigravity as staff. You can change this in the app.
 
 ### Installation
-1. Click **Code → Download ZIP** at the top of this page and extract it to a permanent folder, or run:
+1. Download `HM-Ai-Office-<version>.zip` from the [Releases](https://github.com/Huami-9x/HM-Ai-Office/releases/latest) page and extract it to a permanent folder, or run:
    ```powershell
    git clone https://github.com/Huami-9x/HM-Ai-Office.git
+   ```
+   To make sure the zip has not been tampered with, open PowerShell in its folder, run the command below (change the version), and compare the output with the `sha256` shown next to the file on the Releases page. If they differ, do not install it.
+   ```powershell
+   Get-FileHash .\HM-Ai-Office-2.3.0.zip
    ```
 2. Double-click `cai-dat.bat` and wait until it says "Xong" (done). Windows may ask for confirmation before running a downloaded file.
 3. Open the app with the **HM Ai Office** icon on your desktop.
@@ -207,6 +222,13 @@ Phones that have not scanned the QR code are blocked. If you see an unknown devi
 - The app does not read the sign-in credentials of your AI tools. A DeepSeek key, if you add one, is encrypted by Windows.
 - Anything you send to an AI still goes to that AI's provider, just as when you use it directly.
 - Backups contain no keys or sign-ins, and no project source code.
+
+### Limitations and risks
+- **Not code-signed:** the `.bat` files and the package are not digitally signed, so Windows (SmartScreen) may warn you. Download from the Releases page and check the sha256 as shown under Installation.
+- **Depends on each provider's tools:** the app drives Claude Code, Antigravity and Codex through their official command-line tools. If a provider changes how its tool works, parts of the app may break until they are fixed.
+- **Uses your own limits:** every AI turn in the app counts against your own plan, just as when you use it directly. Bigger teams working in parallel use up limits faster. DeepSeek charges per token.
+- **Tested mainly on the author's machine:** not yet widely tested on other computers, on real phones, or with every version of the AI tools. Please report problems under Issues.
+- **AI can still be wrong:** the app runs tests, reviews, and waits for your approval before merging, but that does not replace reviewing important changes yourself.
 
 ### For developers
 | Folder | Contents |
