@@ -204,6 +204,13 @@ def doc_khung_xuong(tep, tu, den):
             diem.setdefault(k, []).append((v.x, v.z, -v.y))
     diem = {k: np.array(v) for k, v in diem.items()}
     diem["bay"][:, 1] = np.maximum(diem["bay"][:, 1] - np.percentile(diem["bay"][:, 1], 5) - 0.015, 0)
+    # Người múa xoay đi đâu cũng quay lại nhìn thẳng: bỏ phần xoay chậm, giữ phần lắc người.
+    ngang = diem["hong.L"] - diem["hong.R"]
+    goc = np.unwrap(np.arctan2(-ngang[:, 2], ngang[:, 0]))
+    goc = K.lam_muot(goc[:, None, None], FPS)[:, 0, 0]
+    c, s = np.cos(goc), np.sin(goc)
+    for k, v in diem.items():
+        diem[k] = np.stack([v[:, 0] * c - v[:, 2] * s, v[:, 1], v[:, 0] * s + v[:, 2] * c], 1)
     for o in moi:
         bpy.data.objects.remove(o, do_unlink=True)
     for b in [b for b in bpy.data.actions if b not in bai_cu]:

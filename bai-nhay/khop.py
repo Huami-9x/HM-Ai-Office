@@ -10,7 +10,7 @@ KHOP = {
     "dui.L": ("than", (0.088, 0.4, 0)), "cang.L": ("dui.L", (0.088, 0.22, 0)),
     "dui.R": ("than", (-0.088, 0.4, 0)), "cang.R": ("dui.R", (-0.088, 0.22, 0)),
 }
-BAN_TAY, GOT, TAM_DAU, BAN_KINH_DAU = 0.16, 0.22, np.array([0, 1.2, 0]), 0.36
+BAN_TAY, GOT, BAN_KINH_DAU = 0.16, 0.22, 0.36
 TINH = np.array([0.0, -1.0, 0.0])
 
 
@@ -78,13 +78,14 @@ def ban_chan(rieng, ben):
     return vt[f"cang.{ben}"] + xoay(huong[f"cang.{ben}"], TINH * GOT)
 
 
-def tranh_dau(huong_than, d1, d2):
+def tranh_dau(huong_than, rieng_dau, d1, d2):
     """Đầu nhân vật to, tay ngắn: tay chạm vào đầu thì đẩy dần cánh tay ra ngoài."""
     ben, vai = d1[3], np.array([0.195 * d1[3], 0.83, 0])
     a, b = xoay(nguoc(huong_than), d1[:3]), xoay(nguoc(huong_than), d2)
+    tam_dau = KHOP["dau"][1] + xoay(rieng_dau, (0, 0.27, 0))
     for _ in range(24):
         khuyu = vai + a * 0.14
-        if min(np.linalg.norm(khuyu + b * k * BAN_TAY - TAM_DAU) for k in (0.5, 1)) > BAN_KINH_DAU:
+        if min(np.linalg.norm(khuyu + b * k * BAN_TAY - tam_dau) for k in (0.5, 1)) > BAN_KINH_DAU:
             break
         a, b = don_vi(a + (0.12 * ben, 0, 0.03)), don_vi(b + (0.12 * ben, 0, 0.05))
     return xoay(huong_than, a), xoay(huong_than, b)
@@ -109,7 +110,7 @@ def chuyen(diem, fps, co_chan=True):
         huong = {"than": than}
         for b, s in (("L", 1), ("R", -1)):
             d1, d2 = don_vi(g[f"khuyu.{b}"] - g[f"vai.{b}"]), don_vi(g[f"co_tay.{b}"] - g[f"khuyu.{b}"])
-            d1, d2 = tranh_dau(than, np.array([*d1, s]), d2)
+            d1, d2 = tranh_dau(than, rieng_dau, np.array([*d1, s]), d2)
             for ten_khop, h in ((f"tay_tren.{b}", d1), (f"tay_duoi.{b}", d2)):
                 cu = truoc.get(ten_khop, than)  # nối tiếp khung trước để cánh tay không tự xoắn
                 huong[ten_khop] = truoc[ten_khop] = nhan(ngan_nhat(xoay(cu, TINH), h), cu)

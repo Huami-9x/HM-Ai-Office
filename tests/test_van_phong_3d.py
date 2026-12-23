@@ -186,10 +186,11 @@ class DongTacTest(unittest.TestCase):
     def test_bai_nao_cung_lien_mach_dung_tren_san_tay_khong_vao_dau(self):
         bo = json.loads((NGUON / "bai-nhay.json").read_text("utf-8"))
         self.assertEqual(bo["khop"], list(self.KHOP))
-        self.assertLessEqual({"the_duc", "con_muoi"}, set(bo["bai"]))
+        self.assertLessEqual({"the_duc", "macarena", "con_ga", "chuot", "robot", "gau", "kien"}, set(bo["bai"]))
         for ten, bai in bo["bai"].items():
             mau = chay_js(self, self.JS, f"Array.from({{ length: {math.ceil(bai['dai'] * 30) + 30} }}, (_, i) => m.dang_luc({json.dumps(ten)}, i / 30))")
             truoc = None
+            self.assertGreater(sum(1 - 2 * (d[3] ** 2 + d[4] ** 2) for d in mau) / len(mau), 0.6, f"{ten}: quay lưng về phía người xem")
             for i, dang in enumerate(mau):
                 vt, luc = self.vi_tri(dang), f"{ten} giây {i / 30:.2f}"
                 self.assertGreater(min(vt["chanL"][1], vt["chanR"][1]), -0.02, f"{luc}: chân lún xuống sàn")
@@ -200,9 +201,12 @@ class DongTacTest(unittest.TestCase):
                 truoc = vt
 
     def test_nhay_lan_luot_het_cac_bai(self):
-        bai = [b for b in json.loads((NGUON / "bai-nhay.json").read_text("utf-8"))["bai"] if b != "the_duc"]
+        bai = json.loads((NGUON / "bai-nhay.json").read_text("utf-8"))["bai"]
         gap = chay_js(self, self.JS, f"Array.from({{ length: {len(bai)} * 600 }}, (_, i) => m.bai_nhay_luc(i))")
         self.assertEqual({g[0] for g in gap}, set(bai))
+        for ten, luc, con in gap:
+            vong = (luc + con) / bai[ten]["dai"]
+            self.assertAlmostEqual(vong, round(vong), 6, f"{ten}: lượt nào cũng hết trọn bài")
 
     def test_khuyu_goi_cua_nhan_vat_khop_hinh_nom(self):
         """Lệch số thì tay chân trong app gập sai chỗ so với bài làm trên hình nộm."""

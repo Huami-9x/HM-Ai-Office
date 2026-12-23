@@ -14,7 +14,8 @@ const THAY = {
     ["export type Finish =", `Object.assign(PALETTE, ${G}.MAU?.bang);\nexport type Finish =`],
   ],
   'office/Scene.tsx': [['const deselect = () => useOfficeStore.getState().select(null);', 'const deselect = () => {}; // đóng chat ở app thì mới bỏ chọn'],
-    ["from './Lights.tsx'", "from '../../cua-minh/anh-sang.tsx'"], ['      <color attach="background" args={[BACKGROUND]} />\n', ''], ["<PostFX vignette={variant === 'app'} />", '<PostFX vignette={false} />']],
+    ["from './Lights.tsx'", "from '../../cua-minh/anh-sang.tsx'"],
+    ['      <color attach="background" args={[BACKGROUND]} />\n', ''], ["<PostFX vignette={variant === 'app'} />", '<PostFX vignette={false} />']],
   'office/OfficeCanvas.tsx': [
     ['alpha: false', 'alpha: true'],
     ['gl.setClearColor(BACKGROUND, 1);', `gl.setClearColor(BACKGROUND, 0); `],
@@ -24,7 +25,7 @@ const THAY = {
   'office/camera/CameraRig.tsx': [['w < h ? 32.5 : 30', '32.6'], ['19.5 : 18.4', '19.5 : 17.4'], ['const DEFAULT_AZIMUTH = Math.PI / 4;', 'const DEFAULT_AZIMUTH = THREE.MathUtils.degToRad(22);'],
     ['new THREE.Vector3(-0.6, 0.5, -0.7)', 'new THREE.Vector3(-0.3, 0.7, -0.8)']],
   'office/furniture/Windows.tsx': [
-    ["import { skyTexture } from '../textures.ts';", "import { skyTexture } from '../textures.ts';\nimport { TROI } from '../../../cua-minh/anh-sang.tsx';"],
+    ["import { skyTexture } from '../textures.ts';", "import { skyTexture } from '../textures.ts';\nimport { TROI } from '../../../cua-minh/anh-sang.tsx';\nimport { KINH } from '../../../cua-minh/khu-vuc.ts';"], ['{GLASS_WALLS.map(', '{[...GLASS_WALLS, ...KINH].map('],
     ['sky.color.setScalar(glow > 1 ? 1.35 : 1);', 'sky.color = TROI;'],
   ],
   'office/characters/AgentLabel.tsx': [
@@ -41,17 +42,24 @@ const THAY = {
     ['    // Nearest-to-camera labels', '    return xep(list, camera, height, scale, delta);\n    // Nearest-to-camera labels'],
   ],
   // Giãn bàn để người và nhãn đỡ chồng lên nhau (38 bài kiểm tra đường đi của repo vẫn đạt).
-  'office/layout.ts': [['xs: [0.4, 2.0, 3.6]', 'xs: [-0.4, 2.0, 4.4]'], ['xs: [7.6, 9.2]', 'xs: [7.2, 9.6]'],
+  'office/layout.ts': [['xs: [0.4, 2.0, 3.6]', 'xs: [-0.4, 2.0, 4.4]'], ['cx: 8.4, cz: 2.6, xs: [7.6, 9.2]', 'cx: 8.8, cz: 1.9, xs: [7.6, 10]'],
     // Đèn thả treo giữa hai bàn, không treo trước mặt người ngồi sau.
     ['c.xs.map((x) => ({ x, z: c.cz, kind', 'c.xs.slice(1).map((x, i) => ({ x: (x + c.xs[i]) / 2, z: c.cz, kind'],
-    // Hai chỗ đứng chơi đổi thành chỗ tập (giữa phòng) và chỗ nhảy (khoảng trống phía trước), mặt quay về góc nhìn mặc định.
-    ["export type PoiActivity =", "export type PoiActivity = 'the_duc' | 'nhay' |"],
-    ["    standPoi('loiter-2', { x: -3.2, z: 0.8 }, PI / 4, 'idle', [4, 7]),\n", "    ...[[-4.1, 0.9], [-2.7, 0.3]].map(([x, z], i) => standPoi(`the-duc-${i + 1}`, { x, z }, 0.38, 'the_duc', [18, 26])),\n"],
-    ["    standPoi('loiter-4', { x: 6.4, z: 6.6 }, PI, 'idle', [4, 7]),\n", "    ...[[7.5, 6.4], [6.2, 6.9], [8.8, 5.9]].map(([x, z], i) => standPoi(`nhay-${i + 1}`, { x, z }, 0.38, 'nhay', [18, 24])),\n"]],
-  // Người rảnh tập thể dục, nhảy điệu con muỗi (dong-tac.js). Đã có người tập hay nhảy thì người khác dễ ra theo.
-  'office/characters/crowd.ts': [["  | 'puzzled';", "  | 'puzzled'\n  | 'the_duc'\n  | 'nhay';"],
-    ["      if (p.activity === 'idle') return 0.6;\n", "      if (p.activity === 'idle') return 0.6;\n      if (p.activity === 'nhay' || p.activity === 'the_duc') return POIS.some((o) => o.activity === p.activity && this.isReserved(`poi:${o.id}`)) ? 5 : 1.6;\n"]],
-  'office/furniture/zones.ts': [["const fabLight = '#5d8f87';", `const fabLight: string = ${G}.MAU?.nem ?? '#5d8f87';`]],
+    // Dãy tường sau xếp lại cho đủ chỗ hai cabin: tủ máy chủ, cabin, kệ sách, logo.
+    ["serverRack: { x: -4.9,", "serverRack: { x: -5.57,"], ["bookshelf: { x: -2.4,", "bookshelf: { x: -1.5,"], ["credenza: { x: 1.2,", "credenza: { x: 1.35,"], ["logo: { x: 1.2,", "logo: { x: 1.35,"],
+    ["{ x: -4.0, z: -8.6, size: 's', variant: 2 }", "{ x: 12.6, z: -1.95, size: 's', variant: 2 }"],
+    // Các khu thêm (khu-vuc.ts): cabin tập trung, góc đọc sách, góc máy in, khoảng trống trước thay bàn cà phê.
+    ["export type PoiActivity =", "export type PoiActivity = 'nhay' | 'laptop' | 'goi_dien' |"],
+    ["export const FLOOR =", "import { CHO_DUNG, CHO_NGOI, VAT_CAN } from '../../cua-minh/khu-vuc.ts';\nexport const FLOOR ="],
+    ["    rectAt(p.cafeTable.x, p.cafeTable.z, p.cafeTable.r * 2, p.cafeTable.r * 2, 'cafe-table'),\n", "    ...VAT_CAN.map((v) => rectAt(...v)),\n"],
+    ["    ...CAFE_CHAIRS.map((c, i) => sitPoi(`cafe-${i + 1}`, c, 0.47, c.yaw, null, 'mug', [8, 13])),\n", "    ...CHO_NGOI.map((c) => sitPoi(...c)),\n    ...CHO_DUNG.map((c) => standPoi(...c)),\n"],
+    ["    standPoi('loiter-4', { x: 6.4, z: 6.6 }, PI, 'idle', [4, 7]),\n    standPoi('loiter-5', { x: -4.4, z: -6.0 }, PI / 2, 'idle', [4, 7]),\n", ""]],
+  // Người rảnh ra khoảng trống nhảy, tập (dong-tac.js), vào cabin gọi điện. Đã có người nhảy thì người khác dễ ra theo.
+  'office/characters/crowd.ts': [["  | 'puzzled';", "  | 'puzzled'\n  | 'nhay'\n  | 'goi_dien';"],
+    ["      if (p.activity === 'idle') return 0.6;\n", "      if (p.activity === 'idle') return 0.6;\n      if (p.activity === 'nhay') return POIS.some((o) => o.activity === 'nhay' && this.isReserved(`poi:${o.id}`)) ? 3 : 1;\n"],
+    // Tới đúng điểm rẽ rồi mới rẽ: rẽ sớm 3 cm thì đường thẳng tới điểm sau quẹt vào góc đồ đạc.
+    ["      if (arriveSlow) {\n        s.x = tx;\n        s.z = tz;\n      }\n", "      s.x = tx;\n      s.z = tz;\n"]],
+  'office/furniture/zones.ts': [["import { buildFrontArea }", "import { dung_khu } from '../../../cua-minh/khu-vuc.ts';\nimport { buildFrontArea }"], ["  cafe(kit);\n", "  dung_khu(kit);\n"], ["const fabLight = '#5d8f87';", `const fabLight: string = ${G}.MAU?.nem ?? '#5d8f87';`]],
   'office/strings.ts': [
     ["'3D view unavailable'", "'Máy này chưa mở được cảnh 3D'"], ["'The 3D office hit a problem'", "'Cảnh 3D gặp lỗi'"],
     ["'Your browser or device does not support WebGL, so the 3D office cannot be displayed. Try a recent version of Chrome, Edge, Firefox or Safari with hardware acceleration enabled.'", "'Card màn hình hoặc trình điều khiển không hỗ trợ. Đội vẫn làm việc bình thường, bạn dùng bố cục khác nhé.'"],

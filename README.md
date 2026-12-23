@@ -127,6 +127,7 @@ Code của dự án theo giấy phép [MIT](LICENSE). Các phần dưới đây 
 - Một số kỹ năng trong `ky-nang` lấy từ các dự án khác, giấy phép nằm ở [`ky-nang/giay-phep`](ky-nang/giay-phep).
 - Thư viện giao diện và phông chữ trong `giao_dien/thu-vien`, nguồn ghi ở [`NGUON.txt`](giao_dien/thu-vien/NGUON.txt).
 - Cảnh Văn phòng 3D dựng từ [agent-office-3d](https://github.com/vitormenoli/agent-office-3d) của Vitor Menoli (MIT), giấy phép kèm trong [`giao_dien/van-phong-3d`](giao_dien/van-phong-3d).
+- Sáu điệu nhảy trong Văn phòng 3D dựng từ dữ liệu chuyển động của [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu), được phép sửa và chia sẻ lại. Dữ liệu này được làm với tài trợ của NSF EIA-0196217.
 
 <p align="right"><a href="#hm-ai-office">Về đầu trang</a></p>
 
@@ -252,5 +253,6 @@ The project's code is released under the [MIT](LICENSE) license. These parts kee
 - Some skills in `ky-nang` come from other projects. Their licenses are in [`ky-nang/giay-phep`](ky-nang/giay-phep).
 - The interface libraries and fonts in `giao_dien/thu-vien`. Sources are listed in [`NGUON.txt`](giao_dien/thu-vien/NGUON.txt).
 - The 3D office scene is built from [agent-office-3d](https://github.com/vitormenoli/agent-office-3d) by Vitor Menoli (MIT). Its licenses are in [`giao_dien/van-phong-3d`](giao_dien/van-phong-3d).
+- The six dances in the 3D office: the data used in this project was obtained from [mocap.cs.cmu.edu](http://mocap.cs.cmu.edu). The database was created with funding from NSF EIA-0196217.
 
 <p align="right"><a href="#hm-ai-office">Back to top</a></p>

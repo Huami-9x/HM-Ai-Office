@@ -81,10 +81,26 @@
  ],
  [
   "    rig.head.current?.rotation.set(P.headRx, P.headRy, P.headRz);\n",
-  "    rig.head.current?.rotation.set(P.headRx, P.headRy, P.headRz);\n    rig.khuyuL.current?.rotation.set(-P.khuyu, 0, 0);\n    rig.khuyuR.current?.rotation.set(-P.khuyu, 0, 0);\n    rig.goiL.current?.rotation.set(P.goiL, 0, 0);\n    rig.goiR.current?.rotation.set(P.goiR, 0, 0);\n    if (s.activity === 'nhay' || s.activity === 'the_duc') dien(rig, s.activity, animate ? crowd.time : 0.5, w * (1 - st.talk));\n"
+  "    rig.head.current?.rotation.set(P.headRx, P.headRy, P.headRz);\n    rig.khuyuL.current?.rotation.set(-P.khuyu, 0, 0);\n    rig.khuyuR.current?.rotation.set(-P.khuyu, 0, 0);\n    rig.goiL.current?.rotation.set(P.goiL, 0, 0);\n    rig.goiR.current?.rotation.set(P.goiR, 0, 0);\n    if (s.activity === 'nhay') dien(rig, animate ? crowd.time : 0.5, w * (1 - st.talk));\n"
  ],
  [
   "      </group>\n      <Confetti sim={sim}",
   "        <Nguoi nv={nv} m={mats.nv} bong={shadows} rig={rig} />\n      </group>\n      <Confetti sim={sim}"
+ ],
+ [
+  "      mug: createRef<THREE.Group>(),\n",
+  "      mug: createRef<THREE.Group>(),\n      dt: createRef<THREE.Group>(),\n"
+ ],
+ [
+  "      case 'read':\n",
+  "      case 'goi_dien':\n        Q.armRx = -1.4;\n        Q.armRz = -0.75;\n        Q.khuyu = 1.75;\n        Q.armLx = 0.3 + Math.sin(t * 1.1) * 0.12;\n        Q.headRz = 0.1;\n        Q.headRy = Math.sin(t * 0.5) * 0.15;\n        Q.headRx = Math.sin(t * 1.7) * 0.05;\n        break;\n      case 'read':\n"
+ ],
+ [
+  "    if (rig.mug.current) rig.mug",
+  "    if (rig.dt.current) rig.dt.current.visible = s.activity === 'goi_dien' && settledEnough;\n    if (rig.mug.current) rig.mug"
+ ],
+ [
+  "            {/* hand props */}\n",
+  "            {/* hand props */}\n            <group ref={rig.dt} position={[0.045, -ARM_LEN - 0.03, 0.02]} visible={false}>\n              <mesh geometry={g.box} material={mats.dark} scale={[0.02, 0.17, 0.085]} />\n            </group>\n"
  ]
 ]
