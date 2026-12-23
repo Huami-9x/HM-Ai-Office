@@ -1,0 +1,99 @@
+/* Ba chủ đề họa tiết Việt Nam: Đông Hồ, Đông Sơn, Phố Hội. Màu nằm ở chu-de.css, hình ở giao_dien/hinh/.
+   Luật chung của mọi chủ đề có họa tiết nằm đầu kieu-trung-hoa.css; tệp này nạp sau.
+   --net: màu nét họa tiết; --son: màu tiêu đề; --kq-nen, --kq-chu: khối việc cần quyết. */
+[data-chu-de="dong_ho"] { --net: #1F1A14; --son: #A62A18; --kq-nen: #F9F0D9; --kq-chu: #1F1A14; --sen: url("/tinh/hinh/dam-sen.svg"); }
+[data-chu-de="dong_ho_toi"] { --net: #D9C596; --son: #F2A08B; --kq-nen: #3A2D1D; --kq-chu: #F8EBCF; --sen: url("/tinh/hinh/dam-sen-toi.svg"); }
+[data-chu-de="dong_son"] { --net: #8A6526; --son: #1C4A3E; --kq-nen: #16423A; --kq-chu: #F6E7C3; --dong: #C99A4B; }
+[data-chu-de="dong_son_toi"] { --net: #C2934A; --son: #E9C283; --kq-nen: #1B352E; --kq-chu: #F4E4BF; --dong: #C99A4B; }
+[data-chu-de="pho_hoi"] { --net: #6B3A1F; --son: #7A2E16; --kq-nen: #F2C15A; --kq-chu: #3A1D10; --ngoi: url("/tinh/hinh/mai-ngoi.svg"); --den: url("/tinh/hinh/chum-den.svg"); --day-den: url("/tinh/hinh/day-den.svg"); --cua: #2A8375; --cua-dam: #1B5B50; --gach: url("/tinh/hinh/gach-bong.svg"); }
+[data-chu-de="pho_hoi_toi"] { --net: #A8772F; --son: #F6CF86; --kq-nen: #1F2343; --kq-chu: #FFEFCB; --ngoi: url("/tinh/hinh/mai-ngoi-toi.svg"); --den: url("/tinh/hinh/chum-den-toi.svg"); --day-den: url("/tinh/hinh/day-den-toi.svg"); --cua: #23594F; --cua-dam: #163C36; --gach: url("/tinh/hinh/gach-bong-toi.svg"); }
+:is([data-chu-de^="dong_ho"], [data-chu-de^="dong_son"], [data-chu-de^="pho_hoi"]) .dau-trang h1 { color: var(--son); }
+
+/* ---------- ĐÔNG HỒ: giấy điệp, nét mộc đen, màu phẳng ---------- */
+[data-chu-de^="dong_ho"] {
+  & :is(.khoi-quyet h2, .dau-trang h1, .dau-gio h2, .sd-khung header b, .sd-ten) { font-family: Cambria, Constantia, "Noto Serif", serif; letter-spacing: 0; font-weight: 700; }
+  & .dau-trang h1 { font-size: 21px; }
+  & :is(.nut, .nut-tu-duyet, .o-muc, .o-chu, .o-nhap textarea, .bong-tin, .lua-chon) { border-radius: 3px; } & .sau button { border-radius: 0; }
+  & :is(.nut.chinh, .bong-tin, .ban, .nut-tu-duyet) { border: 1.5px solid var(--net); border-radius: 3px; }
+  & .van-phong .dau-trang { background: var(--mat); border-bottom: 2.5px solid var(--net); }
+  & .thanh-ben { border-right: 2.5px solid var(--net); }
+  & .khoi-quyet:not(.trong) { border-bottom: 2.5px solid var(--net); padding: 9px 9px 0; }
+  & .khoi-quyet:not(.trong)::before, & .khoi-quyet:not(.trong)::after { display: none; }
+  & .khoi-quyet > div:not(.sau) { margin-bottom: 9px; padding: 24px 30px 0; border: 2.5px solid var(--net); outline: 1px solid var(--net); outline-offset: -8px; background: var(--sen) center bottom / 492px 130px repeat-x; }
+  & .khoi-quyet .viec-quyet { padding-bottom: 134px; }
+  & :is(.co-dien, .quyet-chat) .sau { margin-inline: -9px; }
+  & .khoi-quyet .tam { border: 2.5px solid var(--net); border-radius: 0; }
+  & .khoi-quyet:not(.co-dien *, .quyet-chat *) .sau button { border: 2.5px solid var(--net); border-bottom: 0; } & .khoi-quyet:not(.co-dien *, .quyet-chat *) .sau button[aria-pressed="false"] { background: var(--chip); color: var(--chu); }
+  & .khoi-quyet h2 { font-size: 34px; }
+  & .sd-khung { border: 2.5px solid var(--net); border-radius: 0; background: var(--mat); outline: 1px solid var(--net); outline-offset: -8px; } & .sd-khung.xong { background: color-mix(in srgb, #8DB56B 34%, var(--mat)); border-color: var(--net); } & .sd-khung.lam { background: color-mix(in srgb, #EDB53A 30%, var(--mat)); border-color: var(--net); } & .sd-khung.cho { background: var(--nen); border-style: dashed; }
+  & .sd-khung header > i { border-radius: 0; border: 2px solid var(--net); }
+  & .sd-o { border-radius: 4px; border-color: var(--net); }
+  & .vien-tia path { d: path("M1 42V79A4 4 0 0 0 5 83H79A4 4 0 0 0 83 79V42"); } & .vien-tia path:nth-child(-n+12) { d: path("M1 42V5A4 4 0 0 1 5 1H79A4 4 0 0 1 83 5V42"); }
+  & .so-do-viec::before { top: auto; height: 190px; background: var(--sen) center bottom / 720px 190px repeat-x; }
+}
+/* câu trả lời là bộ tranh treo dọc cạnh nhau */
+@container (min-width: 701px) {
+  [data-chu-de^="dong_ho"] .khoi-quyet .viec-quyet:has(.lua-chon) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    & .tam { border: 0; background: none; padding: 0; color: inherit; } & .the-hoi { background: none; padding: 0; } & .buoc { color: inherit; }
+    & .the-hoi { display: grid; grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    & .the-hoi > :not(.lua-chon) { grid-column: 1 / -1; }
+    & .lua-chon { min-height: 140px; border: 2.5px solid var(--net); outline: 1px solid var(--net); outline-offset: -8px; padding: 20px 18px; background: var(--mat); color: var(--chu); align-content: start; border-radius: 0; }
+  }
+}
+/* ---------- ĐÔNG SƠN: mặt trống đồng ---------- */
+[data-chu-de^="dong_son"] {
+  & :is(.khoi-quyet h2, .dau-trang h1, .dau-gio h2, .sd-khung header b) { font-family: inherit; font-weight: 800; }
+  & :is(.nut, .nut-tu-duyet, .o-muc, .o-chu, .o-nhap textarea, .bong-tin, .lua-chon) { border-radius: 8px; }
+  & .van-phong .dau-trang { position: relative; border-bottom: 0; padding-bottom: 26px; background: var(--mat); }
+  & .van-phong .dau-trang::after { content: ""; position: absolute; inset: auto 0 0; height: 18px; background: var(--net); mask: url("/tinh/hinh/bang-trong.svg") left center / 15px 18px repeat-x; pointer-events: none; }
+  & .khoi-quyet:not(.trong) { padding-top: 34px; overflow: clip; }
+  & .khoi-quyet .tam { border-radius: 10px; border: 1.5px solid var(--dong); }
+  & .khoi-quyet .viec-quyet { position: relative; }
+  & .khoi-quyet .viec-quyet::before { content: ""; position: absolute; z-index: -1; right: -110px; top: -140px; width: 260px; height: 260px; background: var(--dong); mask: url("/tinh/hinh/mat-trong.svg") center / contain no-repeat; }
+  & .sd-khung { border-radius: 14px; border-color: var(--vien); background: color-mix(in srgb, var(--mat) 90%, transparent); } & .sd-khung.lam { border-color: var(--net); }
+  & .sd-o { width: 104px; height: 104px; margin: -10px 0 4px; border: 0; background: var(--mat); isolation: isolate; }
+  & .sd-o::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--net); mask: url("/tinh/hinh/trong-nho.svg") center / contain no-repeat; }
+  & .sd-nut.xong .sd-o::before { background: #15803D; } & .sd-nut.cho .sd-o::before { background: var(--chu-mo); opacity: .6; } & .sd-nut.doi .sd-o { background: #FFD23F; } & .sd-nut.doi .sd-o::before { background: #5B4300; } & .sd-nut.ket .sd-o::before { background: #DC2626; }
+  & .so-do-viec::before { background: var(--net); opacity: .1; mask: url("/tinh/hinh/mat-trong.svg") center / 900px no-repeat; }
+}
+/* người hỏi ngồi giữa mặt trời của mặt trống; thẻ dài (kế hoạch) và khối hẹp thì trống nằm ở góc */
+@container (min-width: 701px) {
+  [data-chu-de^="dong_son"] .khoi-quyet .viec-quyet:not(.rong) { --x: max(56px, 26cqw - 190px); max-width: none; min-height: 270px;
+    &::before { left: calc(var(--x) - 185px); right: auto; top: calc(50% - 197px); width: 370px; height: 370px; }
+    & .ben-trai { padding-left: calc(var(--x) + 205px); }
+    & .ai-hoi .av { position: absolute; left: calc(var(--x) - 40px); top: calc(50% - 52px); width: 80px; height: 80px; }
+  }
+}
+/* ---------- PHỐ HỘI: tường vàng, mái ngói, đèn lồng, gạch bông ---------- */
+[data-chu-de^="pho_hoi"] {
+  & :is(.khoi-quyet h2, .dau-trang h1, .dau-gio h2, .sd-khung header b, .sd-ten) { font-family: "Palatino Linotype", Constantia, "Noto Serif", serif; letter-spacing: 0; font-weight: 700; }
+  & .dau-trang h1 { font-size: 19px; }
+  & :is(.nut, .nut-tu-duyet, .o-muc, .o-chu, .o-nhap textarea, .bong-tin, .lua-chon) { border-radius: 6px; }
+  & .khoi-quyet:not(.trong) { padding: 74px 26px 40px; }
+  & .khoi-quyet:not(.trong)::before { inset: 0 0 auto; height: 42px; background: var(--ngoi) left bottom / 28.5px 42px repeat-x; z-index: 1; }
+  & .khoi-quyet:not(.trong)::after { inset: auto 0 0; height: 32px; background: var(--gach) center / 32px 32px; border-top: 3px solid var(--net); }
+  & .khoi-quyet .tam { border-radius: 4px; border: 3px solid var(--net); }
+  & .so-do-viec::before { background: var(--ngoi) left top / 28.5px 42px repeat-x, var(--gach) left bottom / 32px 32px repeat-x, var(--day-den) center 34px / 560px 132px repeat-x; }
+  & .cuon > div:not([hidden]):has(> .khoi-quyet:not(.trong)) + .so-do-viec::before { background: var(--gach) left bottom / 32px 32px repeat-x; } /* mái và đèn đã có ở khối phía trên */
+  & .sd-cuon { margin: 40px 0 32px; } & .cuon > div:not([hidden]):has(> .khoi-quyet:not(.trong)) + .so-do-viec .sd-cuon { margin-top: 0; } & :is(.sd-phong, .sd-chu-thich) { bottom: 44px; }
+  & .sd-khung { border-radius: 10px; border-color: var(--net); background: var(--mat); }
+  & .sd-o { border-radius: 40px 40px 8px 8px; } & .sd-ten { background: var(--nen); padding: 0 12px 0 0; border-radius: 6px; }
+  & .vien-tia path { d: path("M1 42V75A8 8 0 0 0 9 83H75A8 8 0 0 0 83 75V42"); } & .vien-tia path:nth-child(-n+12) { d: path("M1 42A41 41 0 0 1 83 42"); }
+}
+/* đèn lồng treo dưới mái, câu trả lời là ô cửa sổ mở hai cánh lá sách */
+@container (min-width: 701px) {
+  [data-chu-de^="pho_hoi"] .khoi-quyet .viec-quyet { align-items: start; }
+  [data-chu-de^="pho_hoi"] .khoi-quyet .viec-quyet:has(> .tam):not(.rong) { grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+    & .tam { position: relative; margin-inline: 42px; }
+    & .tam::before, & .tam::after { content: ""; position: absolute; top: -3px; bottom: -3px; width: 36px; border: 3px solid var(--net); background: repeating-linear-gradient(var(--cua) 0 9px, var(--cua-dam) 9px 12px); }
+    & .tam::before { right: calc(100% + 3px); } & .tam::after { left: calc(100% + 3px); }
+  }
+  [data-chu-de^="pho_hoi"] .khoi-quyet .ben-trai::before { content: ""; width: 158px; height: 104px; margin: -40px 0 2px; background: var(--den) center / contain no-repeat; }
+  [data-chu-de^="pho_hoi"] .khoi-quyet .rong .ben-trai::before { position: absolute; z-index: -1; top: 34px; right: 40px; margin: 0; }
+}
+
+@media (max-width: 760px) {
+  [data-chu-de^="dong_son"] .khoi-quyet .viec-quyet::before { opacity: .3; } /* chữ nằm đè lên góc trống */
+  [data-chu-de^="dong_ho"] .khoi-quyet > div:not(.sau) { padding: 20px 14px 0; background-size: 340px 90px; } [data-chu-de^="dong_ho"] .khoi-quyet .viec-quyet { padding-bottom: 96px; }
+  [data-chu-de^="pho_hoi"] .khoi-quyet:not(.trong) { padding: 56px 12px 36px; }
+}

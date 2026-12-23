@@ -20,6 +20,9 @@ CHU_DE = {
     "thuy_mac": ("Thủy mặc", "sang"),
     "cung_dinh": ("Cung đình", "sang"),
     "thanh_hoa": ("Thanh Hoa", "sang"),
+    "dong_ho": ("Đông Hồ", "sang"),
+    "dong_son": ("Đông Sơn", "sang"),
+    "pho_hoi": ("Phố Hội", "sang"),
     "van_phong_toi": ("Văn phòng tối", "toi"),
     "than_chi": ("Than chì", "toi"),
     "tim_dem": ("Tím đêm", "toi"),
@@ -28,6 +31,9 @@ CHU_DE = {
     "thuy_mac_toi": ("Thủy mặc đêm", "toi"),
     "cung_dinh_toi": ("Cung đình đêm", "toi"),
     "thanh_hoa_toi": ("Thanh Hoa đêm", "toi"),
+    "dong_ho_toi": ("Đông Hồ đêm", "toi"),
+    "dong_son_toi": ("Đông Sơn đêm", "toi"),
+    "pho_hoi_toi": ("Phố Hội đêm", "toi"),
 }
 BO_CUC = ("van_phong", "co_dien", "tro_chuyen", "dong_gio", "so_do")
 SAP_XEP_DU_AN = ("co_dinh", "moi_nhat", "a_z")

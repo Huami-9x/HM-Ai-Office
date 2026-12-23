@@ -40,7 +40,7 @@ Bấm vào ảnh để xem video khoảng một phút, có nhạc, quay trên b�
 
 **Theo dõi**
 - **Năm bố cục:** Văn phòng, Văn phòng cổ điển, Trò chuyện, Dòng thời gian, **Sơ đồ việc** (các việc nối nhau như sơ đồ luồng, thấy việc nào đang chạy, việc nào đợi, kèm ô báo cáo cuối mỗi kế hoạch). Thẻ cần bạn quyết tự bung ra to, rõ ở mọi bố cục, kể cả ảnh AI cần bạn xem.
-- **Nhiều chủ đề màu:** sáng, tối, và ba chủ đề họa tiết Trung Quốc (Thủy mặc, Cung đình, Thanh Hoa), mỗi cái có bản đêm.
+- **Nhiều chủ đề màu:** sáng, tối, ba chủ đề họa tiết Việt Nam (Đông Hồ, Đông Sơn, Phố Hội) và ba chủ đề họa tiết Trung Quốc (Thủy mặc, Cung đình, Thanh Hoa), mỗi cái có bản đêm.
 - **Hạn mức:** thấy lượt còn lại của từng AI (5 giờ, tuần), DeepSeek thì thấy tiền đã xài và còn lại. Gần hết thì hỏi đổi, hết hẳn thì chuyển sang AI dự phòng bạn đã chọn.
 - **Trợ lý nổi:** xem mọi dự án tới đâu (không tốn lượt), tra cứu, hỏi thẳng một nhân viên vì sao lâu rồi tóm tắt cho bạn, soạn tin gửi trưởng nhóm, soạn kỹ năng mới. Trợ lý chỉ hỏi và xem, không giao việc.
 - **Thông báo Windows**, ảnh đại diện theo chức danh (42 ảnh), gửi ảnh vào chat.
@@ -162,7 +162,7 @@ Click the image to watch the one-minute video (with music), recorded on the **Ta
 
 **Monitoring**
 - **Five layouts:** Office, Classic office, Chat, Timeline and **Task map** (tasks linked like a flow chart, showing what is running and what is waiting, with a report box at the end of each plan). Cards that need your decision pop up large in every layout, including images the AI wants you to look at.
-- **Color themes:** light, dark, and three Chinese-style themes (Ink wash, Imperial, Blue-and-white porcelain), each with a night version.
+- **Color themes:** light, dark, three Vietnamese-style themes (Dong Ho woodcut, Dong Son bronze drum, Hoi An old town) and three Chinese-style themes (Ink wash, Imperial, Blue-and-white porcelain), each with a night version.
 - **Usage limits:** see each AI's remaining usage (5-hour and weekly), and for DeepSeek the money spent and left. Near the limit the app offers to switch; at the limit it moves to the backup AI you chose.
 - **Floating assistant:** shows how every project is doing (no usage cost), looks things up, asks a staff member directly why a step is slow and sums up the answer, drafts messages to the lead and drafts new skills. The assistant only asks and reads; it never assigns work.
 - **Windows notifications**, avatars by job title (42 images), images in chat.

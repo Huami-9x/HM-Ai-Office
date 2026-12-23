@@ -8,8 +8,8 @@
 [data-chu-de="thanh_hoa"] { --net: #1B4B9B; --son: #12387A; --kq-nen: #FFFFFF; --kq-chu: #12387A; --song: url("/tinh/hinh/song.svg"); }
 [data-chu-de="thanh_hoa_toi"] { --net: #7FA9E6; --son: #CFE1FA; --kq-nen: #10203C; --kq-chu: #DCEAFC; --song: url("/tinh/hinh/song-toi.svg"); }
 
-/* chung cả ba */
-:is([data-chu-de^="thuy_mac"], [data-chu-de^="cung_dinh"], [data-chu-de^="thanh_hoa"]) {
+/* chung mọi chủ đề có họa tiết, kể cả ba chủ đề Việt Nam (kieu-viet-nam.css) */
+:is([data-chu-de^="thuy_mac"], [data-chu-de^="cung_dinh"], [data-chu-de^="thanh_hoa"], [data-chu-de^="dong_ho"], [data-chu-de^="dong_son"], [data-chu-de^="pho_hoi"]) {
   & :is(.khoi-quyet h2, .dau-trang h1, .dau-gio h2, .sd-khung header b) { font-family: "Palatino Linotype", Constantia, "Noto Serif", serif; letter-spacing: 0; font-weight: 700; }
   & .dau-gio h2 { font-size: 20px; color: var(--son); }
   & .khoi-quyet { --kq: var(--kq-nen); --tren-kq: var(--kq-chu); position: relative; isolation: isolate; }
@@ -90,5 +90,5 @@
 }
 
 /* ô việc tròn: tia cầu vồng cũng chạy theo vòng tròn */
-:is([data-chu-de^="thuy_mac"], [data-chu-de^="thanh_hoa"]) { & .sd-o { border-radius: 50%; }
+:is([data-chu-de^="thuy_mac"], [data-chu-de^="thanh_hoa"], [data-chu-de^="dong_son"]) { & .sd-o { border-radius: 50%; }
   & .vien-tia path { d: path("M1 42A41 41 0 0 0 83 42"); } & .vien-tia path:nth-child(-n+12) { d: path("M1 42A41 41 0 0 1 83 42"); } }

@@ -1,4 +1,4 @@
-/* Các chủ đề màu. Ba chủ đề có họa tiết còn có kieu-trung-hoa.css. Mỗi chủ đề chỉ đặt biến; app.css chỉ dùng biến.
+/* Các chủ đề màu. Chủ đề có họa tiết còn có kieu-trung-hoa.css, kieu-viet-nam.css. Mỗi chủ đề chỉ đặt biến; app.css chỉ dùng biến.
    data-chu-de: chủ đề; data-loai: sang | toi (màu trạng thái chung theo loại). */
 
 :root, [data-chu-de="van_phong_sang"] {
@@ -81,6 +81,36 @@
   --nen: #0C1830; --mat: #13233F; --vien: #2B4570; --chip: #1D3358;
   --chu: #EAF2FC; --chu-2: #C9DAF0; --chu-mo: #9DB4D4;
   --nhan: #8FB8F5; --tren-nhan: #0C1830; --tn-nen: #182C4E; --tn-vien: #3F689F;
+}
+[data-chu-de="dong_ho"] {
+  --nen: #F6EEDC; --mat: #FFFBF0; --vien: #D8C8A4; --chip: #EDE0C3;
+  --chu: #1F1A14; --chu-2: #3B3226; --chu-mo: #655740;
+  --nhan: #B5301C; --tren-nhan: #FFF8E8; --tn-nen: #FBEFD2; --tn-vien: #1F1A14;
+}
+[data-chu-de="dong_ho_toi"] {
+  --nen: #17120D; --mat: #221B14; --vien: #4A3C2A; --chip: #35291C;
+  --chu: #F4E7CB; --chu-2: #DECFAF; --chu-mo: #B8A683;
+  --nhan: #F0846B; --tren-nhan: #23110B; --tn-nen: #2E2318; --tn-vien: #C9B27F;
+}
+[data-chu-de="dong_son"] {
+  --nen: #EDF1EC; --mat: #FBFCFA; --vien: #C8D3CA; --chip: #DEE7DF;
+  --chu: #14261F; --chu-2: #2B4138; --chu-mo: #4C6259;
+  --nhan: #1F5B4C; --tren-nhan: #F7EFD9; --tn-nen: #F3EEDD; --tn-vien: #B08A45;
+}
+[data-chu-de="dong_son_toi"] {
+  --nen: #0E1614; --mat: #16211E; --vien: #2E403A; --chip: #22312C;
+  --chu: #ECE6D3; --chu-2: #D0CDBB; --chu-mo: #9FAFA5;
+  --nhan: #D9A75A; --tren-nhan: #1C1408; --tn-nen: #22271C; --tn-vien: #8A6A35;
+}
+[data-chu-de="pho_hoi"] {
+  --nen: #FCF3DC; --mat: #FFFCF3; --vien: #E8D3A2; --chip: #F8E6BB;
+  --chu: #3A1D10; --chu-2: #54301F; --chu-mo: #775039;
+  --nhan: #1F6A5E; --tren-nhan: #FFFFFF; --tn-nen: #FFF3D2; --tn-vien: #D6A038;
+}
+[data-chu-de="pho_hoi_toi"] {
+  --nen: #141627; --mat: #1D2036; --vien: #363B5C; --chip: #2A2E4B;
+  --chu: #FBEBCB; --chu-2: #E2D2B4; --chu-mo: #B3AAA6;
+  --nhan: #F2B34C; --tren-nhan: #2A1605; --tn-nen: #2A2638; --tn-vien: #A8772F;
 }
 
 /* Màu trạng thái theo loại sáng / tối */

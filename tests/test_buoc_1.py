@@ -81,7 +81,10 @@ class CaiDatTest(NenTang):
             for chu, nen in (("chu", "nen"), ("chu-mo", "nen"), ("chu-mo", "mat"), ("tren-nhan", "nhan")):
                 a, b = sorted((sang(mau[chu]), sang(mau[nen])))
                 self.assertGreaterEqual((b + .05) / (a + .05), 4.5, f"{ma}: --{chu} trên --{nen} khó đọc")
-        for hinh in re.findall(r'url\("/tinh/([^"]+)"', (gd / "css/kieu-trung-hoa.css").read_text("utf-8")):
+        hoa_tiet = "".join(f.read_text("utf-8") for f in (gd / "css").glob("kieu-*.css"))
+        for ma in ("dong_ho", "dong_son", "pho_hoi"):
+            self.assertTrue(ma in CHU_DE and ma + "_toi" in CHU_DE and f'[data-chu-de^="{ma}"]' in hoa_tiet, ma)
+        for hinh in re.findall(r'url\("/tinh/([^"]+)"', hoa_tiet):
             self.assertTrue((gd / hinh).is_file(), hinh)
 
     def test_tu_choi_gia_tri_sai(self):
