@@ -53,7 +53,7 @@ class CaiDatTest(NenTang):
         self.cd.cap_nhat_giao_dien({"che_do": "toi", "chu_de_toi": "reu_rung", "thu_gon_thanh_ben": True})
         moi = CaiDat(self.goc / "cai-dat.json")
         self.assertEqual(moi["giao_dien"], {"che_do": "toi", "chu_de_sang": "van_phong_sang",
-                                            "chu_de_toi": "reu_rung", "bo_cuc": "van_phong", "thu_gon_thanh_ben": True, "sap_xep_du_an": "co_dinh",
+                                            "chu_de_toi": "reu_rung", "bo_cuc": "van_phong", "do_dep_3d": "vua", "anh_sang_3d": "app", "thu_gon_thanh_ben": True, "sap_xep_du_an": "co_dinh",
                                             "thong_bao": {"taskbar": True, "noi": True, "tin": True},
                                         "tro_ly": {"an": False, "phai": True, "y": 0.55}})
         self.assertTrue(CaiDat(self.goc / "chua-co.json")["giao_dien"]["thu_gon_thanh_ben"], "bố cục mẫu G: thanh bên thu gọn sẵn")
@@ -101,9 +101,15 @@ class CaiDatTest(NenTang):
         self.assertEqual(cu["giao_dien"]["bo_cuc"], "van_phong", "cài đặt cũ chưa có khóa này thì giữ bố cục đang dùng")
         self.assertEqual(cu.cap_nhat_giao_dien({"bo_cuc": "dong_gio"})["bo_cuc"], "dong_gio")
         self.assertEqual(cu.cap_nhat_giao_dien({"bo_cuc": "la"})["bo_cuc"], "dong_gio")
-        for bc in ("co_dien", "tro_chuyen", "so_do", "van_phong"):
+        for bc in ("co_dien", "tro_chuyen", "so_do", "van_phong_3d", "van_phong"):
             self.assertEqual(cu.cap_nhat_giao_dien({"bo_cuc": bc})["bo_cuc"], bc)
         self.assertEqual(CaiDat(self.goc / "cu.json")["giao_dien"]["che_do"], "toi", "đổi bố cục không đụng sáng tối")
+        self.assertEqual(cu["giao_dien"]["do_dep_3d"], "vua")
+        for gui, con in (("cao", "cao"), ("la", "cao"), ("nhe", "nhe")):
+            self.assertEqual(cu.cap_nhat_giao_dien({"do_dep_3d": gui})["do_dep_3d"], con)
+        self.assertEqual(cu["giao_dien"]["anh_sang_3d"], "app", "chưa chọn thì sáng tối theo app như trước")
+        for gui, con in (("gio_that", "gio_that"), ("la", "gio_that"), ("vong_gio", "vong_gio"), ("app", "app")):
+            self.assertEqual(cu.cap_nhat_giao_dien({"anh_sang_3d": gui})["anh_sang_3d"], con)
 
     def test_cai_dat_thong_bao(self):
         (self.goc / "cu.json").write_text('{"giao_dien": {"che_do": "toi"}}', "utf-8")

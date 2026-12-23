@@ -707,6 +707,19 @@ class HoiVaGiaiDoan(NenLuong):
         self.lenh("dat_anh", ma="laptrinh1", chon="")
         self.assertIsNone(anh())
 
+    def test_doi_nhan_vat_3d(self):
+        nv = lambda: next(x for x in self.vp.xem_doi() if x["ma"] == "laptrinh1")["nv3d"]
+        self.assertIsNone(nv(), "mặc định theo ảnh đại diện")
+        self.lenh("dat_nv3d", ma="laptrinh1", chon="thu-quy")
+        self.lenh("dat_anh", ma="laptrinh1", chon="vai:ky-su-ai")
+        self.assertEqual(nv(), "thu-quy", "đổi ảnh đại diện không đụng nhân vật đã chọn")
+        for la in ("khong-co", "../../x", "vai:thu-quy", "thu-quy\n", 7):
+            self.assertIn("Không có nhân vật", self.vp.xu_ly("dat_nv3d", {"ma": "laptrinh1", "chon": la})["loi"])
+        self.assertIn("Không có người này", self.vp.xu_ly("dat_nv3d", {"ma": "ai-do", "chon": "thu-quy"})["loi"])
+        self.assertEqual(nv(), "thu-quy", "tên lạ thì giữ nguyên")
+        self.lenh("dat_nv3d", ma="laptrinh1", chon="")
+        self.assertIsNone(nv())
+
 class KyNangRiengVaNen(NenLuong):
     def ghi(self, ma, ten="dong-goi"):
         goi = f'#GỌI ghi_ky_nang {{"ten": "{ten}", "mo_ta": "khi đóng gói {ma}", "noi_dung": "1. chạy build"}}'

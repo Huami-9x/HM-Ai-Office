@@ -39,7 +39,7 @@ Bấm vào ảnh để xem video khoảng một phút, có nhạc, quay trên b�
 - **Quay lại mốc cũ:** mỗi việc giữ 40 mốc, dự án chính có mốc sau mỗi lần gộp. Mất điện giữa chừng thì bấm **Làm tiếp**.
 
 **Theo dõi**
-- **Năm bố cục:** Văn phòng, Văn phòng cổ điển, Trò chuyện, Dòng thời gian, **Sơ đồ việc** (các việc nối nhau như sơ đồ luồng, thấy việc nào đang chạy, việc nào đợi, kèm ô báo cáo cuối mỗi kế hoạch). Thẻ cần bạn quyết tự bung ra to, rõ ở mọi bố cục, kể cả ảnh AI cần bạn xem.
+- **Sáu bố cục:** Văn phòng, Văn phòng cổ điển, Trò chuyện, Dòng thời gian, **Văn phòng 3D** (mỗi người trong đội là một nhân vật, chọn được trong 42 nhân vật, ánh sáng đổi được theo giờ trong ngày), **Sơ đồ việc** (các việc nối nhau như sơ đồ luồng, thấy việc nào đang chạy, việc nào đợi, kèm ô báo cáo cuối mỗi kế hoạch). Thẻ cần bạn quyết tự bung ra to, rõ ở mọi bố cục, kể cả ảnh AI cần bạn xem.
 - **Nhiều chủ đề màu:** sáng, tối, ba chủ đề họa tiết Việt Nam (Đông Hồ, Đông Sơn, Phố Hội) và ba chủ đề họa tiết Trung Quốc (Thủy mặc, Cung đình, Thanh Hoa), mỗi cái có bản đêm.
 - **Hạn mức:** thấy lượt còn lại của từng AI (5 giờ, tuần), DeepSeek thì thấy tiền đã xài và còn lại. Gần hết thì hỏi đổi, hết hẳn thì chuyển sang AI dự phòng bạn đã chọn.
 - **Trợ lý nổi:** xem mọi dự án tới đâu (không tốn lượt), tra cứu, hỏi thẳng một nhân viên vì sao lâu rồi tóm tắt cho bạn, soạn tin gửi trưởng nhóm, soạn kỹ năng mới. Trợ lý chỉ hỏi và xem, không giao việc.
@@ -126,6 +126,7 @@ Chạy bộ kiểm tra (dùng AI giả lập, không tốn lượt, mất khoả
 Code của dự án theo giấy phép [MIT](LICENSE). Các phần dưới đây giữ giấy phép riêng của chúng:
 - Một số kỹ năng trong `ky-nang` lấy từ các dự án khác, giấy phép nằm ở [`ky-nang/giay-phep`](ky-nang/giay-phep).
 - Thư viện giao diện và phông chữ trong `giao_dien/thu-vien`, nguồn ghi ở [`NGUON.txt`](giao_dien/thu-vien/NGUON.txt).
+- Cảnh Văn phòng 3D dựng từ [agent-office-3d](https://github.com/vitormenoli/agent-office-3d) của Vitor Menoli (MIT), giấy phép kèm trong [`giao_dien/van-phong-3d`](giao_dien/van-phong-3d).
 
 <p align="right"><a href="#hm-ai-office">Về đầu trang</a></p>
 
@@ -161,7 +162,7 @@ Click the image to watch the one-minute video (with music), recorded on the **Ta
 - **Roll back:** each task keeps 40 checkpoints, and the main project gets one after each merge. After a power cut, click **Làm tiếp** (Continue).
 
 **Monitoring**
-- **Five layouts:** Office, Classic office, Chat, Timeline and **Task map** (tasks linked like a flow chart, showing what is running and what is waiting, with a report box at the end of each plan). Cards that need your decision pop up large in every layout, including images the AI wants you to look at.
+- **Six layouts:** Office, Classic office, Chat, Timeline, **3D office** (every team member is a character you pick from 42, and the lighting can follow the time of day) and **Task map** (tasks linked like a flow chart, showing what is running and what is waiting, with a report box at the end of each plan). Cards that need your decision pop up large in every layout, including images the AI wants you to look at.
 - **Color themes:** light, dark, three Vietnamese-style themes (Dong Ho woodcut, Dong Son bronze drum, Hoi An old town) and three Chinese-style themes (Ink wash, Imperial, Blue-and-white porcelain), each with a night version.
 - **Usage limits:** see each AI's remaining usage (5-hour and weekly), and for DeepSeek the money spent and left. Near the limit the app offers to switch; at the limit it moves to the backup AI you chose.
 - **Floating assistant:** shows how every project is doing (no usage cost), looks things up, asks a staff member directly why a step is slow and sums up the answer, drafts messages to the lead and drafts new skills. The assistant only asks and reads; it never assigns work.
@@ -250,5 +251,6 @@ Identifiers and comments in the code are in Vietnamese.
 The project's code is released under the [MIT](LICENSE) license. These parts keep their own licenses:
 - Some skills in `ky-nang` come from other projects. Their licenses are in [`ky-nang/giay-phep`](ky-nang/giay-phep).
 - The interface libraries and fonts in `giao_dien/thu-vien`. Sources are listed in [`NGUON.txt`](giao_dien/thu-vien/NGUON.txt).
+- The 3D office scene is built from [agent-office-3d](https://github.com/vitormenoli/agent-office-3d) by Vitor Menoli (MIT). Its licenses are in [`giao_dien/van-phong-3d`](giao_dien/van-phong-3d).
 
 <p align="right"><a href="#hm-ai-office">Back to top</a></p>

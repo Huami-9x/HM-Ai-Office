@@ -1,0 +1,1 @@
+import{l as e}from"./jsx-runtime-Bj2yOQ6Q.js";e();function t(e){let t=e;if(!t||!t.tagName)return!1;let n=t.tagName;return n===`INPUT`||n===`TEXTAREA`||n===`SELECT`||t.isContentEditable}export{t};

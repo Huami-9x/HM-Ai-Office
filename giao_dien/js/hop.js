@@ -1,5 +1,6 @@
 // Hộp thoại: Cài đặt, Mở thư mục, Dự án mới.
 import { AnhVai, Chibi, DS_ANH, duong_anh, TEN_NGHE } from "./chibi.js";
+import { duong_nv3d, NHOM_NV3D, nv_3d } from "./van-phong-3d.js";
 import { ChonMoHinh } from "./chon-mo-hinh.js";
 import { CaiDatTroLy } from "./tro-ly.js";
 import { CaiDatDienThoai } from "./dien-thoai.js";
@@ -36,6 +37,13 @@ const BO_CUC = [
   ["tro_chuyen", "Trò chuyện", "Danh sách người bên trái, chat ở giữa, kế hoạch bên phải."],
   ["dong_gio", "Dòng thời gian", "Trục giờ của cả đội chiếm hết trang, chat mở khi bạn bấm vào một người."],
   ["so_do", "Sơ đồ việc", "Các việc nối với nhau theo thứ tự phải đợi, chat mở khi bạn bấm vào một người."],
+  ["van_phong_3d", "Văn phòng 3D", "Cả đội là nhân vật trong một văn phòng 3D, tư thế theo việc đang làm, chat mở khi bạn bấm vào một người."],
+];
+
+const ANH_SANG_3D = [
+  ["app", "Theo app", "Chủ đề sáng thì trong phòng là ban ngày, chủ đề tối thì là ban đêm."],
+  ["gio_that", "Theo giờ thật", "Nắng, bầu trời và đèn đổi dần theo đồng hồ máy bạn. Màu của app không đổi."],
+  ["vong_gio", "Vòng 1 tiếng", "Cứ 60 phút đi hết một ngày: đầu giờ là sáng sớm, phút 15 là trưa, phút 30 hoàng hôn, phút 45 nửa đêm."],
 ];
 
 // Nhóm gập trong hộp cài đặt: đóng vẫn giữ chữ đang gõ dở bên trong.
@@ -117,6 +125,18 @@ export function HopCaiDat({ tt, lenh, dong, bao }) {
         aria-pressed=${gd.bo_cuc === id} onClick=${() => lenh("giao_dien", { bo_cuc: id })}>${ten}</button>`)}
     </div>
     <p class="ghi-chu">${(BO_CUC.find(([id]) => id === gd.bo_cuc) || BO_CUC[0])[2]} Điện thoại và cửa sổ hẹp luôn dùng bố cục Văn phòng.</p>
+    ${gd.bo_cuc === "van_phong_3d" && html`<label class="nhan">Độ đẹp 3D</label>
+    <div class="chon-che-do" role="group" aria-label="Độ đẹp 3D">
+      ${[["cao", "Cao"], ["vua", "Vừa"], ["nhe", "Nhẹ"]].map(([id, ten]) => html`<button key=${id} class="nut"
+        aria-pressed=${gd.do_dep_3d === id} onClick=${() => lenh("giao_dien", { do_dep_3d: id })}>${ten}</button>`)}
+    </div>
+    <p class="ghi-chu">Cao hợp với máy có card đồ họa rời. Máy giật hoặc nóng thì chọn Nhẹ.</p>
+    <label class="nhan">Ánh sáng trong phòng 3D</label>
+    <div class="chon-che-do" role="group" aria-label="Ánh sáng trong phòng 3D">
+      ${ANH_SANG_3D.map(([id, ten]) => html`<button key=${id} class="nut"
+        aria-pressed=${gd.anh_sang_3d === id} onClick=${() => lenh("giao_dien", { anh_sang_3d: id })}>${ten}</button>`)}
+    </div>
+    <p class="ghi-chu">${ANH_SANG_3D.find(([id]) => id === gd.anh_sang_3d)[2]}</p>`}
     <label class="nhan">Sáng và tối</label>
     <div class="chon-che-do" role="group" aria-label="Chế độ sáng tối">
       ${[["sang", "Sáng"], ["toi", "Tối"], ["he_thong", "Theo hệ thống"]].map(([id, ten]) => html`<button key=${id} class="nut"
@@ -310,7 +330,7 @@ export function HopThanhVien({ tt, ma, lenh, dong, bao, xac_nhan }) {
       <label class="nhan">Tên <input class="o-chu" value=${d.ten} onInput=${(e) => o("ten", e.target.value)} /></label>
       <label class="nhan">Vai <span class="o-vai"><${AnhVai} ...${d} la_truong_nhom=${t && t.la_truong_nhom} anh=${t && t.anh} />
         <input class="o-chu" list="vai-co-san" value=${d.vai} onInput=${(e) => o("vai", e.target.value)} /></span></label>
-      ${t && html`<${ChonAnh} t=${t} lenh=${lenh} />`}
+      ${t && html`<${ChonAnh} t=${t} lenh=${lenh} /><${ChonNhanVat} t=${t} lenh=${lenh} />`}
       <datalist id="vai-co-san">${TEN_NGHE.map((x) => html`<option key=${x} value=${x} />`)}</datalist>
       <label class="nhan">Nhiệm vụ <textarea class="o-chu" rows="2" value=${d.nhiem_vu} onInput=${(e) => o("nhiem_vu", e.target.value)}></textarea></label>
       <label class="nhan">AI ngồi ghế này
@@ -344,6 +364,21 @@ function ChonAnh({ t, lenh }) {
       ${t.anh && html`<button type="button" class="nut nho trong" onClick=${() => dat({ chon: "" })}>Về ảnh theo chức danh</button>`}</div>
     ${mo && html`<div class="luoi-anh">${DS_ANH.map(([tep, ten]) => html`<button type="button" key=${tep} title=${ten} aria-label=${ten}
       class=${t.anh === "vai:" + tep ? "dang-chon" : ""} onClick=${() => dat({ chon: "vai:" + tep })}><img src=${duong_anh(tep)} alt="" loading="lazy" /></button>`)}</div>`}
+  </div>`;
+}
+
+// Nhân vật của một người trong bố cục Văn phòng 3D. Lưu ngay.
+const TEN_NV3D = Object.fromEntries(DS_ANH);
+function ChonNhanVat({ t, lenh }) {
+  const [mo, dat_mo] = useState(false), dang = nv_3d(t);
+  const dat = async (chon) => { if ((await lenh("dat_nv3d", { ma: t.ma, chon })).ok) dat_mo(false); };
+  return html`<div class="nhan">Nhân vật 3D
+    <div class="nhom-nut" style="align-items: center"><span class=${"av to-av " + t.ai}><img class="chibi" src=${duong_nv3d(dang)} alt=${TEN_NV3D[dang]} /></span>
+      <button type="button" class="nut nho" aria-expanded=${mo} onClick=${() => dat_mo(!mo)}>${mo ? "Đóng" : "Đổi nhân vật"}</button>
+      ${t.nv3d && html`<button type="button" class="nut nho trong" onClick=${() => dat("")}>Về nhân vật theo ảnh đại diện</button>`}</div>
+    ${mo && html`<div class="kho-nv3d">${NHOM_NV3D.map(([phong, ds]) => html`<div key=${phong} role="group" aria-label=${phong}><b>${phong}</b>
+      <div class="luoi-anh">${ds.map((ma) => html`<button type="button" key=${ma} title=${TEN_NV3D[ma]} aria-label=${TEN_NV3D[ma]} aria-pressed=${ma === dang}
+        class=${ma === dang ? "dang-chon" : ""} onClick=${() => dat(ma)}><img src=${duong_nv3d(ma)} alt="" loading="lazy" /></button>`)}</div></div>`)}</div>`}
   </div>`;
 }
 

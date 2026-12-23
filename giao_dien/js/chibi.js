@@ -67,10 +67,9 @@ export function tim_anh(vai, ten) {
 export const duong_anh = (tep) => `/tinh/anh-vai/${tep}.png`;
 
 // anh: "vai:<tệp>" (chọn trong bộ có sẵn) hoặc "anh:<tệp>" (tải lên); trống thì theo chức danh.
-export function nguon_anh({ vai, ten, la_truong_nhom, anh }) {
-  if (anh && anh.startsWith("anh:")) return "/anh/" + anh.slice(4);
-  return duong_anh(anh && anh.startsWith("vai:") ? anh.slice(4) : la_truong_nhom ? ANH_TRUONG_NHOM : tim_anh(vai, ten));
-}
+export const ten_anh = ({ vai, ten, la_truong_nhom, anh }) =>  // tên trong bộ 42, cũng là tên nhân vật 3D mặc định
+  anh && anh.startsWith("vai:") ? anh.slice(4) : la_truong_nhom ? ANH_TRUONG_NHOM : tim_anh(vai, ten);
+export const nguon_anh = (p) => p.anh && p.anh.startsWith("anh:") ? "/anh/" + p.anh.slice(4) : duong_anh(ten_anh(p));
 
 export const Chibi = (p) => html`<img class="chibi" src=${nguon_anh(p)} alt="" draggable="false" />`;
 

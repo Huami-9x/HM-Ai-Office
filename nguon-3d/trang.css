@@ -1,0 +1,23 @@
+@import "../src/styles/index.css";
+@source "../src/office";
+@source "../src/app/FirstPersonHud.tsx";
+@font-face { font-family: "Be Vietnam Pro"; src: url("/tinh/thu-vien/BeVietnamPro-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Be Vietnam Pro"; src: url("/tinh/thu-vien/BeVietnamPro-SemiBold.ttf"); font-weight: 600 700; }
+/* màu của repo gốc trỏ sang màu chủ đề của app */
+:root { --font-sans: "Be Vietnam Pro", system-ui, sans-serif; --font-mono: var(--font-sans);
+  --color-ink-950: var(--nen); --color-ink-900: var(--mat); --color-ink-800: var(--chip); --color-ink-700: var(--vien); --color-ink-500: var(--chu-mo);
+  --color-ink-400: var(--chu-mo); --color-ink-300: var(--chu-mo); --color-ink-200: var(--chu-2); --color-ink-100: var(--chu); --color-brand: var(--nhan);
+  --color-state-working: var(--nhan); --color-state-available: var(--chu-mo); --color-state-done: var(--xanh-chu); --color-state-error: var(--do-chu); }
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body { overflow: hidden; background: var(--nen); color: var(--chu); font: 14px/1.5 var(--font-sans); }
+canvas { display: block; touch-action: none; }
+button { font: inherit; min-height: 34px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--vien); background: var(--mat); color: var(--chu); cursor: pointer; }
+button:hover { background: var(--chip); } :focus-visible { outline: 2px solid var(--nhan); outline-offset: 2px; }
+.nut-canh { position: absolute; z-index: 45; right: 14px; bottom: 14px; display: flex; gap: 6px; }
+[role=alert] button { margin: 14px 4px 0; } #root:has([role=alert]) .nut-canh { display: none; }
+/* nhãn tên trên đầu nhân vật */
+button[data-tt] { min-height: 0; padding: 3px 9px; font-size: 12px; }
+button[data-tt] .font-mono { font-size: 12px; max-width: 180px; }
+button[data-chon] { background: var(--nhan); color: var(--tren-nhan); } button[data-chon] span { color: inherit; }
+button[data-tt=waiting] { background: #FACC15; color: #1F1A00; border-color: #A16207; } button[data-tt=waiting] span { color: inherit; }

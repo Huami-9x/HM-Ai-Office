@@ -35,7 +35,9 @@ CHU_DE = {
     "dong_son_toi": ("Đông Sơn đêm", "toi"),
     "pho_hoi_toi": ("Phố Hội đêm", "toi"),
 }
-BO_CUC = ("van_phong", "co_dien", "tro_chuyen", "dong_gio", "so_do")
+BO_CUC = ("van_phong", "co_dien", "tro_chuyen", "dong_gio", "so_do", "van_phong_3d")
+DO_DEP_3D = ("cao", "vua", "nhe")
+ANH_SANG_3D = ("app", "gio_that", "vong_gio")
 SAP_XEP_DU_AN = ("co_dinh", "moi_nhat", "a_z")
 CHE_DO = ("sang", "toi", "he_thong")
 
@@ -46,7 +48,7 @@ MAC_DINH = {
     "du_an_ghim": [],
     "du_an_luc": {},  # đường dẫn -> lần cuối người dùng nhắn tin trong dự án
     "giao_dien": {"che_do": "he_thong", "chu_de_sang": "van_phong_sang", "chu_de_toi": "van_phong_toi",
-                  "bo_cuc": "van_phong", "thu_gon_thanh_ben": True, "sap_xep_du_an": "co_dinh",
+                  "bo_cuc": "van_phong", "do_dep_3d": "vua", "anh_sang_3d": "app", "thu_gon_thanh_ben": True, "sap_xep_du_an": "co_dinh",
                   "thong_bao": {"taskbar": True, "noi": True, "tin": True},  # khi cửa sổ app không ở trước mặt
                   "tro_ly": {"an": False, "phai": True, "y": 0.55}},  # bong bóng: mép phải hay trái, cao bao nhiêu phần cửa sổ
     # Số lượt gọi tối đa mỗi AI trong 60 phút; AI không có tên ở đây thì không giới hạn
@@ -122,6 +124,10 @@ class CaiDat:
             gd["che_do"] = thay["che_do"]
         if thay.get("bo_cuc") in BO_CUC:
             gd["bo_cuc"] = thay["bo_cuc"]
+        if thay.get("do_dep_3d") in DO_DEP_3D:
+            gd["do_dep_3d"] = thay["do_dep_3d"]
+        if thay.get("anh_sang_3d") in ANH_SANG_3D:
+            gd["anh_sang_3d"] = thay["anh_sang_3d"]
         for k, loai in (("chu_de_sang", "sang"), ("chu_de_toi", "toi")):
             if CHU_DE.get(thay.get(k), ("", ""))[1] == loai:
                 gd[k] = thay[k]

@@ -238,6 +238,7 @@ textarea { overflow-x: hidden; }
 .luoi-anh button { padding: 0; border: 2px solid transparent; border-radius: 50%; background: none; cursor: pointer; aspect-ratio: 1; }
 .luoi-anh button:hover, .luoi-anh button:focus-visible { border-color: var(--nhan); } .luoi-anh .dang-chon { border-color: var(--nhan); box-shadow: 0 0 0 2px var(--nhan); }
 .luoi-anh img { width: 100%; height: 100%; border-radius: 50%; display: block; }
+.kho-nv3d { max-height: 320px; overflow-y: auto; } .kho-nv3d b { display: block; margin: 8px 4px 0; } .kho-nv3d .luoi-anh { max-height: none; }
 .o-vai { display: flex; align-items: center; gap: 8px; } .o-vai .o-chu { flex: 1; min-width: 0; }
 .av.nho-av { width: 32px; height: 32px; font-size: 12px; }
 .cham { position: absolute; right: -1px; bottom: -1px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--mat); }
@@ -553,6 +554,9 @@ select.o-chu { width: auto; }
 @media (prefers-reduced-motion: reduce) { .so-do-viec .tia { display: none; } }
 @media (max-width: 1100px) { .sd-chu-thich { display: none; } }
 .trong-so-do { margin: auto; max-width: 44ch; text-align: center; font-size: 15px; color: var(--chu-2); background: var(--nen); padding: 12px; }
+
+/* ---------- bố cục Văn phòng 3D ---------- */
+.canh-3d { flex: 1 0 320px; min-height: 320px; height: 0; position: relative; } .canh-3d iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; color-scheme: normal; } /* khác sáng tối với trang trong thì trình duyệt tô nền trắng */
 
 @media (max-width: 1100px) { .cot-viec { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) {

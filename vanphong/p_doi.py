@@ -114,7 +114,7 @@ class PhanDoi:
             st, viec, thu_muc = self.trang_thai_tv(t)
             nang = next((k for k in list(self.kn.values()) if k.ma_tv == t["ma"] and getattr(k, "nang", False)), None)
             kq.append({**{k: t[k] for k in ("ma", "ten", "ai", "vai", "nhiem_vu", "ky_nang", "mo_hinh", "muc_nghi", "nguong_token",
-                                          "ai_du_phong", "ai_goc", "anh")},
+                                          "ai_du_phong", "ai_goc", "anh", "nv3d")},
                        "doi_sang": self.doi_sang(t), "ten_mo_hinh": self.ten_mo_hinh(t),
                        "model_nang": self.ten_mo_hinh({"ai": nang.ai, "mo_hinh": nang.mo_hinh, "muc_nghi": nang.muc_nghi}) if nang else "",
                        "id": t["ma"], "la_truong_nhom": bool(t["la_truong_nhom"]), "trang_thai": st, "viec_hien_tai": viec,
@@ -224,6 +224,18 @@ class PhanDoi:
         elif chon and not (re.fullmatch(r"vai:[a-z0-9-]+", chon) and (THU_MUC_ANH_VAI / f"{chon[4:]}.png").is_file()):
             raise LoiDuAn("Không có ảnh này.")
         self.db.chay("UPDATE thanh_vien SET anh=? WHERE ma=?", (chon or None, t["ma"]))
+        self.phat_phan("doi")
+
+    def lenh_dat_nv3d(self, d):
+        """Nhân vật trong bố cục Văn phòng 3D: tên trong bộ 42 (trùng tên ảnh đại diện), hay về theo ảnh đại diện (chon="")."""
+        self.can_du_an()
+        t = self.tv(d.get("ma", ""))
+        if not t:
+            raise LoiDuAn("Không có người này trong đội.")
+        chon = str(d.get("chon") or "")
+        if chon and not (re.fullmatch(r"[a-z0-9-]+", chon) and (THU_MUC_ANH_VAI / f"{chon}.png").is_file()):
+            raise LoiDuAn("Không có nhân vật này.")
+        self.db.chay("UPDATE thanh_vien SET nv3d=? WHERE ma=?", (chon or None, t["ma"]))
         self.phat_phan("doi")
 
     def lenh_sua_thanh_vien(self, d):

@@ -4,6 +4,7 @@ import { ANH_CEO, ANH_TRO_LY, Chibi, duong_anh } from "./chibi.js";
 import { DongGio, GioGiaiDoan } from "./dong-gio.js";
 import { cac_giai_doan, KeHoach, SoDoViec, tinh_viec, viec_ke_hoach } from "./so-do-viec.js";
 import { khi_co_the_moi, KhoiQuyet } from "./the.js";
+import { CanhBaChieu } from "./van-phong-3d.js";
 import { AnhTin, BT, chu_con, chu_dep, chu_tat, con_bao_lau, con_lai, dang_lam, gio, gon, hoi_lai, ngay_gio, muc_con, muc_dung, nhip, ten_cua_so, ten_nguoi } from "./tien-ich.js";
 
 export function Avatar({ t, nho, vong }) {
@@ -231,8 +232,8 @@ function DaiDoi({ lop, children }) {
   return html`<section class=${lop} ref=${o} aria-label="Đội">${children}</section>`;
 }
 
-// bo_cuc: van_phong | co_dien | tro_chuyen | dong_gio | so_do, chọn trong Cài đặt (màn hẹp luôn là van_phong).
-// Dòng thời gian và Sơ đồ việc (rong_gio): có thẻ mới thì khối việc cần quyết tự mở; thu gọn rồi thì bấm ô vàng hoặc nút ở đầu trang để mở lại.
+// bo_cuc: van_phong | co_dien | tro_chuyen | dong_gio | so_do | van_phong_3d, chọn trong Cài đặt (màn hẹp luôn là van_phong).
+// Dòng thời gian, Sơ đồ việc và Văn phòng 3D (rong_gio): có thẻ mới thì khối việc cần quyết tự mở; thu gọn rồi thì bấm ô vàng hoặc nút ở đầu trang để mở lại.
 // Trò chuyện: chat ở giữa vẫn là CotPhai (popup.js), trang này chỉ vẽ đầu trang, danh sách người và kế hoạch; app.css xếp vào lưới.
 const TU_DUYET = [["Tắt", "Hỏi bạn trước khi chạy lệnh và trước khi đưa việc vào dự án chính.", BT.tai_khoan],
   ["Bật", "Lệnh trong dự án chạy luôn, việc đã rà soát tự vào dự án chính. Việc nguy hiểm vẫn hỏi bạn.", BT.dau_tich],
@@ -249,7 +250,7 @@ function NutTuDuyet({ muc, lenh }) {
 }
 
 export function VanPhong({ tt, dang_chat, mo_chat, mo_phong, o_phong, bo_cuc, lenh, mo_hop, chon_trang, them_tin_cu }) {
-  const so_do = bo_cuc === "so_do", co_dien = bo_cuc === "co_dien", tro_chuyen = bo_cuc === "tro_chuyen", rong_gio = so_do || bo_cuc === "dong_gio";
+  const so_do = bo_cuc === "so_do", ba_chieu = bo_cuc === "van_phong_3d", co_dien = bo_cuc === "co_dien", tro_chuyen = bo_cuc === "tro_chuyen", rong_gio = so_do || ba_chieu || bo_cuc === "dong_gio";
   const cuon = useRef(null), khoi = useRef(null), the_dang = useRef(null), [mo_khoi, dat_mo_khoi] = useState(false), [, ve_lai] = useState(0);
   const len_dau = () => {
     if (co_dien) return khoi.current.scrollIntoView({ block: "start" });
@@ -289,6 +290,7 @@ export function VanPhong({ tt, dang_chat, mo_chat, mo_phong, o_phong, bo_cuc, le
     : html`<div class="cuon" ref=${cuon}>
       <div hidden=${rong_gio && !mo_khoi}>${khoi_quyet}</div>
       ${so_do ? html`<${SoDoViec} tt=${tt} mo_the=${mo_the} mo_hop=${mo_hop} chon_trang=${chon_trang} />`
+      : ba_chieu ? html`<${CanhBaChieu} tt=${tt} dang_chat=${dang_chat} mo_chat=${mo_chat} lenh=${lenh} />`
       : rong_gio ? html`<${GioGiaiDoan} tt=${tt} mo_chat=${mo_chat} mo_hop=${mo_hop} mo_the=${mo_the} />`
       : html`<div class="cot-giua"><${DongGio} tt=${tt} mo_chat=${mo_chat} mo_hop=${mo_hop} chon_trang=${chon_trang} mo_the=${mo_the} o_nguoi=${ban(false)} /></div>`}
     </div>

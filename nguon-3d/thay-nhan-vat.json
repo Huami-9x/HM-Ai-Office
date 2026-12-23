@@ -1,0 +1,90 @@
+[
+ [
+  "import { lookFor, type Look } from './look.ts';",
+  "import { lookFor, type Look } from './look.ts';\nimport { Chan, Mat, Nguoi, Tay, them_vat_lieu } from '../../../cua-minh/nhan-vat.tsx';\nimport { dien } from '../../../cua-minh/dong-tac.js';"
+ ],
+ [
+  "  const mats = useMemo(() => createMats(agent.color, look), [agent.color, look]);",
+  "  const nv = (agent as any).nv as string | undefined;\n  const mats = useMemo(() => them_vat_lieu(createMats(agent.color, look), nv, agent.color), [agent.color, look, nv]);"
+ ],
+ [
+  "          <group ref={rig.legL} position={[LEG_X, HIP_Y, 0]}>\n            <mesh geometry={g.leg} material={mats.pants} castShadow={shadows} />\n            <mesh geometry={g.sphere} material={mats.shoes} position={[0, -0.33, 0.035]} scale={[0.075, 0.05, 0.11]} castShadow={shadows} />\n",
+  "          <group ref={rig.legL} position={[LEG_X, HIP_Y, 0]}>\n            <Chan khop={rig.goiL} />\n"
+ ],
+ [
+  "          <group ref={rig.legR} position={[-LEG_X, HIP_Y, 0]}>\n            <mesh geometry={g.leg} material={mats.pants} castShadow={shadows} />\n            <mesh geometry={g.sphere} material={mats.shoes} position={[0, -0.33, 0.035]} scale={[0.075, 0.05, 0.11]} castShadow={shadows} />\n",
+  "          <group ref={rig.legR} position={[-LEG_X, HIP_Y, 0]}>\n            <Chan khop={rig.goiR} />\n"
+ ],
+ [
+  "          <group ref={rig.armL} position={[SHOULDER_X, SHOULDER_Y, 0]}>\n            <mesh geometry={g.arm} material={mats.shirt} castShadow={shadows} />\n            <mesh geometry={g.sphere} material={mats.skin} position={[0, -ARM_LEN, 0]} scale={0.06} />\n",
+  "          <group ref={rig.armL} position={[0.195, 0.83, 0]}>\n            <Tay khop={rig.khuyuL} />\n"
+ ],
+ [
+  "          <group ref={rig.armR} position={[-SHOULDER_X, SHOULDER_Y, 0]}>\n            <mesh geometry={g.arm} material={mats.shirt} castShadow={shadows} />\n            <mesh geometry={g.sphere} material={mats.skin} position={[0, -ARM_LEN, 0]} scale={0.06} />\n",
+  "          <group ref={rig.armR} position={[-0.195, 0.83, 0]}>\n            <Tay khop={rig.khuyuR}>\n"
+ ],
+ [
+  "            <mesh geometry={g.torso} material={mats.shirt} position={[0, 0.29, 0]} scale={[1, 1, 0.86]} castShadow={shadows} />\n            <mesh geometry={g.belt} material={mats.pants} position={[0, 0.06, 0]} scale={[1, 1, 0.86]} />\n            {/* little ID badge */}\n            <mesh geometry={g.box} material={mats.white} position={[0.09, 0.4, 0.176]} scale={[0.05, 0.065, 0.012]} />\n",
+  ""
+ ],
+ [
+  "            <mesh geometry={g.head} material={mats.skin} position={[0, headY, 0]} scale={[1, 0.95, 0.96]} castShadow={shadows} />\n            {/* face */}\n            <group ref={rig.eyeL} position={[0.09, headY + 0.035, HEAD_R * 0.93]}>\n              <mesh geometry={g.sphere} material={mats.dark} scale={[0.036, 0.05, 0.02]} />\n              <mesh geometry={g.sphere} material={mats.white} position={[0.011, 0.018, 0.016]} scale={0.011} />\n            </group>\n            <group ref={rig.eyeR} position={[-0.09, headY + 0.035, HEAD_R * 0.93]}>\n              <mesh geometry={g.sphere} material={mats.dark} scale={[0.036, 0.05, 0.02]} />\n              <mesh geometry={g.sphere} material={mats.white} position={[0.011, 0.018, 0.016]} scale={0.011} />\n            </group>\n            <mesh geometry={g.sphere} material={mats.cheek} position={[0.15, headY - 0.04, HEAD_R * 0.84]} scale={[0.04, 0.024, 0.012]} />\n            <mesh geometry={g.sphere} material={mats.cheek} position={[-0.15, headY - 0.04, HEAD_R * 0.84]} scale={[0.04, 0.024, 0.012]} />\n            <mesh geometry={g.smile} material={mats.dark} position={[0, headY - 0.06, HEAD_R * 0.95]} rotation={[0, 0, Math.PI]} />\n            <Hair look={look} mats={mats} headY={headY} capRot={hairCapRot} />\n            {look.accessory === 'headset' && (\n              <group position={[0, headY, 0]}>\n                <mesh geometry={g.band} material={mats.accent} />\n                <mesh geometry={g.cup} material={mats.accent} position={[HEAD_R + 0.01, 0, 0]} rotation={[0, 0, Math.PI / 2]} />\n                <mesh geometry={g.cup} material={mats.accent} position={[-HEAD_R - 0.01, 0, 0]} rotation={[0, 0, Math.PI / 2]} />\n                <mesh geometry={g.box} material={mats.accent} position={[HEAD_R - 0.02, -0.1, 0.12]} rotation={[0.5, -0.5, 0]} scale={[0.012, 0.012, 0.2]} />\n                <mesh geometry={g.sphere} material={mats.shirt} position={[HEAD_R - 0.08, -0.15, 0.2]} scale={0.022} />\n              </group>\n            )}\n            {look.accessory === 'glasses' && (\n              <group position={[0, headY + 0.035, HEAD_R * 0.97]}>\n                <mesh geometry={g.rim} material={mats.dark} position={[0.09, 0, 0]} />\n                <mesh geometry={g.rim} material={mats.dark} position={[-0.09, 0, 0]} />\n                <mesh geometry={g.box} material={mats.dark} scale={[0.08, 0.01, 0.01]} />\n              </group>\n            )}\n",
+  "            <Mat L={rig.eyeL} R={rig.eyeR} />\n"
+ ],
+ [
+  "        let y = 1.68;",
+  "        let y = 1.92;"
+ ],
+ [
+  "hovered={hovered} y={2.0 * baseScale + 0.04}",
+  "hovered={hovered} y={2.16 * baseScale + 0.04}"
+ ],
+ [
+  "  const hairCapRot: [number, number, number] = [-0.5, 0, 0];\n  const headY = HEAD_OFFSET;\n",
+  ""
+ ],
+ [
+  "              <mesh geometry={g.box} material={mats.book} scale={[0.02, 0.08, 0.03]} />\n            </group>\n",
+  "              <mesh geometry={g.box} material={mats.book} scale={[0.02, 0.08, 0.03]} />\n            </group>\n            </Tay>\n"
+ ],
+ [
+  "      armR: createRef<THREE.Group>(),\n",
+  "      armR: createRef<THREE.Group>(),\n      khuyuL: createRef<THREE.Group>(),\n      khuyuR: createRef<THREE.Group>(),\n      goiL: createRef<THREE.Group>(),\n      goiR: createRef<THREE.Group>(),\n"
+ ],
+ [
+  "  eyes: number;\n}\n\nfunction neutral",
+  "  eyes: number;\n  khuyu: number;\n  goiL: number;\n  goiR: number;\n}\n\nfunction neutral"
+ ],
+ [
+  "  p.eyes = 1;\n  return p;",
+  "  p.eyes = 1;\n  p.khuyu = p.goiL = p.goiR = 0;\n  return p;"
+ ],
+ [
+  "    P.legR = -P.legL;\n",
+  "    P.legR = -P.legL;\n    // Chân đang đưa lên trước thì gập gối, tay vung thì hơi gập khuỷu.\n    P.goiL = Math.max(0, -Math.cos(ph)) * 0.95 * a;\n    P.goiR = Math.max(0, Math.cos(ph)) * 0.95 * a;\n    P.khuyu = 0.5 * a;\n"
+ ],
+ [
+  "      default:\n        Q.armLx",
+  "      default:\n        Q.khuyu = 0.2;\n        Q.armLx"
+ ],
+ [
+  "    P.eyes = lerp(P.eyes, Q.eyes, w);\n",
+  "    P.eyes = lerp(P.eyes, Q.eyes, w);\n    P.khuyu = lerp(P.khuyu, Q.khuyu, w);\n    P.goiL = lerp(P.goiL, Q.goiL, w);\n    P.goiR = lerp(P.goiR, Q.goiR, w);\n"
+ ],
+ [
+  "    P.legR = lerp(P.legR, -1.45, sit);\n",
+  "    P.legR = lerp(P.legR, -1.45, sit);\n    P.goiL = lerp(P.goiL, 1.3, sit);\n    P.goiR = lerp(P.goiR, 1.3, sit);\n"
+ ],
+ [
+  "    body.position.y = P.bodyY;\n",
+  "    body.position.set(0, P.bodyY, 0);\n"
+ ],
+ [
+  "    rig.head.current?.rotation.set(P.headRx, P.headRy, P.headRz);\n",
+  "    rig.head.current?.rotation.set(P.headRx, P.headRy, P.headRz);\n    rig.khuyuL.current?.rotation.set(-P.khuyu, 0, 0);\n    rig.khuyuR.current?.rotation.set(-P.khuyu, 0, 0);\n    rig.goiL.current?.rotation.set(P.goiL, 0, 0);\n    rig.goiR.current?.rotation.set(P.goiR, 0, 0);\n    if (s.activity === 'nhay' || s.activity === 'the_duc') dien(rig, s.activity, animate ? crowd.time : 0.5, w * (1 - st.talk));\n"
+ ],
+ [
+  "      </group>\n      <Confetti sim={sim}",
+  "        <Nguoi nv={nv} m={mats.nv} bong={shadows} rig={rig} />\n      </group>\n      <Confetti sim={sim}"
+ ]
+]
