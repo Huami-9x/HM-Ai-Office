@@ -65,7 +65,7 @@ Bấm vào ảnh để xem video khoảng một phút, có nhạc, quay trên b�
    ```
    Muốn chắc tệp zip không bị ai sửa: mở PowerShell ở thư mục chứa tệp, chạy lệnh dưới (đổi số phiên bản), rồi so mã in ra với dòng `sha256` cạnh tệp trên trang Releases. Khác nhau thì đừng cài.
    ```powershell
-   Get-FileHash .\HM-Ai-Office-2.3.0.zip
+   Get-FileHash .\HM-Ai-Office-2.4.0.zip
    ```
 2. Bấm đúp `cai-dat.bat`, chờ tới khi báo "Xong". Windows có thể hỏi trước khi chạy tệp tải từ mạng.
 3. Mở app bằng biểu tượng **HM Ai Office** trên Desktop.
@@ -188,7 +188,7 @@ Click the image to watch the one-minute video (with music), recorded on the **Ta
    ```
    To make sure the zip has not been tampered with, open PowerShell in its folder, run the command below (change the version), and compare the output with the `sha256` shown next to the file on the Releases page. If they differ, do not install it.
    ```powershell
-   Get-FileHash .\HM-Ai-Office-2.3.0.zip
+   Get-FileHash .\HM-Ai-Office-2.4.0.zip
    ```
 2. Double-click `cai-dat.bat` and wait until it says "Xong" (done). Windows may ask for confirmation before running a downloaded file.
 3. Open the app with the **HM Ai Office** icon on your desktop.
