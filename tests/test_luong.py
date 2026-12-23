@@ -70,6 +70,7 @@ class NenLuong(unittest.TestCase):
         # duyệt lệnh kiểm: chỉ cần import được
         self.lenh("du_an_cai_dat", lenh_kiem={"test": f'"{sys.executable}" -B -c "import tinh_toan"', "kiem_loi": ""})
         self.vp.ke_hoach_da_duyet = lambda: True  # bài về duyệt kế hoạch thì xóa dòng này
+        self.lenh("du_an_cai_dat", phan_bien_ke_hoach=False)  # bài về phản biện (test_phan_bien.py) thì bật lại
         self.tu_tra_loi_quyen = True
         threading.Thread(target=self._tra_quyen, daemon=True).start()
 
@@ -539,7 +540,21 @@ class BuocBayToiMuoi(NenLuong):
     def test_tai_khoan_va_ky_nang(self):
         kq = self.lenh("tai_khoan")
         self.assertTrue(kq["claude"][0]["da_dang_nhap"])
-        self.assertIn("ban@vi-du.vn", kq["claude"][0]["mo_ta"])
+        def bang(cli, rieng):
+            """Email đang đăng nhập ở CLI và ở tài khoản riêng của app ("" là chưa đăng nhập) -> tên và trạng thái từng dòng."""
+            def gia(ai, lenh, env=None):
+                e = (rieng if env else cli) if ai == "claude" else ""
+                return {"da_cai": True, "da_dang_nhap": bool(e), "email": e, "mo_ta": "x" if e else "Chưa đăng nhập"}
+            with mock.patch.object(tai_khoan, "trang_thai", gia):
+                return [(x["nhan"], x["mo_ta"]) for x in self.lenh("tai_khoan")["claude"]]
+        from vanphong import tai_khoan
+        self.assertEqual((kq["claude"][0]["nhan"], kq["claude"][0]["mo_ta"]), ("ban@vi-du.vn", "Đang đăng nhập trên Claude CLI"))
+        self.vp.cd.dat("tai_khoan_claude", [{"ten": "Công ty"}])
+        rieng = "Không đăng nhập trên Claude CLI, chỉ trong app này"
+        self.assertEqual(bang("a@x.vn", "b@x.vn"), [("a@x.vn", "Đang đăng nhập trên Claude CLI"), ("Công ty (b@x.vn)", rieng)])
+        self.assertEqual(bang("a@x.vn", "a@x.vn")[1], ("Công ty (a@x.vn)", "Cùng tài khoản với Claude CLI"))
+        self.assertEqual(bang("a@x.vn", "")[1], ("Công ty", "Chưa đăng nhập"))
+        self.assertEqual(bang("", "b@x.vn"), [("Claude CLI của máy", "Chưa đăng nhập"), ("Công ty (b@x.vn)", rieng)])
         self.assertEqual((kq["agy"]["mo_ta"], kq["codex"]["mo_ta"]), ("Đã đăng nhập: agy@vi-du.vn", "Đã đăng nhập: codex@vi-du.vn"))
         kn = self.lenh("ky_nang")
         self.assertLessEqual({"hoi-truoc-lam-sau", "ra-soat-git-diff"}, {k["ten"] for k in kn["kho"]})

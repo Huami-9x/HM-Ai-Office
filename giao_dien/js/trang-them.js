@@ -214,10 +214,11 @@ export function TrangTaiKhoan({ tt, lenh, bao }) {
     <section class="phong" aria-label="Claude">
       <div class="dau-phong"><b>Claude</b><span class="phu">${pb.claude || "chưa cài"}</span><span class="gian"></span>
         ${!pb.claude && html`<button class="nut nho chinh" onClick=${() => lenh("tai_ai", { ai: "claude" })}>Tải Claude Code</button>`}</div>
+      <p class="ghi-chu">Dòng có chấm xanh là tài khoản Claude CLI (lệnh claude) trên máy đang đăng nhập. App Claude trên máy tính đăng nhập riêng nên có thể là tài khoản khác, không ảnh hưởng tới đây.</p>
       <p class="ghi-chu">Mỗi tài khoản một thư mục cấu hình riêng. Mỗi dự án chọn một tài khoản và giữ nguyên (tách việc công ty và cá nhân). Đổi tài khoản thì lượt sau mở phiên mới kèm bản bàn giao.</p>
       <table class="bang"><thead><tr><th>Tài khoản</th><th>Trạng thái</th><th>Dự án này</th><th></th></tr></thead>
         <tbody>${kq.claude.map((x) => html`<tr key=${x.ten}>
-          <td>${x.nhan}</td><td>${x.mo_ta}</td>
+          <td>${x.nhan}</td><td><span class=${"cham trong-dong " + (!x.ten && x.da_dang_nhap ? "xanh" : "xam")}></span>${x.mo_ta}</td>
           <td><input type="radio" name="tk-du-an" aria-label=${"Dùng " + x.nhan + " cho dự án này"} disabled=${!tt.du_an?.co_git} checked=${kq.dang_chon === x.ten}
             onChange=${() => lenh("du_an_cai_dat", { tai_khoan_claude: x.ten }).then(tai)} /></td>
           <td><button class="nut trong nho" onClick=${() => lenh("dang_nhap", { ai: "claude", ten: x.ten, doi: x.da_dang_nhap }).then((r) => r.ok && bao(r.chu))}>${x.da_dang_nhap ? "Đăng nhập lại" : "Đăng nhập"}</button></td></tr>`)}</tbody></table>

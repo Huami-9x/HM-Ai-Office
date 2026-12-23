@@ -243,6 +243,7 @@ textarea { overflow-x: hidden; }
 .av.nho-av { width: 32px; height: 32px; font-size: 12px; }
 .cham { position: absolute; right: -1px; bottom: -1px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--mat); }
 .cham.xanh { background: #16A34A; } .cham.vang { background: #CA8A04; } .cham.do { background: #DC2626; } .cham.xam { background: #9CA3AF; }
+.cham.trong-dong { position: static; display: inline-block; margin-right: 6px; border: 0; width: 10px; height: 10px; }
 .dem { position: absolute; top: -5px; right: -6px; min-width: 18px; height: 18px; border-radius: 9px; background: #DC2626; color: #fff;
   font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; padding: 0 4px; border: 2px solid var(--mat); }
 
@@ -545,6 +546,9 @@ select.o-chu { width: auto; }
 .sd-chot { position: absolute; display: grid; place-items: center; width: 32px; height: 32px; margin: -16px; border: 2.5px solid var(--chu-mo); border-radius: 50%; background: var(--nen); color: var(--chu-mo); } .sd-chot svg { width: 16px; height: 16px; } .sd-chot.xong { background: #15803D; border-color: #15803D; color: #fff; }
 .sd-phong { position: absolute; left: 20px; bottom: 14px; display: flex; gap: 6px; } .sd-phong .nut { border: 1px solid var(--vien); background: var(--mat); } .sd-phong .nut:hover { background: var(--chip); } .sd-phong svg { width: 16px; height: 16px; }
 .sd-chu-thich { position: absolute; right: 20px; bottom: 14px; display: flex; gap: 14px; margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--nen); font-size: 12px; color: var(--chu-mo); } .sd-chu-thich i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border: 2px dashed var(--chu-mo); border-radius: 4px; vertical-align: -2px; } .sd-chu-thich .xong { border: 0; background: #16A34A; } .sd-chu-thich .lam { border: 2px solid var(--nhan); } .sd-chu-thich .doi { border: 0; background: #FFD23F; }
+/* sơ đồ chia việc trên thẻ Duyệt kế hoạch */
+.sd-kh { isolation: isolate; overflow-x: auto; padding: 12px; border: 1px solid var(--vien); border-radius: 14px; background: var(--nen); } .sd-kh .sd-ban { margin: 0 auto; } .sd-kh .sd-nut > :is(b, small) { background: var(--mat); }
+.thieu-nguoi { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 12px; background: var(--chip); } .thieu-nguoi p { margin: 0; line-height: 1.5; } .thieu-nguoi .nhom-nut { align-items: center; } .thieu-nguoi select { width: auto; } .thieu-nguoi .nut { border: 1px solid var(--vien); background: var(--mat); }
 /* tia cầu vồng. --k: khúc thứ mấy tính từ đầu tia. Nửa nhịp đầu chạy hết viền ô, nửa sau chạy hết dây. */
 .vien-tia { position: absolute; inset: -3px; width: calc(100% + 6px); height: calc(100% + 6px); overflow: visible; pointer-events: none; z-index: 1; }
 .so-do-viec .tia { fill: none; stroke-width: 3.5; stroke-dasharray: 9px 9999px; stroke-dashoffset: calc((var(--k) + 1) * 8px); animation: tia-vien 2.6s linear infinite; }

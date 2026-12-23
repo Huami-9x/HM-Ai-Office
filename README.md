@@ -26,7 +26,7 @@ Bấm vào ảnh để xem video khoảng một phút, có nhạc, quay trên b�
 ### App làm được gì
 **Đội và kế hoạch**
 - **Lập đội theo ngành:** phần mềm, SEO, marketing, kế toán… App gợi ý người, AI và model hợp từng vai, kèm lý do. Đổi được tên, vai, AI, model của từng người. Nút **Nhờ phân vai** để trưởng nhóm sắp lại đội.
-- **Duyệt kế hoạch trước khi làm:** trưởng nhóm hỏi lại bằng thẻ chọn (lựa chọn nên dùng đứng đầu), trình kế hoạch, bạn đồng ý thì mới giao việc. Xong kế hoạch có **báo cáo hoàn thành**: đã làm gì, kiểm gì, bạn cần làm gì tiếp.
+- **Duyệt kế hoạch trước khi làm:** trưởng nhóm hỏi lại bằng thẻ chọn (lựa chọn nên dùng đứng đầu), một AI khác hãng phản biện kế hoạch, rồi bạn đồng ý thì mới giao việc. Chỗ hai bên chưa thống nhất thì bạn chọn. Thẻ duyệt có **sơ đồ chia việc** (ai làm gì, việc nào làm cùng lúc, việc nào phải đợi); thiếu người thì bấm **Thêm 1 người**, app chia lại việc. Xong kế hoạch có **báo cáo hoàn thành**: đã làm gì, kiểm gì, bạn cần làm gì tiếp.
 - **Sửa nhanh:** thấy lỗi thì nhắn trưởng nhóm, nó tìm đúng chỗ rồi giao thẳng người phụ trách, không lập lại cả kế hoạch, đỡ tốn lượt.
 - **Làm song song:** trưởng nhóm chia việc cho nhiều người làm cùng lúc; việc nào cần kết quả của người khác mới phải đợi. Mỗi việc có thư mục và nhánh Git riêng, nhân viên chỉ sửa tệp trong phạm vi được giao.
 - **Chạy nhiều dự án cùng lúc:** mỗi dự án có đội riêng, đổi qua lại thì dự án kia vẫn làm ở nền.
@@ -150,7 +150,7 @@ Click the image to watch the one-minute video (with music), recorded on the **Ta
 ### What it does
 **Team and planning**
 - **Industry-based teams:** software, SEO, marketing, accounting and more. The app suggests people, an AI and a model for each role, with a reason. You can change anyone's name, role, AI and model. **Nhờ phân vai** (Suggest roles) lets the lead rearrange the team.
-- **Approve the plan first:** the lead asks follow-up questions as choice cards (the recommended option first), presents a plan, and assigns work only after you approve. A **completion report** at the end says what was done, what was checked and what you should do next.
+- **Approve the plan first:** the lead asks follow-up questions as choice cards (the recommended option first), has an AI from another vendor challenge the plan, and assigns work only after you approve. Where the two disagree, you choose. The approval card draws a **task map** (who does what, what runs in parallel, what has to wait); if the team is short-handed, click **Thêm 1 người** (Add 1 person) and the app splits the work again. A **completion report** at the end says what was done, what was checked and what you should do next.
 - **Quick fixes:** report a bug to the lead and it finds the exact spot and hands it to the right person, without a whole new plan, which saves usage.
 - **Parallel work:** the lead splits work so as many people as possible work at once; only tasks that need someone else's result wait. Each task has its own folder and Git branch, and staff may only edit files in their assigned scope.
 - **Several projects at once:** each project has its own team and keeps working in the background while you switch.

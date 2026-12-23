@@ -405,10 +405,15 @@ class PhanThem:
     # ---------- tài khoản (mục 12) ----------
     def lenh_tai_khoan(self, d):
         lenh = self.cd["lenh_ai"]
-        ds = [{"ten": "", "nhan": "Mặc định của máy", **tai_khoan.trang_thai("claude", lenh)}]
+        may = tai_khoan.trang_thai("claude", lenh)
+        cli = may.get("email", "")
+        ds = [{**may, "ten": "", "nhan": cli or "Claude CLI của máy", "mo_ta": "Đang đăng nhập trên Claude CLI" if may["da_dang_nhap"] else may["mo_ta"]}]
         for x in self.cd["tai_khoan_claude"]:
-            ds.append({"ten": x["ten"], "nhan": x["ten"],
-                       **tai_khoan.trang_thai("claude", lenh, tai_khoan.env_tai_khoan(DL_APP, x["ten"]))})
+            t = tai_khoan.trang_thai("claude", lenh, tai_khoan.env_tai_khoan(DL_APP, x["ten"]))
+            email = t.get("email", "")
+            if t["da_dang_nhap"]:
+                t["mo_ta"] = "Cùng tài khoản với Claude CLI" if email and email == cli else "Không đăng nhập trên Claude CLI, chỉ trong app này"
+            ds.append({**t, "ten": x["ten"], "nhan": x["ten"] + (f" ({email})" if email and email != x["ten"] else "")})
         env = tai_khoan.env_ai(DL_APP, "codex")
         codex = tai_khoan.trang_thai("codex", lenh, env)
         email = codex["da_dang_nhap"] and email_codex(lenh_cho_ai("codex", lenh), env)

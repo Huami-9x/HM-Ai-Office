@@ -70,6 +70,7 @@ class PhanMCP:
         self.db.dat_cd("ke_hoach_duyet", moc)
         self.db.dat_cd("ke_hoach_chu", chu)
         self.db.dat_cd("phai_ke_hoach", None)
+        self.db.dat_cd("phan_bien", None)
         self.db.dat_cd("ke_hoach_ds", [x for x in cu if x["moc"] != moc] + [
             {"moc": moc, "ten": ten or ten_tu_ke_hoach(chu), "luc": time.time(), "ten_gd": self._ten_giai_doan(self.db, self.db.lay_cd("ke_hoach_buoc", 0))}])
         self.db.dat_cd("ke_hoach_moc", git(self.du_an["duong_dan"], "rev-parse", self.nhanh_chinh())[1].strip() or None)
@@ -90,25 +91,28 @@ class PhanMCP:
         def muc(ten, ds):  # không dùng _ds: câu chữ có dấu phẩy
             ds = [str(x) for x in (ds if isinstance(ds, list) else [ds]) if str(x or "").strip()]
             return f"\n\n{ten}\n" + "\n".join(f"- {x}" for x in ds) if ds else ""
+        viec = self.kh_doc_viec(ts.get("viec"), len(buoc) if isinstance(buoc, list) else 1)
         self.xoa_the_loai("duyet_ke_hoach", nguoi=t["ma"])  # bản mới thay bản cũ
         self.db.dat_cd("ke_hoach_duyet", None)
         self.db.dat_cd("ke_hoach_buoc", len(buoc) if isinstance(buoc, list) else 1)
         tieu_de = str(ts.get("tieu_de") or "").strip().removeprefix("Kế hoạch:").strip()[:200]
         chu = (f"Bạn sẽ có\n{co}" + muc("Các bước", buoc) + muc("Không làm", ts.get("khong_lam"))
                + muc("Trưởng nhóm tự quyết", ts.get("tu_quyet")) + muc("Rủi ro", ts.get("rui_ro")))[:20000]
-        self.them_tin("tin", t["ma"], f"Kế hoạch: {tieu_de}\n\n{chu}", den="nguoi_dung")
-        self.them_the("duyet_ke_hoach", {"nguoi": t["ma"], "ngan": f"Kế hoạch: {tieu_de}", "chi_tiet": chu, "anh": self.anh_cho_the([], chu)})
+        if self.pb_nhan(t["ma"], tieu_de, chu, ts.get("tra_loi_phan_bien"), viec):
+            return "Đã nhận kế hoạch, một AI khác hãng đang phản biện trước khi trình người dùng. Kết thúc lượt bằng một câu báo kế hoạch đang được phản biện, đừng kể lại nội dung kế hoạch; góp ý hoặc kết quả duyệt sẽ đến ở lượt sau."
         return "Đã gửi kế hoạch cho người dùng duyệt. Kết thúc lượt; kết quả sẽ đến ở lượt sau."
 
     def cc_giao_viec(self, kn, t, ts):
         nhanh = not self.ke_hoach_da_duyet()
         if nhanh:
-            if str(ts.get("sua_nhanh")).lower() != "true" or self.db.lay_cd("phai_ke_hoach") or any(x["loai"] == "duyet_ke_hoach" for x in self.ds_the()):
+            if str(ts.get("sua_nhanh")).lower() != "true" or self.db.lay_cd("phai_ke_hoach") or \
+                    self.pb_buoc() in ("doc", "cho_sua", "xem_lai") or any(x["loai"] == "duyet_ke_hoach" for x in self.ds_the()):
                 raise LoiDuAn("Người dùng chưa duyệt kế hoạch. Còn chỗ chưa rõ thì hoi_nguoi_dung; rõ rồi thì trinh_ke_hoach, "
                               "kết thúc lượt và chờ người dùng bấm Duyệt kế hoạch. Chỉ sửa lỗi hay chỉnh nhỏ người dùng vừa báo, "
                               "họ không bấm Lập kế hoạch, thì giao với sua_nhanh=true.")
             if self.db.mot("SELECT COUNT(*) AS c FROM viec WHERE giai_doan=0 AND trang_thai NOT IN ('xong','huy')")["c"] >= 3:
                 raise LoiDuAn("Đang có 3 việc sửa nhanh chưa xong. Cần sửa nhiều hơn thì trinh_ke_hoach.")
+        self.giu_doc_lap(str(ts.get("nguoi", "")).strip(), _ds(ts.get("pham_vi")))
         ma = self.tao_viec(str(ts.get("nguoi", "")).strip(), str(ts.get("tieu_de", "")), str(ts.get("muc_tieu", "")),
                            _ds(ts.get("tieu_chi_xong")), _ds(ts.get("pham_vi")), 0 if nhanh else max(1, int(ts.get("giai_doan") or 1)),
                            [int(x) for x in ts.get("bi_chan_boi") or [] if str(x).strip().lstrip("#").isdigit()],
@@ -308,6 +312,9 @@ class PhanMCP:
             ts_sql += [d0, d0 + 86400]
         if not dk:
             raise LoiDuAn("Cho ít nhất một trong: tu_khoa, ma_viec, ngay.")
+        if self.chi_kiem_thu(t):  # chấm khách quan: chỉ thấy yêu cầu, không thấy phần bàn bạc của đội
+            dk.append("(nguoi IN ('nguoi_dung', ?) OR den=?)")
+            ts_sql += [t["ma"], t["ma"]]
         ds = self.db.nhieu(f"SELECT * FROM tin WHERE {' AND '.join(dk)} ORDER BY id DESC LIMIT 20", ts_sql)
         if not ds:
             return "Không tìm thấy."

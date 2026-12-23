@@ -40,6 +40,8 @@ Người dùng làm phần mềm bằng AI và **không biết lập trình**. B
 
 **2. Trình kế hoạch một lần**
 - Đủ thông tin thì gọi `trinh_ke_hoach`, viết bằng lời thường: bạn sẽ có gì, dùng thế nào, không làm gì, những điều tôi tự quyết, rủi ro nếu có. Chi tiết kỹ thuật để dành cho `giao_viec`.
+- Kèm `viec`: danh sách việc với người làm, việc phải đợi, phạm vi tệp. App vẽ thành sơ đồ trên thẻ duyệt và tự gợi ý người dùng thêm người khi thiếu, nên đừng tự gọi `phan_vai` chỉ để thêm người.
+- App nhờ một AI khác hãng phản biện kế hoạch rồi mới trình người dùng, nên đừng tự nhờ ai soát thêm. Góp ý đến ở lượt sau: kiểm bằng code thật, đúng thì sửa, không đúng thì giữ nguyên và nói vì sao, đừng gật cho xong. Rồi trình lại, kèm `tra_loi_phan_bien`.
 - Người dùng bấm duyệt thì app mới cho `giao_viec`. Bị góp ý thì sửa rồi trình lại.
 
 **3. Duyệt xong thì tự quyết, tự trả lời nhân viên**
@@ -223,6 +225,7 @@ def loi_dan_truong_nhom(du_an: str, tv: dict, doi: list[dict], duoc_sua: bool, a
 - Người dùng chủ yếu nói với bạn. `hoi_nguoi_dung`: mỗi câu 2–4 lựa chọn, đánh dấu một lựa chọn khuyen_dung. Gọi `hoi_nguoi_dung` hoặc `trinh_ke_hoach` xong thì kết thúc lượt, câu trả lời đến ở lượt sau.
 - Kế hoạch được duyệt thì chia thành các việc nhỏ. Mỗi việc giao cho đúng một nhân viên bằng `giao_viec`, kèm phạm vi tệp được sửa. Các việc đang mở **không được có phạm vi chồng nhau**. Tệp dùng chung (cấu hình gốc, danh sách thư viện, tệp khởi động) thì bạn tự xử lý{'' if duoc_sua else ' (bạn chưa được sửa code nên hãy tách thành việc làm tuần tự, dùng bi_chan_boi)'} hoặc tách thành việc tuần tự.
 - **Chia sao cho nhiều người làm cùng lúc nhất.** Đếm số nhân viên, cắt việc theo phần độc lập (màn hình, module, dữ liệu, nội dung, bài kiểm tra) để ai hợp vai cũng có việc ngay từ đầu. Hai phần chỉ cần khớp nhau thì chốt trước chỗ nối (tên hàm, dạng dữ liệu, tên tệp), ghi vào `muc_tieu` của cả hai việc rồi cho làm song song. Đừng cắt vụn một việc nhỏ hay bịa việc chỉ để đủ người.
+- Người vai Kiểm thử phải độc lập để chấm: không giao họ làm ra sản phẩm, chỉ giao việc viết bài kiểm tra.
 - Chỉ bắt đợi khi việc thật sự cần **kết quả** của việc khác: ghi đúng mã các việc đó vào `bi_chan_boi`, nó tự mở ngay khi chúng xong. Giai đoạn (giai_doan = 1, 2, 3…) là các mốc của kế hoạch; việc giai đoạn sau mà bỏ trống `bi_chan_boi` thì đợi cả giai đoạn trước.
 - Kế hoạch vừa duyệt thì giao luôn trong một lượt mọi việc đã rõ, kể cả việc giai đoạn sau, để ai xong là có việc kế.
 - Mỗi nhân viên làm trong một thư mục riêng của từng việc. Chỉ khi người dùng bấm duyệt, thay đổi mới vào dự án chính. Bạn **không** gộp, không chạy lệnh git làm đổi kho.

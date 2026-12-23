@@ -125,6 +125,9 @@ function xep_giai_doan(g) {
   return { ds, cot, noi, hang, theo_ma, an: g.viec.length - ds.length, rong: 2 * LE + Math.max(0, cot.length - 1) * BUOC_X };
 }
 
+// dây cong nối hai điểm, đi ra và đi vào theo chiều ngang
+const duong = (x1, y1, x2, y2) => { const c = Math.max(16, (x2 - x1) / 2); return `M${x1} ${y1}C${x1 + c} ${y1} ${x2 - c} ${y2} ${x2} ${y2}`; };
+
 export function SoDoViec({ tt, mo_the, mo_hop, chon_trang }) {
   const khung = useRef(null), [co, dat_co] = useState({ w: 0, h: 0 }), [phong, dat_phong] = useState(null);  // phong null: vừa màn hình nhưng không nhỏ quá mức đọc được; 0: vừa hẳn
   useEffect(() => {
@@ -181,7 +184,7 @@ export function SoDoViec({ tt, mo_the, mo_hop, chon_trang }) {
   const ke_theo = (e) => { if (keo.current) { khung.current.scrollLeft = keo.current[0] - e.clientX; khung.current.scrollTop = keo.current[1] - e.clientY; } };
 
   const day = [], o = [], cong_day = (khoa, x1, y1, x2, y2, lop, sang) => {
-    const c = Math.max(16, (x2 - x1) / 2), d = `M${x1} ${y1}C${x1 + c} ${y1} ${x2 - c} ${y2} ${x2} ${y2}`;
+    const d = duong(x1, y1, x2, y2);
     day.push(html`<g key=${khoa}><path class=${lop} d=${d} />${sang && html`
       <mask id=${"dut-" + khoa} maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%"><path class="khe" d=${d} /></mask>
       <g mask=${`url(#dut-${khoa})`}>${tia(d, Math.round(Math.hypot(x2 - x1, y2 - y1)), "ra-day")}</g>`}</g>`);
@@ -245,6 +248,37 @@ export function SoDoViec({ tt, mo_the, mo_hop, chon_trang }) {
       <button class="nut nho" onClick=${() => dat_phong(0)}>Vừa màn hình</button>${ke.length > 1 && html`<button class="nut nho" onClick=${() => dat_phong("ca")}>Cả dự án</button>`}<button class="nut nho" onClick=${toi_cho}>Tới chỗ đang làm</button></div>
     <p class="sd-chu-thich"><span><i class="xong"></i>Đã xong</span><span><i class="lam"></i>Đang làm</span><span><i class="doi"></i>Đợi bạn</span><span><i></i>Chưa tới</span></p>`}
   </section>`;
+}
+
+// Các việc khai trong kế hoạch chưa duyệt (t: thẻ duyet_ke_hoach). Chỉ để xem; sơ đồ rộng quá thì kéo ngang trong khung.
+export function SoDoKeHoach({ tt, t }) {
+  const gd = [...new Set(t.viec.map((v) => v.giai_doan))].sort((a, b) => a - b).map((so) => {
+    const viec = t.viec.filter((v) => v.giai_doan === so);
+    return { so, ten: t.ten_gd[so - 1] || "Giai đoạn " + so, viec, ...xep_giai_doan({ viec }) };
+  });
+  const nhieu = Math.max(...gd.flatMap((g) => g.cot.map((c) => c.length))), cao = TREN + nhieu * HANG + 8, giua = TREN + nhieu * HANG / 2 - 52;
+  const day = [], o = [], ngay_ = t.viec.filter((v) => v.cho === "làm ngay").length;
+  let x = 0;
+  gd.forEach((g, i) => {
+    g.x = x;
+    const vt = new Map(g.cot.flatMap((c, k) => c.map((v) => [v.ma, [g.x + LE + k * BUOC_X, giua + g.hang.get(v.ma) * HANG]]))), co_sau = new Set([...g.noi.values()].flat());
+    for (const v of g.ds) {
+      const [vx, vy] = vt.get(v.ma), nguoi = tt.doi.find((y) => y.id === v.nguoi), truoc = g.noi.get(v.ma);
+      for (const m of truoc) day.push(duong(vt.get(m)[0] + O, vt.get(m)[1], vx - O, vy));
+      if (!truoc.length) day.push(duong(g.x, giua, vx - O, vy));
+      if (!co_sau.has(v.ma)) day.push(duong(vx + O, vy, g.x + g.rong, giua));
+      o.push(html`<div key=${v.ma} class=${"sd-nut " + (v.cho === "làm ngay" ? "lam" : "cho")} style=${`left: ${vx}px; top: ${vy}px`}>
+        <span class="sd-o">${nguoi ? html`<${AnhVai} ...${nguoi} />` : "?"}<i class="sd-cong"></i><i class="sd-cong phai"></i></span>
+        <b title=${v.tieu_de}>${v.tieu_de}</b><small>Việc ${v.ma}, ${nguoi ? nguoi.ten : "chưa có người"}</small><small class="sd-tinh">${v.cho[0].toUpperCase() + v.cho.slice(1)}</small></div>`);
+    }
+    x += g.rong + KHE;
+    if (gd[i + 1]) day.push(duong(g.x + g.rong, giua, x, giua));
+  });
+  return html`<p><b>Chia việc:</b> ${ngay_} việc làm ngay${ngay_ < t.viec.length && `, ${t.viec.length - ngay_} việc phải đợi`}.</p>
+    <div class="sd-kh" role="group" aria-label="Sơ đồ chia việc" tabindex="0"><div class="sd-ban" style=${`width: ${x - KHE}px; height: ${cao}px; zoom: .85`}>
+      ${gd.map((g) => html`<section key=${g.so} class="sd-khung" style=${`left: ${g.x}px; top: 0; width: ${g.rong}px; height: ${cao}px`} aria-label=${g.ten}>
+        <header><i>${g.so}</i><span><b title=${g.ten}>${g.ten}</b><small>${g.viec.length} việc</small></span></header></section>`)}
+      <svg aria-hidden="true" width=${x - KHE} height=${cao}>${day.map((d) => html`<path key=${d} d=${d} />`)}</svg>${o}</div></div>`;
 }
 
 const DAU = { xong: "✓", doi: "!", ket: "!" };

@@ -303,6 +303,9 @@ export function HopCaiDatDuAn({ tt, lenh, dong, bao }) {
       Cho trưởng nhóm sửa code trong dự án chính</label>
     <label class="cong-tac"><input role="switch" type="checkbox" checked=${da.tu_phan_vai} onChange=${(e) => lenh("du_an_cai_dat", { tu_phan_vai: e.target.checked })} />
       Tự phân vai (trưởng nhóm tự sắp đội rồi báo lại)</label>
+    <label class="cong-tac"><input role="switch" type="checkbox" checked=${da.phan_bien_ke_hoach} onChange=${(e) => lenh("du_an_cai_dat", { phan_bien_ke_hoach: e.target.checked })} />
+      Phản biện kế hoạch trước khi trình bạn</label>
+    <p class="ghi-chu">Một AI khác hãng với trưởng nhóm đọc kế hoạch và code để tìm chỗ sai, chỗ thiếu. Tốn thêm 1 đến 3 lượt mỗi kế hoạch, thẻ duyệt hiện chậm hơn vài phút.</p>
     <label class="cong-tac"><input role="switch" type="checkbox" checked=${da.thu_giai_doan} onChange=${(e) => lenh("du_an_cai_dat", { thu_giai_doan: e.target.checked })} />
       Chạy thử cuối mỗi giai đoạn</label>
     <p class="ghi-chu">Người vai Kiểm thử chạy thử phần vừa xong rồi mới mở giai đoạn sau. Tốn thêm 1 lượt mỗi giai đoạn; có lỗi thì thêm lượt để sửa và thử lại một lần.</p>

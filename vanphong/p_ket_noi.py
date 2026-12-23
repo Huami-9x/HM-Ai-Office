@@ -793,6 +793,7 @@ class PhanKetNoi:
                 self.nhac_ra_soat()
                 self.kd_xet_hoi()
                 self.kd_sau_luot()
+                self.pb_sau_luot()
                 if getattr(kn, "het_buoc", False) and van_ban and not self.con_viec_mo() and \
                         not kn.goi_cong_cu & {"bao_cao_hoan_thanh", "giao_viec", "hoi_nguoi_dung", "trinh_ke_hoach"}:
                     self.the_bao_cao_moi(t["ma"], ngan="Kế hoạch đã làm xong", chu=van_ban[:6000])  # quên gọi công cụ: lấy lời tổng kết
@@ -1023,6 +1024,8 @@ class PhanKetNoi:
             if ten == "ExitPlanMode":
                 if self.ke_hoach_da_duyet():  # đã duyệt một lần: kết nối mở lại không hỏi nữa
                     return "cho_phep", ""
+                if self.pb_bat() and self.pb_ai():
+                    return "tu_choi", "Trình kế hoạch bằng công cụ trinh_ke_hoach để có người phản biện trước, rồi kết thúc lượt."
                 return self._hoi_the(kn, t, {"loai": "duyet_ke_hoach", "ngan": f"{t['ten']} trình kế hoạch",
                                              "chi_tiet": str(dv.get("plan") or "")[:20000]},
                                      tu_choi="Người dùng chưa duyệt kế hoạch. Hãy hỏi lại người dùng hoặc sửa kế hoạch.")
@@ -1298,9 +1301,11 @@ class PhanKetNoi:
 
     def the_duyet_ke_hoach(self, the: dict, d: dict):
         ok, gop_y = d.get("chon") == "cho_phep", (d.get("ly_do") or "").strip()
+        theo = d.get("theo_phan_bien") or []  # chỗ chưa thống nhất mà người dùng chọn theo người phản biện
+        theo = "".join(f"\n- {x['vi_tri']}: {x['cach_sua'] or x['mo_ta']}" for x in (the.get("phan_bien") or {}).get("ds", []) if x["lech"] and x["ma"] in theo)
         if ok:
             ngan = the.get("ngan", "")
-            self.duyet_ke_hoach(the.get("chi_tiet", ""), ngan[10:] if ngan.startswith("Kế hoạch: ") else "")
+            self.duyet_ke_hoach(the.get("chi_tiet", "") + (f"\n\nBổ sung khi duyệt{theo}" if theo else ""), ngan[10:] if ngan.startswith("Kế hoạch: ") else "")
         thay = bool(d.get("tro_ly"))
         if not thay:  # Trợ lý duyệt thay thì đã có dòng báo riêng
             self.them_tin("tin", "nguoi_dung", "Đã duyệt kế hoạch." if ok else f"Chưa duyệt kế hoạch. {gop_y}".strip(),
@@ -1311,10 +1316,12 @@ class PhanKetNoi:
             o["su_kien"].set()
             return False
         self.xoa_the(the["id"])
-        self.xep_hang(the["nguoi"], 0, f"{'Người dùng đang vắng, Trợ lý thay mặt' if thay else 'Người dùng'} đã duyệt {the['ngan']}. Giao việc theo kế hoạch, tự quyết các chi tiết bên trong."
+        self.xep_hang(the["nguoi"], 0, (f"{'Người dùng đang vắng, Trợ lý thay mặt' if thay else 'Người dùng'} đã duyệt {the['ngan']}. Giao việc theo kế hoạch, tự quyết các chi tiết bên trong."
                       + (" Cuối mỗi giai đoạn app tự giao người vai Kiểm thử chạy thử cả giai đoạn, bạn không cần giao việc đó."
                          if self.db.lay_cd("thu_giai_doan", True) and self.nguoi_thu() else "") if ok
-                      else f"Người dùng chưa duyệt {the['ngan']}. Góp ý: {gop_y or '(không ghi, hãy hỏi lại chỗ chưa ưng)'}",
+                      else f"Người dùng chưa duyệt {the['ngan']}. Góp ý: {gop_y or '(không ghi, hãy hỏi lại chỗ chưa ưng)'}")
+                      + (f"\nChỗ bạn và người phản biện chưa thống nhất, người dùng chọn theo người phản biện:{theo}" if theo else "")
+                      + (self.kh_chu_viec(the.get("viec")) + "\nGiao đúng người và thứ tự này; người dùng đã xem trên sơ đồ." if ok and the.get("viec") else ""),
                       tu_nguoi_dung=not thay)
 
     # ---------- canh treo ----------
@@ -1459,6 +1466,7 @@ class PhanKetNoi:
     def lenh_lap_ke_hoach(self, d):
         self.can_du_an()
         self.db.dat_cd("ke_hoach_duyet", None)
+        self.db.dat_cd("phan_bien", None)
         self.db.dat_cd("phai_ke_hoach", True)  # người dùng muốn có kế hoạch: trưởng nhóm không được giao sửa nhanh
         tn = self.truong_nhom()
         kn = self.kn.get(tn["ma"]) if tn else None

@@ -86,6 +86,8 @@ class PhanDuyetThay:
 
     def _tro_ly_doc(self, the: dict, tep: list) -> tuple[bool | None, str, dict]:
         """None: hết lượt, chưa xét được."""
+        if any(x["lech"] for x in (the.get("phan_bien") or {}).get("ds", [])):
+            return False, "trưởng nhóm và người phản biện còn chỗ chưa thống nhất, cần bạn chọn", {}
         from .p_ket_noi import XET
         ai, dp = self.cd["tro_ly_ai"], self.cd["tro_ly_ai_du_phong"]
         if not ai:

@@ -75,7 +75,7 @@ def trang_thai(ai: str, cau_hinh_lenh: dict, env: dict | None = None) -> dict:
             ma, ra = -1, str(e)
         email = _tim_email(ra)
         dang_nhap = ma == 0 and "not logged" not in ra.lower()
-        return {"da_cai": True, "da_dang_nhap": dang_nhap,
+        return {"da_cai": True, "da_dang_nhap": dang_nhap, "email": email if dang_nhap else "",
                 "mo_ta": ("Đã đăng nhập" + (f": {email}" if email else "")) if dang_nhap else "Chưa đăng nhập"}
     if ai == "codex":
         try:  # chỉ đọc mã thoát của `codex login status`

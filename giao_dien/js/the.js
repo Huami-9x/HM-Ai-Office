@@ -2,6 +2,7 @@
 // trang khác thì khối đó bung ra giữa màn (KhuQuyen).
 import { html, useEffect, useRef, useState } from "../thu-vien/preact-htm.module.js";
 import { AnhVai } from "./chibi.js";
+import { SoDoKeHoach } from "./so-do-viec.js";
 import { ChonAI, chu_dep, sap_lua_chon, ten_nguoi } from "./tien-ich.js";
 
 // Ảnh AI muốn bạn xem bằng mắt. Thẻ loại nào có t.anh cũng hiện. Bấm vào thì xem lớn.
@@ -40,13 +41,40 @@ function TheTreo({ t, tt, lenh }) {
   return html`<${Khung} t=${t} tt=${tt} dong="chưa trả lời" hoi=${t.chu} nut=${html`${nut("dung", "Dừng lượt này", "nguy")}${nut("cho", "Chờ thêm")}`} />`;
 }
 
+// Góp ý của người phản biện. Chỗ chưa thống nhất đứng trước, mỗi chỗ chọn một bên; không chọn thì giữ như kế hoạch.
+function PhanBien({ pb, theo, dat_theo }) {
+  const lech = pb.ds.filter((x) => x.lech), da = pb.ds.filter((x) => !x.lech);
+  const chon = (x, co) => dat_theo(co ? [...theo, x.ma] : theo.filter((m) => m !== x.ma));
+  return html`<div class="loi-kd"><b>Phản biện</b>
+    ${lech.map((x) => html`<div key=${x.ma} class="loi-kd" role="group" aria-label=${x.vi_tri}>
+      <b>${x.vi_tri}</b><p>${x.mo_ta}</p>
+      <ul class="ghi-chu"><li><b>Người phản biện muốn đổi:</b> ${x.cach_sua || x.mo_ta}${x.xet && `. Lý do: ${x.xet}`}</li><li><b>${x.sua ? "Trưởng nhóm đã sửa" : "Trưởng nhóm giữ nguyên"}:</b> ${x.ly_do}</li></ul>
+      <div class="nhom-nut chon-che-do">${[[false, "Giữ như kế hoạch"], [true, "Theo người phản biện"]].map(([co, nhan]) => html`<button class="nut nho" aria-pressed=${theo.includes(x.ma) === co}
+        onClick=${() => chon(x, co)}>${nhan}</button>`)}</div></div>`)}
+    ${da.length > 0 && html`<details><summary>${da.length} góp ý đã thống nhất</summary><ul>${da.map((x) => html`<li key=${x.ma}><b>${x.vi_tri}:</b> ${x.mo_ta}
+      <span class="ghi-chu"> ${x.sua ? "Đã sửa" : "Giữ nguyên"}: ${x.ly_do}</span></li>`)}</ul></details>`}</div>`;
+}
+
+// Một người ôm nhiều việc lẽ ra làm được cùng lúc: bấm thì app thêm một người cùng vai và chia lại việc trên sơ đồ.
+function ThieuNguoi({ t, x, tt, lenh }) {
+  const [ai, dat_ai] = useState(x.ai), [dang, dat_dang] = useState(false), nguoi = tt.doi.find((y) => y.id === x.nguoi);
+  const them = async () => { dat_dang(true); await lenh("kh_them_nguoi", { id: t.id, nguoi: x.nguoi, ai }); dat_dang(false); };
+  return nguoi && html`<div class="thieu-nguoi"><p><b>${nguoi.ten} đang ôm ${x.viec} việc làm được cùng lúc,</b> nên phải làm lần lượt. Thêm ${x.so} người ${nguoi.vai} nữa thì không việc nào phải đợi người.</p>
+    <div class="nhom-nut"><${ChonAI} tt=${tt} nhan="AI cho người mới" ds=${tt.du_an.ai_dung} gia_tri=${ai} dat=${dat_ai} />
+      <button class="nut" disabled=${dang} onClick=${them}>${dang ? "Đang thêm…" : "Thêm 1 người"}</button></div>
+    ${ai === nguoi.ai && html`<p class="ghi-chu">Người mới dùng chung hạn mức ${tt.ten_ai[ai]} với ${nguoi.ten}, nên hết lượt nhanh hơn.</p>`}</div>`;
+}
+
 function TheKeHoach({ t, tt, lenh }) {
-  const [ly_do, dat] = useState("");
-  return html`<${Khung} t=${t} tt=${tt} rong=${true} hoi=${t.ngan} phai=${html`<pre class="ke-hoach">${t.chi_tiet}</pre>`} nut=${html`
+  const [ly_do, dat] = useState(""), [theo, dat_theo] = useState([]);
+  const tra = (chon) => lenh("tra_loi_the", { id: t.id, chon, ly_do, theo_phan_bien: theo });
+  return html`<${Khung} t=${t} tt=${tt} rong=${true} hoi=${t.ngan} ly=${t.phan_bien && t.phan_bien.chu} phai=${html`<pre class="ke-hoach">${t.chi_tiet}</pre>
+      ${t.viec && html`${t.thieu.map((x) => html`<${ThieuNguoi} key=${x.nguoi} t=${t} x=${x} tt=${tt} lenh=${lenh} />`)}<${SoDoKeHoach} tt=${tt} t=${t} />`}
+      ${t.phan_bien && t.phan_bien.ds.length > 0 && html`<${PhanBien} pb=${t.phan_bien} theo=${theo} dat_theo=${dat_theo} />`}`} nut=${html`
     <label class="an-chu" for=${"kh-" + t.id}>Góp ý nếu chưa duyệt</label>
     <input id=${"kh-" + t.id} class="o-chu" placeholder="Góp ý nếu chưa duyệt (không bắt buộc)…" value=${ly_do} onInput=${(e) => dat(e.target.value)} />
-    ${nut_tra(t, lenh)("cho_phep", "Duyệt kế hoạch", "chinh")}
-    <button class="nut nguy" onClick=${() => lenh("tra_loi_the", { id: t.id, chon: "tu_choi", ly_do })}>Chưa duyệt</button>`} />`;
+    <button class="nut chinh" onClick=${() => tra("cho_phep")}>Duyệt kế hoạch</button>
+    <button class="nut nguy" onClick=${() => tra("tu_choi")}>Chưa duyệt</button>`} />`;
 }
 
 const MUC_BAO_CAO = [["da_lam", "Đã làm"], ["da_kiem", "Đã kiểm tra"], ["chua_kiem", "Chưa kiểm được"], ["can_ban", "Bạn cần làm"]];

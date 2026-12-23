@@ -82,6 +82,11 @@
 ## Trưởng nhóm làm việc với bạn thế nào
 1. Bạn nói ý muốn, nói sơ cũng được. Trưởng nhóm hỏi lại bằng thẻ chọn, bằng lời thường. Câu nào không biết thì bấm **Bỏ qua câu này**, trưởng nhóm tự chọn.
 2. Trưởng nhóm trình **kế hoạch**: bạn sẽ có gì, không làm gì, điều nó tự quyết, rủi ro. Bạn bấm **Duyệt kế hoạch**, hoặc ghi góp ý rồi bấm **Chưa duyệt**. Chưa duyệt thì app không cho giao việc. Làm xong cả kế hoạch thì có thẻ **Báo cáo hoàn thành**: đã làm gì, đã kiểm tra gì, phần nào chưa kiểm, bạn cần làm gì tiếp.
+   - **Phản biện trước khi trình bạn:** một AI khác hãng với trưởng nhóm đọc kế hoạch và code, chỉ ra chỗ sai, chỗ thiếu; trưởng nhóm sửa hoặc nói lý do giữ nguyên, tối đa 2 vòng. Vì vậy thẻ duyệt hiện chậm hơn vài phút và tốn thêm 1 đến 3 lượt.
+   - Chỗ hai bên chưa thống nhất nằm ở phần **Phản biện** trên thẻ: bấm **Giữ như kế hoạch** hoặc **Theo người phản biện** cho từng chỗ. Không chọn thì giữ như kế hoạch.
+   - Sửa nhanh và bản kế hoạch sửa theo góp ý của bạn thì không phản biện lại. Tắt ở **Cài đặt dự án**, mục “Phản biện kế hoạch trước khi trình bạn”.
+   - **Sơ đồ chia việc:** dưới phần chữ của kế hoạch là sơ đồ các việc: ai làm, việc nào làm ngay, việc nào phải đợi việc nào. Sơ đồ rộng quá thì kéo ngang.
+   - **Thiếu người:** một người ôm nhiều việc lẽ ra làm được cùng lúc thì thẻ báo và có nút **Thêm 1 người**. Bấm thì app thêm một người cùng vai và chia lại việc ngay trên sơ đồ; không bấm thì người đó làm lần lượt. Người mới dùng cùng AI với người đang ôm việc (AI đó gần hết lượt thì app chọn AI khác), đổi được ở ô bên cạnh. Hai người cùng một AI thì dùng chung hạn mức.
 3. Duyệt xong, trưởng nhóm tự giao việc, tự trả lời nhân viên. Nó chỉ hỏi lại khi đổi thứ bạn sẽ thấy, có thể mất dữ liệu, tốn tiền, gửi gì ra ngoài, đụng mật khẩu hoặc khó quay lại.
 4. Nhân viên sửa tệp đúng phạm vi thì không hỏi bạn. Lệnh kiểm tra bạn đã đặt trong Cài đặt dự án cũng không hỏi. Lệnh khác:
    - chỉ xem thông tin thì app cho qua;
@@ -90,7 +95,7 @@
 5. Nhân viên báo xong thì ô của họ ghi **Chờ rà soát** (trưởng nhóm đang xem) hoặc **Chờ bạn duyệt** (có thẻ cho bạn bấm). Trưởng nhóm xem mãi không kết luận thì app tự đưa thẻ cho bạn, có ghi "CHƯA rà soát xong": nên bấm Trả lại hoặc nhờ rà soát độc lập trước.
 6. Việc xong, thẻ **Đưa vào dự án chính** ghi bạn được gì, thử thế nào, rủi ro gì. Bạn bấm thì mới vào dự án.
 
-7. Làm hết việc của một giai đoạn, app giao người vai **Kiểm thử** chạy thử như người dùng thật (việc “Chạy thử giai đoạn N”). Còn lỗi thì trưởng nhóm giao sửa rồi app cho thử lại một lần. Đội chưa có người vai Kiểm thử thì bỏ qua bước này; tắt ở **Cài đặt dự án**, mục “Chạy thử cuối mỗi giai đoạn”.
+7. Làm hết việc của một giai đoạn, app giao người vai **Kiểm thử** chạy thử như người dùng thật (việc “Chạy thử giai đoạn N”). Còn lỗi thì trưởng nhóm giao sửa rồi app cho thử lại một lần. Đội chưa có người vai Kiểm thử thì bỏ qua bước này; tắt ở **Cài đặt dự án**, mục “Chạy thử cuối mỗi giai đoạn”. Người Kiểm thử không được giao làm ra sản phẩm và không thấy phần bàn bạc của đội, để không tự chấm bài của mình.
 8. Trưởng nhóm chia việc để nhiều người làm cùng lúc nhất. Chỉ việc cần kết quả của người khác mới phải đợi, và nó tự bắt đầu ngay khi đúng việc đó xong.
 9. Xong một giai đoạn, trưởng nhóm tự giao giai đoạn kế theo kế hoạch bạn đã duyệt. Các AI trao đổi quá số lượt liền đã đặt trong Cài đặt thì app vẫn dừng hỏi bạn.
 
@@ -146,7 +151,7 @@ Trong khung chat của từng người: bấm nút ảnh, dán bằng Ctrl+V, ho
   - bộ bài thử, nút "Đề xuất cải tiến…" (tự nâng cấp tầng 2, chỉ chạy khi bạn bấm).
 - **Kho kỹ năng** (cuối thanh bên, chung cho mọi dự án, có sẵn 24 kỹ năng): thêm kỹ năng từ một thư mục, gắn cho vai nào dùng. Gõ tên vai mới vào ô “Thêm vai…” là có vai đó. Lập dự án hay thêm người thì app tự chia theo vai. Vai mới, hoặc kỹ năng chưa gắn vai nào, thì trưởng nhóm chọn một lần (tốn một lượt) rồi app nhớ.
 - **Kỹ năng** (trong dự án): chỉ hiện kỹ năng của đội này. Mỗi người chỉ thấy tên kỹ năng của mình, cần mới mở. Thêm, bỏ cho từng người ở đây; ô “Thêm” chỉ hiện kỹ năng của vai đó, muốn vai có thêm kỹ năng khác thì gắn ở **Kho kỹ năng**. Dự án cũ thì bấm **Chia theo vai**. Phía dưới là **kỹ năng riêng từng người**: mỗi người tự đúc kết khi làm, chỉ người đó dùng trong dự án này; bạn xem và bỏ được. Việc lặp lại y hệt thì họ lưu kèm script, lần sau chạy lại cho đỡ tốn lượt; chạy vẫn qua bước duyệt lệnh.
-- **Tài khoản:** xem email đang đăng nhập của từng AI (DeepSeek dùng key nên không có), đăng nhập, thêm tài khoản Claude, chọn tài khoản cho dự án, tải AI. Nút **Cập nhật AI** tìm và cài bản mới cho Claude và Antigravity (app không tự cập nhật; Codex do Microsoft Store lo). Cần lúc không có AI nào đang làm; cập nhật lỗi thì vẫn dùng bản cũ.
+- **Tài khoản:** xem email đang đăng nhập của từng AI (DeepSeek dùng key nên không có), đăng nhập, thêm tài khoản Claude, chọn tài khoản cho dự án, tải AI. Ở mục Claude, dòng có chấm xanh là tài khoản mà lệnh `claude` trên máy đang đăng nhập, các dòng khác ghi rõ là không đăng nhập trên CLI hoặc cùng tài khoản với CLI; app Claude trên máy tính đăng nhập riêng nên có thể là tài khoản khác. Vừa đăng nhập lại ở cửa sổ khác thì bấm **Kiểm tra lại**. Nút **Cập nhật AI** tìm và cài bản mới cho Claude và Antigravity (app không tự cập nhật; Codex do Microsoft Store lo). Cần lúc không có AI nào đang làm; cập nhật lỗi thì vẫn dùng bản cũ.
 - **Cài đặt dự án:** mục đích, tài liệu tham khảo, các AI được dùng, lệnh test, lệnh kiểm lỗi, lệnh build (nút "Chạy build"), quyền sửa code của trưởng nhóm.
 
 ## Nơi lưu

@@ -61,6 +61,8 @@ class PhanDoi:
             ra_soat = self.db.mot("SELECT ma FROM viec WHERE trang_thai='cho_duyet' AND giao_thang=0 ORDER BY ma")
             if ra_soat and self.co_dang_cho(t["ma"]):
                 return "dang_ra_soat", f"Sắp rà soát việc #{ra_soat['ma']}.", ""
+            if self.pb_buoc() in ("doc", "xem_lai"):
+                return "dang_ra_soat", "Kế hoạch đang được phản biện, xong sẽ trình bạn.", ""
             return "ranh", "Sẵn sàng. " + ("Được sửa code." if self.db.lay_cd("truong_nhom_sua_code", False) else "Không sửa code."), ""
         mo = self._viec_dang_mo_cua(t["ma"])
         thu_muc = ""

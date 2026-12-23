@@ -36,6 +36,8 @@ from .p_anh_xem import PhanAnhXem
 from .p_mcp import PhanMCP
 from .p_moc import PhanMoc
 from .p_kiem_dinh import PhanKiemDinh
+from .p_phan_bien import PhanPhanBien
+from .p_so_do import PhanSoDo
 from .p_them import PhanThem
 from .p_tro_ly import PhanTroLy
 from .p_viec import PhanViec
@@ -55,7 +57,7 @@ class DuAnDaDong(Exception):
 
 
 class VanPhong(PhanDoi, PhanLapDoi, PhanKetNoi, PhanViec, PhanMoc, PhanMCP, PhanThem, PhanTroLy, PhanKiemDinh,
-               PhanDienThoai, PhanDuyetThay, PhanAnhXem):
+               PhanDienThoai, PhanDuyetThay, PhanAnhXem, PhanPhanBien, PhanSoDo):
     def __init__(self, cai_dat: CaiDat, toa=None):
         self.cd = cai_dat
         self.toa = toa                         # ToaNha khi app mở nhiều dự án; None: văn phòng đứng một mình
@@ -265,7 +267,7 @@ class VanPhong(PhanDoi, PhanLapDoi, PhanKetNoi, PhanViec, PhanMoc, PhanMCP, Phan
             d.update({"lenh_kiem": self.db.lay_cd("lenh_kiem", {}), "lenh_build": self.db.lay_cd("lenh_build", ""),
                       "truong_nhom_sua_code": bool(self.db.lay_cd("truong_nhom_sua_code", False)),
                       "tu_duyet": self.muc_tu_duyet(), "tu_phan_vai": bool(self.db.lay_cd("tu_phan_vai", False)),
-                      "thu_giai_doan": bool(self.db.lay_cd("thu_giai_doan", True)),
+                      "thu_giai_doan": bool(self.db.lay_cd("thu_giai_doan", True)), "phan_bien_ke_hoach": self.pb_bat(),
                       "tai_khoan_claude": self.db.lay_cd("tai_khoan_claude", ""),
                       "muc_dich": self.db.lay_cd("muc_dich", ""), "tai_lieu": self.db.lay_cd("tai_lieu", []), "ai_dung": self.ai_dung(),
                       "ky_nang_chung": self.db.lay_cd("ky_nang_chung", []),
@@ -493,6 +495,8 @@ class VanPhong(PhanDoi, PhanLapDoi, PhanKetNoi, PhanViec, PhanMoc, PhanMCP, Phan
             self.db.dat_cd("tu_phan_vai", bool(d["tu_phan_vai"]))
         if "thu_giai_doan" in d:
             self.db.dat_cd("thu_giai_doan", bool(d["thu_giai_doan"]))
+        if "phan_bien_ke_hoach" in d:
+            self.db.dat_cd("phan_bien_ke_hoach", bool(d["phan_bien_ke_hoach"]))
         if "tu_duyet" in d:
             self.dat_tu_duyet(int(d["tu_duyet"]))
         if "tai_khoan_claude" in d:

@@ -63,8 +63,21 @@ CONG_CU = {
         "Gọi xong thì kết thúc lượt.",
         {"tieu_de": S, "ban_se_co": {**S, "description": "người dùng sẽ có gì, dùng thế nào"},
          "khong_lam": DS, "tu_quyet": {**DS, "description": "những điều trưởng nhóm tự chọn, kèm lý do ngắn"},
-         "rui_ro": DS, "cac_buoc": {**DS, "description": "các giai đoạn, càng ít càng tốt: phần làm song song được thì gộp vào cùng giai đoạn; mỗi giai đoạn một dòng dạng 'Tên ngắn: nội dung'"}},
-        ("tieu_de", "ban_se_co", "cac_buoc")),
+         "rui_ro": DS, "cac_buoc": {**DS, "description": "các giai đoạn, càng ít càng tốt: phần làm song song được thì gộp vào cùng giai đoạn; mỗi giai đoạn một dòng dạng 'Tên ngắn: nội dung'"},
+         "viec": {"type": "array", "description": "các việc sẽ giao, app vẽ thành sơ đồ cho người dùng xem. Chia để nhiều người làm cùng lúc nhất; "
+                                                  "thiếu người thì cứ giao cho người hợp vai, app sẽ gợi ý người dùng thêm người",
+                  "items": {"type": "object", "properties": {
+                      "ten": {**S, "description": "tên ngắn, lời thường"}, "nguoi": {**S, "description": "mã nhân viên"},
+                      "giai_doan": {"type": "integer", "description": "số thứ tự trong cac_buoc"},
+                      "doi": {"type": "array", "items": {"type": "integer"}, "description": "số thứ tự (từ 1) của các việc trong danh sách này mà việc cần kết quả; "
+                                                                                            "bỏ trống thì đợi xong mọi giai đoạn trước"},
+                      "pham_vi": {**DS, "description": "tệp hoặc mẫu tệp được sửa; hai việc làm cùng lúc không được trùng"}},
+                      "required": ["ten", "nguoi", "giai_doan", "pham_vi"]}},
+         "tra_loi_phan_bien": {"type": "array", "description": "chỉ khi trình lại sau góp ý của người phản biện: trả lời từng góp ý. "
+                                                               "sua: đã sửa trong bản này; giu: giữ nguyên, ly_do nói vì sao (người dùng sẽ đọc)",
+                               "items": {"type": "object", "properties": {"ma": S, "quyet_dinh": {"type": "string", "enum": ["sua", "giu"]}, "ly_do": S},
+                                         "required": ["ma", "quyet_dinh", "ly_do"]}}},
+        ("tieu_de", "ban_se_co", "cac_buoc", "viec")),
     "bao_cao_hoan_thanh": _o(
         "Làm xong cả kế hoạch, không còn việc nào mở: gửi thẻ báo cáo cho người dùng. Họ không biết lập trình: viết lời thường, mỗi mục một câu ngắn. "
         "Chỉ ghi điều có bằng chứng. Gọi xong thì kết thúc lượt, không chép lại báo cáo ra chat.",
