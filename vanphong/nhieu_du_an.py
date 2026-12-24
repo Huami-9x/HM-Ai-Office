@@ -9,6 +9,7 @@ import queue
 import sqlite3
 import threading
 
+from . import chrome_rieng
 from .du_an import LoiDuAn
 from .loi import VanPhong
 from .thong_bao import LocTin
@@ -129,6 +130,7 @@ class ToaNha:
     def tat_app(self):
         for p in [*self.cac_phong(), self.sanh]:
             p.tat_app()
+        chrome_rieng.MAY.dong()
 
     # ---------- sự kiện ----------
     def phat(self, p: VanPhong, ev: dict):

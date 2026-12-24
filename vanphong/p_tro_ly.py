@@ -322,6 +322,7 @@ class PhanTroLy:
             return
         if not ai:
             raise LoiDuAn("Hãy chọn AI cho trợ lý trong Cài đặt trước.")
+        lenh_cho_ai(ai, self.cd["lenh_ai"])  # chưa cài thì hỏi cài trước khi nhận tin
         with self._khoa:
             if self.tl["ban"]:
                 raise LoiDuAn("Trợ lý đang trả lời, chờ chút nhé.")

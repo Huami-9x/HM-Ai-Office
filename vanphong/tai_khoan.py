@@ -12,16 +12,12 @@ import os
 import re
 import subprocess
 import sys
-import webbrowser
 from pathlib import Path
 
 from . import deepseek
 from .kien_thuc import slug
 from .tien_ich import TREN_WINDOWS, chay_lenh
 from .tim_lenh import lenh_cho_ai
-
-TRANG_TAI = {"claude": "https://docs.claude.com/en/docs/claude-code/setup", "antigravity": "https://antigravity.google",
-            "codex": "https://learn.chatgpt.com/docs/auth"}
 
 
 def thu_muc_tai_khoan(goc_du_lieu: Path, ten: str) -> Path:
@@ -110,7 +106,3 @@ def mo_cua_so_dang_nhap(ai: str, cau_hinh_lenh: dict, env: dict | None = None, d
     else:
         subprocess.Popen([sys.executable, "-c", "print('Hay chay: " + chuoi.replace("'", "") + "')"], env=dict(os.environ, **(env or {})))
     return "Đã mở cửa sổ đăng nhập. Đăng nhập trên trình duyệt, đóng cửa sổ đó rồi bấm “Kiểm tra lại”."
-
-
-def mo_trang_tai(ai: str):
-    webbrowser.open(TRANG_TAI[ai])

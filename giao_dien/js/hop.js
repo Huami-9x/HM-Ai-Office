@@ -317,7 +317,7 @@ export function HopCaiDatDuAn({ tt, lenh, dong, bao }) {
 export function HopThanhVien({ tt, ma, lenh, dong, bao, xac_nhan }) {
   const t = ma ? tt.doi.find((x) => x.ma === ma) : null;
   const [d, dat] = useState(() => t ? { ten: t.ten, vai: t.vai, nhiem_vu: t.nhiem_vu, ai: t.ai, ai_du_phong: t.ai_du_phong, mo_hinh: t.mo_hinh || "", muc_nghi: t.muc_nghi,
-    nguong_token: t.nguong_token || "" } : { ten: "", vai: "Lập trình", nhiem_vu: "", ai: tt.du_an.ai_dung[0], ai_du_phong: "", mo_hinh: "", muc_nghi: "", nguong_token: "" });
+    nguong_token: t.nguong_token || "", dung_chrome: !!t.dung_chrome } : { ten: "", vai: "Lập trình", nhiem_vu: "", ai: tt.du_an.ai_dung[0], ai_du_phong: "", mo_hinh: "", muc_nghi: "", nguong_token: "", dung_chrome: false });
   const o = (k, v) => dat({ ...d, [k]: v });
   const luu = async (e) => {
     e.preventDefault();
@@ -344,6 +344,9 @@ export function HopThanhVien({ tt, ma, lenh, dong, bao, xac_nhan }) {
       ${t && t.ai !== d.ai && html`<p class="ghi-chu">Đổi AI: phiên mới sẽ đọc bản bàn giao rồi làm tiếp, việc đang dở được giữ lại.</p>`}
       ${t && html`<label class="nhan">Ngưỡng token riêng (để trống = dùng ngưỡng chung ${gon(tt.cai_dat.nguong_token)})
         <input class="o-chu" type="number" min="10000" step="1000" value=${d.nguong_token} onInput=${(e) => o("nguong_token", e.target.value)} /></label>`}
+      ${!(t && t.la_truong_nhom) && html`<label class="cong-tac"><input role="switch" type="checkbox" checked=${d.dung_chrome} onChange=${(e) => o("dung_chrome", e.target.checked)} />
+        Cho dùng trình duyệt riêng của app</label>`}
+      ${!(t && t.la_truong_nhom) && d.dung_chrome && html`<p class="ghi-chu">AI làm việc trên trang web (ví dụ Google Flow) trong trình duyệt riêng chạy ẩn; muốn xem thì bấm <b>Xem trình duyệt</b> trong khung chat. App hỏi bạn trước khi AI bấm nút có thể tốn credit. Tệp tải về nằm trong thư mục <b>tai-ve-chrome</b> của dự án. Lần đầu bật, app tải bộ công cụ của Google (khoảng 11 MB). Trang cần đăng nhập thì đăng nhập trước ở trang <b>Tài khoản</b>.</p>`}
       <div class="nhom-nut" style="justify-content: space-between">
         <span>${t && !t.la_truong_nhom && html`<button type="button" class="nut nguy" onClick=${xoa}>Bỏ khỏi đội</button>`}</span>
         <button class="nut chinh" type="submit">${t ? "Lưu" : "Thêm"}</button></div>
@@ -427,6 +430,19 @@ export function HopXacNhan({ chu, tra_loi }) {
     <div class="nhom-nut" style="justify-content: flex-end">
       <button class="nut" onClick=${() => tra_loi(false)}>Thôi</button>
       <button class="nut chinh" onClick=${() => tra_loi(true)}>Đồng ý</button></div>
+  </${Hop}>`;
+}
+
+export function HopCaiThem({ thieu, lenh }) {
+  const { ten, dang } = thieu, tra = (co) => dang || thieu.tra(co);
+  return html`<${Hop} tieu_de=${`Cần cài thêm ${ten}`} dong=${() => tra(false)}>
+    <p>${thieu.de}</p>
+    <p class="ghi-chu">App không tự cài. Bấm <b>Mở trang tải</b> thì trang chính thức mở ra trên máy tính, bạn tải về rồi cài. Cài xong quay lại đây, không phải mở lại app.</p>
+    <div role="status">${dang ? html`<p>Đang kiểm tra rồi làm tiếp…</p>` : thieu.lan > 0 && html`<p class="canh-bao">Chưa thấy ${ten} trên máy. Chờ cài xong hẳn rồi bấm lại nhé.</p>`}</div>
+    <div class="nhom-nut" style="justify-content: flex-end">
+      <button class="nut" disabled=${dang} onClick=${() => tra(false)}>Để sau</button>
+      <button class="nut" disabled=${dang} onClick=${() => tra(true)}>Cài xong, làm tiếp</button>
+      <button class="nut chinh" disabled=${dang} onClick=${() => lenh("tai_ai", { ai: thieu.ma })}>Mở trang tải</button></div>
   </${Hop}>`;
 }
 

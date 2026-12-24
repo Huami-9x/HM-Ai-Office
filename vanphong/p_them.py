@@ -6,6 +6,7 @@ import re
 import secrets
 import threading
 import time
+import webbrowser
 from pathlib import Path
 
 from . import cong_kiem, deepseek, git_viec, kho_vai, kien_thuc, loi_dan, sao_luu, tai_khoan
@@ -14,7 +15,7 @@ from .du_an import TEN_GIT, THU_MUC_DU_LIEU, LoiDuAn, git
 from .ket_noi import tao_ket_noi
 from .mo_hinh import email_codex
 from .p_ket_noi import FILE_MCP, NgheDuAn, _python_cho_mcp, trong
-from .tim_lenh import cap_nhat, lenh_cho_ai
+from .tim_lenh import PHAN_MEM, cap_nhat, lenh_cho_ai, phien_ban
 
 DE_XUAT = re.compile(r"<<<DE_XUAT\s*(\{.*?\})\s*DE_XUAT>>>", re.S)
 KHOI_VAI = re.compile(r"<<<KY_NANG\s*(\{.*\})\s*KY_NANG>>>", re.S)
@@ -414,6 +415,9 @@ class PhanThem:
             if t["da_dang_nhap"]:
                 t["mo_ta"] = "Cùng tài khoản với Claude CLI" if email and email == cli else "Không đăng nhập trên Claude CLI, chỉ trong app này"
             ds.append({**t, "ten": x["ten"], "nhan": x["ten"] + (f" ({email})" if email and email != x["ten"] else "")})
+        for ai, v in list(self.goc.phien_ban_cli.items()):
+            if not v:  # có thể vừa cài trong lúc app mở
+                self.goc.phien_ban_cli[ai] = phien_ban(ai, lenh)
         env = tai_khoan.env_ai(DL_APP, "codex")
         codex = tai_khoan.trang_thai("codex", lenh, env)
         email = codex["da_dang_nhap"] and email_codex(lenh_cho_ai("codex", lenh), env)
@@ -480,14 +484,12 @@ class PhanThem:
         return {"chu": self._dang_nhap(d.get("ai", "claude"), d.get("ten", ""), bool(d.get("doi")))}
 
     def _dang_nhap(self, ai: str, ten: str, doi: bool) -> str:
-        try:
-            return tai_khoan.mo_cua_so_dang_nhap(ai, self.cd["lenh_ai"],
-                                                 tai_khoan.env_ai(DL_APP, ai, ten), doi)
-        except FileNotFoundError:
-            raise LoiDuAn(f"Máy chưa cài {self.ten_ai(ai)}. Bấm “Tải” để cài.")
+        return tai_khoan.mo_cua_so_dang_nhap(ai, self.cd["lenh_ai"], tai_khoan.env_ai(DL_APP, ai, ten), doi)
 
     def lenh_tai_ai(self, d):
-        tai_khoan.mo_trang_tai(d.get("ai", "claude") if d.get("ai") in tai_khoan.TRANG_TAI else "claude")
+        ten, _, trang = PHAN_MEM[d.get("ai", "")]
+        webbrowser.open(trang)
+        return {"chu": f"Đã mở trang tải {ten} trên trình duyệt của máy tính."}
 
     def chon_tai_khoan_du_an(self, ten: str):
         if ten and not any(x["ten"] == ten for x in self.cd["tai_khoan_claude"]):

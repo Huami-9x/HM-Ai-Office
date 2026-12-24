@@ -5,7 +5,7 @@ import { hoi_lai } from "./tien-ich.js";
 
 function dung_du_lieu(lenh, ten, d = {}) {
   const [kq, dat] = useState(null);
-  const tai = async () => { const r = await lenh(ten, d, true); if (r.ok) dat(r); };
+  const tai = async () => { const r = await lenh(ten, d, true); if (r.ok) dat(r); return r; };
   useEffect(() => { tai(); }, []);
   return [kq, tai];
 }
@@ -201,12 +201,20 @@ export function TrangTaiKhoan({ tt, lenh, bao }) {
   const [ten, dat_ten] = useState("");
   const [cn, dat_cn] = useState(null);  // null | "dang" | kết quả từng AI
   const cap_nhat = async () => { dat_cn("dang"); const r = await lenh("cap_nhat_ai"); dat_cn(r.ok ? r.ds : null); if (r.ok) tai(); };
+  const [dang_kt, dat_dang_kt] = useState(false);
+  const kiem_lai = async () => {
+    dat_dang_kt(true);
+    const r = await tai();
+    dat_dang_kt(false);
+    if (r.ok) bao(`Đã kiểm tra lại tài khoản lúc ${new Date().toLocaleTimeString("vi-VN")}.`);
+    else bao(r.loi || "Chưa kiểm tra được tài khoản. Thử lại nhé.", null, "loi");
+  };
   if (!kq) return html`<main class="trang"><p class="dang-tai">Đang kiểm tra tài khoản…</p></main>`;
   const pb = kq.phien_ban || {};
   return html`<main class="trang" id="noi-dung">
     <div class="dau-trang"><h1>Tài khoản</h1><span class="gian"></span>
       <button class="nut" onClick=${cap_nhat} disabled=${cn === "dang"}>${cn === "dang" ? "Đang cập nhật…" : "Cập nhật AI"}</button>
-      <button class="nut" onClick=${tai}>Kiểm tra lại</button></div>
+      <button class="nut" onClick=${kiem_lai} disabled=${dang_kt}>${dang_kt ? "Đang kiểm tra…" : "Kiểm tra lại"}</button></div>
     <div role="status">${cn === "dang" && html`<p class="ghi-chu">Đang tìm và cài bản mới cho Claude, Antigravity. Mạng chậm có thể mất vài phút. Việc mới sẽ chờ tới khi xong.</p>`}
       ${Array.isArray(cn) && html`<ul class="ghi-chu">${cn.map((x) => html`<li key=${x.ten}><b>${x.ten}:</b> ${x.chu}</li>`)}
         <li><b>Codex:</b> tự cập nhật qua Microsoft Store.</li></ul>`}</div>
@@ -254,6 +262,12 @@ export function TrangTaiKhoan({ tt, lenh, bao }) {
         ${kq.deepseek.co_khoa && html`<button class="nut" type="button" onClick=${async () => { if (await hoi_lai("Xóa key DeepSeek khỏi máy? Muốn dùng lại thì phải dán key lần nữa.") && (await lenh("xoa_khoa_deepseek")).ok) { bao("Đã xóa key DeepSeek khỏi máy."); tai(); } }}>Xóa key</button>`}
       </form>
       <p class="ghi-chu">Windows mã hóa key, chỉ tài khoản Windows này trên máy này mở được.</p>
+    </section>
+    <section class="phong" aria-label="Trình duyệt riêng">
+      <div class="dau-phong"><b>Trình duyệt riêng cho AI</b><span class="phu">hồ sơ riêng</span></div>
+      <p class="ghi-chu">Để AI làm việc trên trang web như Google Flow, không đụng trình duyệt bạn đang dùng. App dùng Edge; máy không có thì dùng Chrome hoặc trình duyệt nhân Chromium khác (Cốc Cốc, Brave…). Đăng nhập một lần ở đây, mọi dự án dùng chung, tắt app hay tắt máy vẫn còn. Chỉ nên dùng tài khoản dành riêng, vì AI thấy được mọi thứ đã đăng nhập trong đó. App không biết bạn đã đăng nhập trang nào, muốn xem thì mở lại.</p>
+      <p class="ghi-chu">Đăng nhập xong thì <b>đóng cửa sổ đó lại</b>, AI mới dùng được. Ai được dùng thì bật trong ⚙ của người đó.</p>
+      <div class="nhom-nut"><button class="nut nho" onClick=${() => lenh("chrome_dang_nhap").then((r) => r.ok && bao("Đã mở trình duyệt riêng. Đăng nhập xong thì đóng cửa sổ đó lại."))}>Mở trình duyệt để đăng nhập</button></div>
     </section>
     <section class="phong"><b>Gắn sau</b><p class="ghi-chu">Copilot sẽ gắn ở bước 11 của lộ trình.</p></section>
   </main>`;

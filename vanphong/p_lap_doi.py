@@ -13,6 +13,7 @@ from .cai_dat import THU_MUC_DU_LIEU as DL_APP
 from .du_an import LoiDuAn
 from .kien_thuc import slug
 from .tai_lieu import la_link, trong
+from .tim_lenh import lenh_cho_ai
 
 AI_HOP_LE = ("claude", "antigravity", "codex", "deepseek")
 KHOI_DOI = re.compile(r"<<<DOI\s*(\{.*\})\s*DOI>>>", re.S)
@@ -106,6 +107,7 @@ class PhanLapDoi:
     def the_tim_hieu(self, the: dict, d: dict):
         if d.get("chon") == "tim":
             if not the["dang"]:
+                lenh_cho_ai(self.truong_nhom()["ai"], self.cd["lenh_ai"])  # chưa cài thì hỏi cài
                 self.sua_the(the["id"], {"dang": True, "loi": ""})
                 self._nen(self._tim_hieu, the["id"])
             return False

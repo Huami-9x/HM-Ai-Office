@@ -1,10 +1,16 @@
 @echo off
 REM Cai dat HM Ai Office (ban moi): moi truong Python, pywebview, thu vien giao dien, loi tat tren Desktop.
 cd /d "%~dp0"
-where python >nul 2>&1
+REM Chay thu that: may moi co san lenh "python" gia cua Microsoft Store nen "where python" khong du.
+python -c "import sys; sys.exit(sys.version_info < (3, 11))" >nul 2>&1
 if errorlevel 1 (
     echo.
-    echo   Khong tim thay Python. Hay cai Python 3.11 tro len tu python.org roi chay lai.
+    echo   May chua co Python 3.11 tro len. App can Python de chay.
+    choice /c CK /n /m "  Mo trang tai Python bay gio? [C] Co  [K] Khong: "
+    if not errorlevel 2 start "" "https://www.python.org/downloads/"
+    echo.
+    echo   Khi cai Python nho danh dau o "Add python.exe to PATH".
+    echo   Cai xong thi bam dup lai cai-dat.bat.
     echo.
     pause
     exit /b 1

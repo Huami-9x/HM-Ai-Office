@@ -19,6 +19,7 @@ import threading
 import time
 from pathlib import Path
 
+from .chrome_rieng import TEN_MCP as TEN_CHROME
 from .tien_ich import KHONG_HIEN_CUA_SO
 from .tien_trinh import ViecNhom, moi_truong
 
@@ -61,14 +62,17 @@ def mo_ta_claude(ten: str, dv: dict | None) -> str:
         return "Trình kế hoạch"
     if ten == "mcp__vanphong__doc_tai_lieu":
         return f"Mở tài liệu {_rut(dv.get('nguon'), 80)}"
-    if ten.startswith("mcp__vanphong__"):
+    if ten.startswith(("mcp__vanphong__", f"mcp__{TEN_CHROME}__")):
         return {"giao_viec": "Giao việc", "bao_cao_xong": "Báo cáo xong", "hoi_truong_nhom": "Hỏi trưởng nhóm",
                 "tra_loi_nhan_vien": "Trả lời nhân viên", "de_xuat_gop": "Đề xuất gộp", "tra_lai_viec": "Trả lại việc",
                 "hoi_nguoi_dung": "Hỏi bạn", "trinh_ke_hoach": "Trình kế hoạch", "bao_cao_hoan_thanh": "Báo cáo hoàn thành", "tim_lich_su": "Tìm lịch sử", "ghi_bai_hoc": "Ghi bài học",
                 "ghi_bo_nho": "Ghi bộ nhớ", "phan_vai": "Đề xuất phân vai", "de_xuat_ky_nang": "Đề xuất kỹ năng",
                 "xem_bang_viec": "Xem bảng việc", "nhan_viec": "Xem việc được giao", "ghi_bai_thu": "Ghi bài thử",
-                "doc_ky_nang": "Mở kỹ năng", "ghi_ky_nang": "Ghi kỹ năng riêng", "tra_loi_kiem_dinh": "Trả lời kiểm định"
-                }.get(ten[len("mcp__vanphong__"):], ten)
+                "doc_ky_nang": "Mở kỹ năng", "ghi_ky_nang": "Ghi kỹ năng riêng", "tra_loi_kiem_dinh": "Trả lời kiểm định",
+                "new_page": "Trình duyệt: mở trang", "navigate_page": "Trình duyệt: mở trang", "take_snapshot": "Trình duyệt: đọc trang", "take_screenshot": "Trình duyệt: chụp trang",
+                "click": "Trình duyệt: bấm nút", "fill": "Trình duyệt: điền chữ", "fill_form": "Trình duyệt: điền chữ", "type_text": "Trình duyệt: gõ chữ", "press_key": "Trình duyệt: nhấn phím",
+                "wait_for": "Trình duyệt: đợi trang", "upload_file": "Trình duyệt: tải tệp lên"
+                }.get(ten.split("__", 2)[2], "Dùng trình duyệt" if TEN_CHROME in ten else ten)
     return ten
 
 
@@ -92,12 +96,13 @@ class KetNoi:
     def __init__(self, khoa: str, ai: str, lenh: list[str], cwd: str, loi_dan: str, nghe, *,
                  thu_muc_nk: Path | None = None, tiep_phien: str | None = None, la_truong_nhom: bool = False,
                  mcp: dict | None = None, env_them: dict | None = None, mo_hinh: str = "", muc_nghi: str = "",
-                 thu_muc_tam: Path | None = None):
+                 thu_muc_tam: Path | None = None, mcp_chrome: dict | None = None):
         self.khoa, self.ai, self.lenh, self.cwd = khoa, ai, lenh, cwd
         self.loi_dan, self.nghe = loi_dan, nghe
         self.thu_muc_nk = thu_muc_nk
         self.tiep_phien = tiep_phien
         self.la_truong_nhom = la_truong_nhom
+        self.mcp_chrome = mcp_chrome  # như mcp; None: người này không dùng Chrome riêng
         self.mcp = mcp  # {"command":..., "args": [...], "env": {...}}
         self.env_them = env_them or {}
         self.mo_hinh, self.muc_nghi = mo_hinh, muc_nghi
@@ -296,7 +301,7 @@ class KetNoiClaude(KetNoi):
         self.thu_muc_tam.mkdir(parents=True, exist_ok=True)
         ten = self.khoa.replace(":", "-")
         f_mcp = self.thu_muc_tam / f"mcp-{ten}.json"
-        f_mcp.write_text(json.dumps({"mcpServers": {"vanphong": self.mcp}} if self.mcp else {"mcpServers": {}},
+        f_mcp.write_text(json.dumps({"mcpServers": {"vanphong": self.mcp, **({TEN_CHROME: self.mcp_chrome} if self.mcp_chrome else {})}} if self.mcp else {"mcpServers": {}},
                                     ensure_ascii=False), "utf-8")
         f_dan = self.thu_muc_tam / f"loi-dan-{ten}.md"
         f_dan.write_text(self.loi_dan, "utf-8")
@@ -552,8 +557,8 @@ class KetNoiAgy(KetNoiRPC):
         mcp = []
         if self.mcp:  # cần thử: agy có nhận máy chủ MCP gửi kèm session/new không (mục 8)
             # agy ghi danh sách công cụ vào một thư mục chung theo tên máy chủ: trùng tên thì nhân viên ghi đè công cụ của trưởng nhóm
-            mcp = [{"name": MCP_AGY[self.la_truong_nhom], "command": self.mcp["command"], "args": self.mcp["args"],
-                    "env": [{"name": k, "value": v} for k, v in self.mcp.get("env", {}).items()]}]
+            mcp = [{"name": ten, "command": m["command"], "args": m["args"], "env": [{"name": k, "value": v} for k, v in m.get("env", {}).items()]}
+                   for ten, m in ((MCP_AGY[self.la_truong_nhom], self.mcp), (TEN_CHROME, self.mcp_chrome)) if m]
         kq = None
         if self.tiep_phien:
             try:
@@ -736,6 +741,8 @@ class KetNoiCodex(KetNoiRPC):
                     **{f"features.{x}": False for x in self.TAT + getattr(self, "tat_them", ())}}
         if self.mcp:
             cau_hinh["mcp_servers.vanphong"] = self.mcp
+        if self.mcp_chrome:
+            cau_hinh[f"mcp_servers.{TEN_CHROME}"] = {**self.mcp_chrome, "tool_timeout_sec": 3600}  # công cụ chờ người dùng bấm thẻ
         if self.muc_nghi:
             cau_hinh["model_reasoning_effort"] = self.muc_nghi
         ts = {"cwd": self.cwd, "sandbox": "read-only" if self.la_truong_nhom else "workspace-write",
@@ -766,8 +773,8 @@ class KetNoiCodex(KetNoiRPC):
         pt, p = tin["method"], tin.get("params") or {}
         if pt == "mcpServer/elicitation/request":
             meta = p.get("_meta") or {}
-            dong_y = p.get("serverName") == "vanphong" and meta.get("codex_approval_kind") == "mcp_tool_call" and \
-                self._hoi(f"mcp__vanphong__{meta.get('tool_name')}", meta.get("tool_params") or {})
+            dong_y = p.get("serverName") in ("vanphong", TEN_CHROME) and meta.get("codex_approval_kind") == "mcp_tool_call" and \
+                self._hoi(f"mcp__{p['serverName']}__{meta.get('tool_name')}", meta.get("tool_params") or {})
             kq = {"action": "accept", "content": {}} if dong_y else {"action": "decline", "content": None}
         elif pt == "item/commandExecution/requestApproval":
             mang = p.get("networkApprovalContext") or {}

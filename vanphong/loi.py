@@ -41,7 +41,7 @@ from .p_so_do import PhanSoDo
 from .p_them import PhanThem
 from .p_tro_ly import PhanTroLy
 from .p_viec import PhanViec
-from .tim_lenh import phien_ban
+from .tim_lenh import ThieuPhanMem, phien_ban
 from .tien_ich import doc_json, ghi_json
 
 TRANG_THAI = {
@@ -419,6 +419,8 @@ class VanPhong(PhanDoi, PhanLapDoi, PhanKetNoi, PhanViec, PhanMoc, PhanMCP, Phan
                 return {"ok": False, "loi": "Lệnh không hợp lệ."}
             kq = ham(d)
             return {"ok": True, **(kq or {})}
+        except ThieuPhanMem as e:
+            return {"ok": False, "loi": str(e), "thieu": e.thieu}
         except LoiDuAn as e:
             return {"ok": False, "loi": str(e)}
         except (TypeError, ValueError, KeyError) as e:
@@ -426,6 +428,7 @@ class VanPhong(PhanDoi, PhanLapDoi, PhanKetNoi, PhanViec, PhanMoc, PhanMCP, Phan
 
     # lệnh cơ bản
     def lenh_mo_du_an(self, d):
+        du_an.can_git()
         (self.toa or self).mo_du_an(d.get("duong_dan", ""))
 
     def lenh_dong_du_an(self, d):

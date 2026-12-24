@@ -61,11 +61,12 @@ function Chat({ tt, id, an, lenh, mo_hop, xac_nhan, bao }) {
       <div class="dong-trang-thai">
         ${!t.viec_hien_tai.startsWith("Sẵn sàng") && html`<span>${t.viec_hien_tai}</span>`}
         ${viec && html`<button class="nut nho" title="Đưa tệp của việc này về một mốc trước đó" onClick=${() => mo_hop({ loai: "quay_lai", ma: viec.ma })}>${BT.quay_lai} Quay lại</button>`}
+        ${t.chrome && html`<button class="nut nho" aria-pressed=${t.chrome === "hien"} title="Cửa sổ trình duyệt riêng mà AI đang dùng, trên màn hình máy tính" onClick=${() => lenh("xem_chrome", { hien: t.chrome === "an" })}>${t.chrome === "an" ? "Xem trình duyệt" : "Ẩn trình duyệt"}</button>`}
         <${NutModel} tt=${tt} t=${t} lenh=${lenh} id=${"model-" + id} lop="nut nho" />
         <${SoHanMuc} tt=${tt} t=${t} mo_hop=${mo_hop} lenh=${lenh} id=${"han-muc-chat-" + id} />
         ${t.ngu_canh > 0 && html`<span class="phu" title=${`${gon(t.ngu_canh)} / ${gon(t.nguong)} token`}>Ngữ cảnh ${Math.round(t.ngu_canh / t.nguong * 100)}%</span>`}
         ${t.dem_nguoi && html`<span class="canh-bao">Bộ nhớ đệm đã nguội</span>`}
-        ${loi && html`<button class="nut nho chinh" onClick=${ket_noi_lai}>Kết nối lại</button>`}
+        ${loi && html`<button class="nut nho chinh" onClick=${ket_noi_lai}>${t.thieu ? `Cài ${t.thieu}` : "Kết nối lại"}</button>`}
         ${!loi && t.ket_noi && html`<button class="nut nho trong" onClick=${ket_noi_lai} title="Tắt kết nối rồi mở lại">${BT.lam_moi}</button>`}
       </div>
       <div class="ds-tin" ref=${cuon} aria-live="polite">

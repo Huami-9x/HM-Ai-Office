@@ -3,7 +3,7 @@ import { html, render, useEffect, useRef, useState } from "../thu-vien/preact-ht
 import { dat_du_an_hien, goi, nghe_su_kien } from "./api.js";
 import { ap_dung, to_cua_so } from "./chu-de.js";
 import { BangViec } from "./bang-viec.js";
-import { Hop, HopCaiDat, HopCaiDatDuAn, HopDiff, HopDuAnMoi, HopHanMuc, HopMoThuMuc, HopNhatKy, HopQuayLai, HopThanhVien, HopXacNhan, HopBaoCao } from "./hop.js";
+import { Hop, HopCaiDat, HopCaiDatDuAn, HopDiff, HopDuAnMoi, HopHanMuc, HopMoThuMuc, HopNhatKy, HopQuayLai, HopThanhVien, HopXacNhan, HopBaoCao, HopCaiThem } from "./hop.js";
 import { CotPhai } from "./popup.js";
 import { ThanhBen } from "./thanh-ben.js";
 import { KhuQuyen } from "./the.js";
@@ -20,6 +20,7 @@ function App() {
   const [trang, dat_trang] = useState("van_phong");
   const [hop, dat_hop] = useState(null);
   const [hoi_xn, dat_hoi_xn] = useState(null);
+  const [thieu, dat_thieu] = useState(null);
   const [chat, dat_chat] = useState({ id: "truong_nhom", tab: "chat", mo: false });  // mo: chỉ dùng ở màn hẹp, cột phải phủ lên trang
   const [hep_cot, dat_hep_cot] = useState(HEP_COT.matches);
   const [mo_tro_ly, dat_mtl] = useState(false);
@@ -42,7 +43,14 @@ function App() {
     if (t && !t.loi) { ap_dung(t.giao_dien); dat_du_an_hien(t.du_an && t.du_an.duong_dan); dat_tt(t); }
   };
   const lenh = async (ten, d = {}, im_lang = false) => {
-    const kq = await goi(ten, d);
+    let kq = await goi(ten, d);
+    // máy chưa có phần mềm mà việc này cần: hỏi cài, cài xong thì gửi lại đúng lệnh đó
+    for (let lan = 0, th; (th = kq.thieu); lan++) {
+      const cai_xong = await new Promise((tra) => dat_thieu({ ...th, lan, tra }));
+      if (cai_xong) { dat_thieu({ ...th, lan, dang: true }); kq = await goi(...(th.lam_tiep || [ten, d])); }
+      dat_thieu(null);
+      if (!cai_xong) return kq;
+    }
     if (!kq.ok && !im_lang) bao(kq.loi || "Có lỗi.", null, "loi");
     else if (kq.ok && kq.chu && !kq.can_xac_nhan && !im_lang) bao(kq.chu);
     return kq;
@@ -166,6 +174,7 @@ function App() {
     ${hop && hop.loai === "bao_cao" && html`<${HopBaoCao} tt=${tt} moc=${hop.moc} dong=${dong_hop} />`}
     ${hop && hop.loai === "quay_lai" && html`<${HopQuayLai} tt=${tt} ma=${hop.ma} lenh=${lenh} dong=${dong_hop} />`}
     ${hop && hop.loai === "anh" && html`<${Hop} tieu_de="Ảnh" dong=${dong_hop} rong=${true}><div class="khung-anh"><button aria-label="Phóng to hoặc thu nhỏ ảnh" title="Bấm để phóng to, bấm lại để thu nhỏ" onClick=${(e) => e.currentTarget.parentNode.classList.toggle("to")}><img class="anh-lon" src=${hop.src} alt="Ảnh gửi kèm" /></button></div></${Hop}>`}
+    ${thieu && html`<${HopCaiThem} thieu=${thieu} lenh=${lenh} />`}
     ${hoi_xn && html`<${HopXacNhan} chu=${hoi_xn.chu} tra_loi=${(co) => { hoi_xn.tra(co); dat_hoi_xn(null); }} />`}
   </div>`;
 }

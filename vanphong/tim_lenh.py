@@ -5,10 +5,42 @@ import re
 import shutil
 from pathlib import Path
 
+from .du_an import LoiDuAn
 from .tien_ich import TREN_WINDOWS, chay_lenh
 from .tien_trinh import ENV_CLAUDE
 
 TEN_LENH = {"claude": "claude", "antigravity": "agy", "codex": "codex", "deepseek": "claude"}
+# mã: (tên, cần để làm gì, trang tải chính thức). App không tự cài, chỉ mở trang này khi người dùng bấm.
+PHAN_MEM = {
+    "git": ("Git", "App dùng Git để giữ từng phiên bản của dự án và cho mỗi việc một thư mục riêng, nên dự án nào cũng cần.",
+            "https://git-scm.com/downloads/win"),
+    "node": ("Node.js", "Cần để AI điều khiển trình duyệt riêng của app. Không dùng tính năng này thì không phải cài.", "https://nodejs.org/en/download"),
+    "trinh_duyet": ("Microsoft Edge", "Cần cho trình duyệt riêng của AI. Cài Chrome hay trình duyệt nhân Chromium khác (Cốc Cốc, Brave…) cũng được. "
+                    "Không dùng tính năng này thì không phải cài.", "https://www.microsoft.com/edge/download"),
+    "claude": ("Claude Code", "Cần cho ai trong đội chạy bằng Claude hoặc DeepSeek. Không muốn cài thì đổi người đó sang AI khác trong ⚙.",
+               "https://docs.claude.com/en/docs/claude-code/setup"),
+    "antigravity": ("Antigravity", "Cần cho ai trong đội chạy bằng Antigravity. Không muốn cài thì đổi người đó sang AI khác trong ⚙.", "https://antigravity.google/download"),
+    "codex": ("Codex", "Cần cho ai trong đội chạy bằng Codex. Không muốn cài thì đổi người đó sang AI khác trong ⚙.", "https://openai.com/codex/"),
+}
+
+
+class ThieuPhanMem(LoiDuAn, FileNotFoundError):
+    """Máy chưa có phần mềm mà việc đang bấm cần. Giao diện hiện hộp hỏi cài, cài xong thì gửi lại đúng lệnh đó."""
+
+    def __init__(self, ma: str):
+        ten, de, _ = PHAN_MEM[ma]
+        super().__init__(f"Máy chưa có {ten}. {de}")
+        self.thieu = {"ma": ma, "ten": ten, "de": de}
+
+
+def co_chuong_trinh(ten: str) -> bool:
+    """Phần mềm cài trong lúc app đang mở thì PATH của app còn cũ: đọc lại từ Windows để mọi lệnh sau cũng thấy."""
+    if not shutil.which(ten):
+        moi = _path_moi_nhat()
+        if not shutil.which(ten, path=moi):
+            return False
+        os.environ["PATH"] = moi
+    return True
 
 
 def _path_moi_nhat() -> str:
@@ -82,7 +114,7 @@ def lenh_cho_ai(ai: str, cau_hinh: dict | None = None) -> list[str]:
         return list(rieng)
     duong = tim(TEN_LENH[ai])
     if not duong:
-        raise FileNotFoundError(TEN_LENH[ai])
+        raise ThieuPhanMem("claude" if ai == "deepseek" else ai)
     return [duong]
 
 

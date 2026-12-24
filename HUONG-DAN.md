@@ -1,7 +1,10 @@
 # HM Ai Office 2.0 — hướng dẫn
 
 ## Cài đặt
-1. Bấm đúp `cai-dat.bat`. Lối tắt "HM Ai Office" trên Desktop sẽ mở bản này.
+1. Bấm đúp `cai-dat.bat`. Lối tắt "HM Ai Office" trên Desktop sẽ mở bản này. Máy chưa có Python thì tệp này hỏi rồi mở trang tải; cài xong bấm đúp lại.
+   - **Không phải cài sẵn mọi thứ.** Dùng tới tính năng nào mà máy thiếu phần mềm thì app hiện hộp "Cần cài thêm…": bấm **Mở trang tải** để tới trang chính thức, cài xong bấm **Cài xong, làm tiếp**, không phải mở lại app. Bấm **Để sau** thì thôi, phần khác của app vẫn chạy.
+   - Git cần cho mọi dự án. Claude Code, Antigravity, Codex chỉ cần khi có người trong đội dùng AI đó. Node.js chỉ cần khi cho AI dùng trình duyệt riêng.
+   - Nhắn cho người mà máy chưa có AI của họ thì tin vẫn giữ. Cài xong bấm nút **Cài …** trong khung chat của người đó là tin tự chạy.
 2. Bấm đúp `chay-thu-tu-dong.bat` để chạy bộ kiểm tra tự động. Bộ này dùng AI giả lập, không tốn lượt.
 3. Bấm đúp `thu-cli-that.bat` để thử với Claude và agy **thật**:
    - chạy trong một dự án tạm, tốn khoảng 5–8 lượt AI;
@@ -110,6 +113,17 @@
 - DeepSeek **trả tiền theo token**. Cạnh tên người dùng DeepSeek có số **đã xài / còn lại**. DeepSeek chỉ cho app biết số dư, nên số đã xài do app đếm từ lúc bắt đầu theo dõi, đếm lại mỗi tháng, gồm cả phần bạn dùng cùng tài khoản ở ngoài app. Giới hạn số lượt mỗi giờ đặt trong Cài đặt.
 - Nội dung AI đọc được gửi tới máy chủ DeepSeek. Dự án cần giữ kín thì đừng dùng.
 - **Xóa key** cũng ở trang Tài khoản.
+
+## Cho AI dùng trình duyệt riêng (tạo ảnh, video trên Google Flow)
+AI làm việc trên trang web trong một trình duyệt riêng của app, không đụng Chrome bạn đang dùng. App dùng Microsoft Edge có sẵn trong Windows với hồ sơ riêng, nên Edge bạn hay dùng (nếu có) cũng không bị ảnh hưởng. Claude, Antigravity và Codex đều dùng được. Cần có Node.js trên máy; máy không có Edge thì app dùng Google Chrome, không có cả hai thì dùng trình duyệt nhân Chromium khác đã cài (Cốc Cốc, Brave…).
+1. Vào trang **Tài khoản**, mục **Trình duyệt riêng cho AI**, bấm **Mở trình duyệt để đăng nhập**. Bạn tự đăng nhập, rồi **đóng cửa sổ đó lại** thì AI mới dùng được. Đăng nhập một lần, mọi dự án dùng chung, tắt app hay tắt máy vẫn còn. Phải đăng nhập lại khi trang tự hết hạn, khi bạn đăng xuất, khi chép app sang máy khác, hoặc khi app đổi sang trình duyệt khác. Chỉ nên dùng tài khoản dành riêng cho việc này, vì AI thấy được mọi thứ đã đăng nhập ở đó.
+2. Bấm **⚙ trong khung chat** của nhân viên cần dùng, bật **Cho dùng trình duyệt riêng của app**, bấm **Lưu**. Lần đầu app tải bộ công cụ của Google, khoảng 11 MB.
+3. Nhắn việc cho nhân viên hoặc trưởng nhóm như bình thường, ghi rõ số lượng ảnh, video cần tạo.
+- **App hỏi bạn** khi AI mở một trang mới, và mỗi lần AI sắp bấm nút tạo, gửi, mua, xóa hay tải tệp lên. Thẻ ghi rõ nút nào và nội dung đã điền. Bật Tự duyệt thì các lần bấm này vẫn chờ bạn.
+- **Xem AI đang làm gì:** Trình duyệt riêng chạy ẩn. Khi AI đang dùng, khung chat của người đó có nút **Xem trình duyệt** để cửa sổ hiện ra trên màn hình máy tính, bấm **Ẩn trình duyệt** để cất đi. Mỗi trang AI mở là một cửa sổ, nên có thể thấy vài cửa sổ. Cứ để cửa sổ mở rồi làm việc ở phần mềm khác đè lên cũng được, AI vẫn làm và không dùng tới chuột, bàn phím của bạn. Bấm thu nhỏ thì lần làm tiếp theo app tự chuyển sang ẩn.
+- **Trang nào cũng dùng được**, không riêng Flow. Trang cần tài khoản thì đăng nhập trước như bước 1, vì trình duyệt riêng không có sẵn đăng nhập từ Chrome của bạn.
+- **Tệp tải về** nằm trong thư mục `tai-ve-chrome` của dự án, trùng tên thì tự thêm số. Git được dặn bỏ qua thư mục này.
+- Mỗi lúc một dự án dùng được trình duyệt riêng. Gặp trang đòi đăng nhập hay mã xác minh thì AI dừng lại báo bạn.
 
 ## Xem ảnh AI làm ra
 Khi AI cần bạn nhìn bằng mắt (ảnh mẫu, ảnh chụp giao diện), ảnh hiện **ngay trên thẻ cần duyệt**, cả trên máy tính và điện thoại. Bấm vào ảnh để xem lớn, bấm lần nữa để phóng to rồi kéo xem. AI chỉ nhắc tới ảnh trong khung chat thì app bung một thẻ "Xem ảnh". App hoặc Trợ lý duyệt thay bạn thì ảnh vẫn được giữ lại chờ bạn xem. Mỗi thẻ tối đa 20 ảnh.

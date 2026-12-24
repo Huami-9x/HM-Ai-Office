@@ -55,8 +55,10 @@ Bấm vào ảnh để xem video khoảng một phút, có nhạc, quay trên b�
 ### Cần có
 - Windows 10 hoặc 11.
 - [Python](https://www.python.org/downloads/) 3.11 trở lên. Khi cài, đánh dấu ô "Add python.exe to PATH".
-- [Git](https://git-scm.com/download/win).
-- Ít nhất một công cụ AI đã cài và đăng nhập. DeepSeek chạy nhờ Claude Code nên cần có Claude Code trên máy. Đội mặc định dùng Claude Code làm trưởng nhóm và Antigravity làm nhân viên, đổi được trong app.
+- Các phần dưới đây **không phải cài sẵn hết**: dùng tới tính năng nào mà thiếu thì app hỏi rồi mở trang tải chính thức, cài xong làm tiếp ngay.
+  - [Git](https://git-scm.com/downloads/win): mở hoặc tạo dự án nào cũng cần.
+  - Ít nhất một công cụ AI đã cài và đăng nhập. DeepSeek chạy nhờ Claude Code nên cần có Claude Code trên máy. Đội mặc định dùng Claude Code làm trưởng nhóm và Antigravity làm nhân viên, đổi được trong app.
+  - [Node.js](https://nodejs.org/en/download): chỉ cần khi cho AI dùng trình duyệt riêng, hoặc lúc cài điều khiển từ điện thoại.
 
 ### Cài đặt
 1. Tải tệp `HM-Ai-Office-<phiên bản>.zip` ở trang [Releases](https://github.com/Huami-9x/HM-Ai-Office/releases/latest) rồi giải nén vào một thư mục cố định, hoặc dùng lệnh:
@@ -179,8 +181,10 @@ Click the image to watch the one-minute video (with music), recorded on the **Ta
 ### Requirements
 - Windows 10 or 11.
 - [Python](https://www.python.org/downloads/) 3.11 or later. Tick "Add python.exe to PATH" during setup.
-- [Git](https://git-scm.com/download/win).
-- At least one AI tool, installed and signed in. DeepSeek runs through Claude Code, so it needs Claude Code installed. The default team uses Claude Code as the lead and Antigravity as staff. You can change this in the app.
+- You **do not need to install everything below up front**. When a feature needs something that is missing, the app asks and opens the official download page, then continues once it is installed.
+  - [Git](https://git-scm.com/downloads/win): needed to open or create any project.
+  - At least one AI tool, installed and signed in. DeepSeek runs through Claude Code, so it needs Claude Code installed. The default team uses Claude Code as the lead and Antigravity as staff. You can change this in the app.
+  - [Node.js](https://nodejs.org/en/download): only for the AI browser, or while setting up phone control.
 
 ### Installation
 1. Download `HM-Ai-Office-<version>.zip` from the [Releases](https://github.com/Huami-9x/HM-Ai-Office/releases/latest) page and extract it to a permanent folder, or run:

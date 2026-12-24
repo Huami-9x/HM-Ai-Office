@@ -4,7 +4,7 @@ import re
 import time
 from pathlib import Path
 
-from . import kho_vai
+from . import chrome_rieng, kho_vai
 from .du_an import LoiDuAn
 from .kien_thuc import slug
 from .mo_hinh import MUC_NGHI
@@ -114,12 +114,15 @@ class PhanDoi:
         kq = []
         for t in self.ds_tv():
             st, viec, thu_muc = self.trang_thai_tv(t)
+            loi = self.loi_tv.get(t["ma"]) or ()
             nang = next((k for k in list(self.kn.values()) if k.ma_tv == t["ma"] and getattr(k, "nang", False)), None)
             kq.append({**{k: t[k] for k in ("ma", "ten", "ai", "vai", "nhiem_vu", "ky_nang", "mo_hinh", "muc_nghi", "nguong_token",
-                                          "ai_du_phong", "ai_goc", "anh", "nv3d")},
+                                          "ai_du_phong", "ai_goc", "anh", "nv3d", "dung_chrome")},
+                       "chrome": chrome_rieng.MAY.trang_thai(self) if t["dung_chrome"] else "",
                        "doi_sang": self.doi_sang(t), "ten_mo_hinh": self.ten_mo_hinh(t),
                        "model_nang": self.ten_mo_hinh({"ai": nang.ai, "mo_hinh": nang.mo_hinh, "muc_nghi": nang.muc_nghi}) if nang else "",
                        "id": t["ma"], "la_truong_nhom": bool(t["la_truong_nhom"]), "trang_thai": st, "viec_hien_tai": viec,
+                       "thieu": loi[2] if len(loi) > 2 else "",  # tên phần mềm phải cài thì người này mới chạy được
                        "thu_muc": thu_muc, "luot": self.luot_cua(t["ai"], t["mo_hinh"] or ""), "chua_doc": self.chua_doc.get(t["ma"], 0),
                        "ket_noi": self.co_ket_noi(t["ma"]), "dang_chay": bool(kn := self.kn_dang_chay(t["ma"])),
                        "bat_dau": kn.luc_gui if kn else 0, "nhom_luot": self.nhom_luot(t),
@@ -204,8 +207,11 @@ class PhanDoi:
             raise LoiDuAn("Hãy đặt tên cho nhân viên.")
         if len(self.ds_tv()) >= 12:
             raise LoiDuAn("Đội tối đa 12 người.")
+        if d.get("dung_chrome"):
+            chrome_rieng.MAY.cai()
         ma = self._ma_moi(vai)
         self.db.them("thanh_vien", {"ma": ma, "ten": ten[:40], "ai": self._kiem_ai(d.get("ai", "claude")), "vai": vai[:40],
+                                    "dung_chrome": int(bool(d.get("dung_chrome"))),
                                     "ai_du_phong": self._kiem_du_phong(d.get("ai_du_phong"), d.get("ai", "claude")),
                                     "nhiem_vu": (d.get("nhiem_vu") or "").strip()[:400], "la_truong_nhom": 0, **self._kiem_mo_hinh(d),
                                     "ky_nang": [], "thu_tu": len(self.ds_tv()), "nguoi_dung_tao": 1, "luc_tao": time.time()})
@@ -256,6 +262,10 @@ class PhanDoi:
             thay["nguong_token"] = None if v in (None, "", 0, "0") else min(1_000_000, max(10_000, int(v)))
         if "ky_nang" in d:
             thay["ky_nang"] = [str(x) for x in d["ky_nang"] or []][:12]
+        if "dung_chrome" in d and not t["la_truong_nhom"]:
+            if d["dung_chrome"] and not t["dung_chrome"]:
+                chrome_rieng.MAY.cai()
+            thay["dung_chrome"] = int(bool(d["dung_chrome"]))
         doi_ai = "ai" in d and d["ai"] != t["ai"]
         if doi_ai:
             thay.update(ai=self._kiem_ai(d["ai"]), ai_goc="", mo_hinh_goc="", muc_nghi_goc="")  # tự chọn thì đây là AI chính thức
@@ -280,6 +290,13 @@ class PhanDoi:
             self.he_thong(f"{t['ten']} đổi model từ lượt sau: {self.ten_mo_hinh(moi) or 'mặc định'}.")
             self.day(t["ma"])  # tin đang chờ vì hết lượt thì model mới chạy được ngay
         self.phat_phan("doi")
+
+    def lenh_xem_chrome(self, d):
+        chrome_rieng.MAY.xem(bool(d.get("hien")))
+        self.phat_phan("doi")
+
+    def lenh_chrome_dang_nhap(self, d):
+        chrome_rieng.MAY.dang_nhap()
 
     def lenh_xoa_thanh_vien(self, d):
         self.can_du_an()

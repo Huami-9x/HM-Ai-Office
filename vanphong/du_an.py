@@ -22,8 +22,10 @@ def git(duong: str | Path, *ts: str, thoi_gian: float = 60, env_them: dict | Non
     return chay_lenh(["git", "--no-optional-locks", "-c", "core.quotepath=false", *ts], cwd=duong, thoi_gian=thoi_gian, env_them=env_them)
 
 
-def co_git_tren_may() -> bool:
-    return git(".", "--version")[0] == 0
+def can_git():
+    from . import tim_lenh  # tim_lenh cần tệp này nên nạp tại đây
+    if not tim_lenh.co_chuong_trinh("git"):
+        raise tim_lenh.ThieuPhanMem("git")
 
 
 def thong_tin(duong: str) -> dict:
@@ -45,22 +47,24 @@ def chuan_bi_du_lieu(duong: str | Path) -> Path:
     p = Path(duong)
     dl = p / THU_MUC_DU_LIEU
     dl.mkdir(exist_ok=True)
+    git_bo_qua(p, f"/{THU_MUC_DU_LIEU}/")
+    return dl
+
+
+def git_bo_qua(p: Path, dong: str) -> None:
     loai_tru = p / ".git" / "info" / "exclude"
     if (p / ".git").is_dir():
         loai_tru.parent.mkdir(parents=True, exist_ok=True)
         cu = loai_tru.read_text("utf-8", errors="replace") if loai_tru.exists() else ""
-        dong = f"/{THU_MUC_DU_LIEU}/"
         if dong not in cu.splitlines():
             with open(loai_tru, "a", encoding="utf-8") as f:
                 f.write(("" if cu.endswith("\n") or not cu else "\n") + dong + "\n")
-    return dl
 
 
 def khoi_tao_git(duong: str | Path) -> None:
     """git init + commit đầu tiên chứa các tệp đang có (thư mục .van-phong-ai được bỏ qua)."""
     p = Path(duong)
-    if not co_git_tren_may():
-        raise LoiDuAn("Máy chưa cài git. Hãy cài Git for Windows (git-scm.com) rồi thử lại.")
+    can_git()
     if not (p / ".git").exists():
         ma, ra = git(p, "init")
         if ma != 0:
@@ -102,6 +106,7 @@ def tao_du_an_moi(thu_muc_cha: str, ten: str) -> str:
     kiem_tra_duong(moi)
     if moi.exists():
         raise LoiDuAn("Đã có thư mục cùng tên ở đây.")
+    can_git()  # trước khi tạo thư mục, để cài xong làm lại không vướng "đã có thư mục"
     moi.mkdir()
     (moi / "README.md").write_text(f"# {ten.strip()}\n", "utf-8")
     khoi_tao_git(moi)

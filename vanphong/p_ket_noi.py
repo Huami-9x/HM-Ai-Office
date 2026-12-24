@@ -10,8 +10,8 @@ import threading
 import time
 from pathlib import Path
 
-from . import deepseek, git_viec, kien_thuc, goi_y_ai, loi_dan
-from .du_an import THU_MUC_DU_LIEU, LoiDuAn
+from . import chrome_rieng, deepseek, git_viec, kien_thuc, goi_y_ai, loi_dan
+from .du_an import THU_MUC_DU_LIEU, LoiDuAn, git_bo_qua
 from .ket_noi import MCP_AGY, LoiRPC, phan_loai_loi, tao_ket_noi
 from .luot_dung import AGY_KHAC, NHOM_AGY, cua_so_hien, hoi_claude, tien_hien, tu_agy_usage, tu_claude_usage, tu_codex, tu_su_kien_claude
 from .mo_hinh import MUC_NGHI, ds_mo_hinh, manh_nhat
@@ -19,7 +19,7 @@ from .tai_khoan import env_ai
 from .tai_lieu import la_link, trang_duoc_mo, trong
 from .cai_dat import THU_MUC_DU_LIEU as DL_APP
 from .tien_ich import chay_lenh
-from .tim_lenh import lenh_cho_ai
+from .tim_lenh import ThieuPhanMem, lenh_cho_ai
 from .p_duyet_thay import BAT, TRO_LY
 from .xet_lenh import GHI, RIENG_TU, XOA, dung_mat_khau, khoa_cung, tep_lien_quan, tu_duyet_duoc, xep_loai
 
@@ -263,9 +263,10 @@ class PhanKetNoi:
         can_nen = bool(ph) and ph["tong_token"] > (self._nguong(t) if som is None else min(som, self._nguong(t)))
         try:
             kn = self._lay_kn(t, ma_viec, giu_phien=can_nen)
-        except FileNotFoundError as e:
-            self.loi_tv[ma_tv] = ("loi", f"Máy chưa cài {e}. Xem trang Tài khoản để tải về.")
-            self.he_thong(f"Không mở được {t['ten']}: máy chưa cài {self.ten_ai(t['ai'])}. Vào trang Tài khoản để tải.")
+        except ThieuPhanMem as e:
+            ten = e.thieu["ten"]
+            self.loi_tv[ma_tv] = ("loi", f"Máy chưa có {ten}.", ten)
+            self.he_thong(f"Không mở được {t['ten']}: máy chưa có {ten}. Bấm “Cài {ten}” trong khung chat của {t['ten']}, tin đang chờ vẫn giữ.")
             self.phat_phan("doi")
             return
         except Exception as e:
@@ -384,7 +385,7 @@ class PhanKetNoi:
         kn = self.kn.get(khoa)
         ph = self.db.mot("SELECT * FROM phien WHERE thanh_vien=? AND ma_viec=?", (t["ma"], ma_viec))
         tai_lieu = self.db.lay_cd("tai_lieu", [])
-        con_dung = kn and (kn.mo_hinh, kn.muc_nghi, kn.tai_lieu) == (t["mo_hinh"] or "", t["muc_nghi"], tai_lieu)
+        con_dung = kn and (kn.mo_hinh, kn.muc_nghi, kn.tai_lieu, kn.co_chrome) == (t["mo_hinh"] or "", t["muc_nghi"], tai_lieu, t["dung_chrome"])
         if kn and not kn.da_dung and con_dung and (giu_phien or not (ph and self._ly_do_lam_moi(t, ph))):
             return kn
         for k in list(self.kn.values()):  # mỗi người tối đa một tiến trình
@@ -434,12 +435,14 @@ class PhanKetNoi:
                "env": {"VP_URL": self.url_app, "VP_MA": ma_rieng, "VP_VAI": "truong_nhom" if t["la_truong_nhom"] else "nhan_vien",
                        "PYTHONIOENCODING": "utf-8"}}
         dl = Path(du_an) / THU_MUC_DU_LIEU
+        chrome = chrome_rieng.MAY.mcp(mcp["command"], mcp["env"], cwd, du_an) if t["dung_chrome"] and not t["la_truong_nhom"] else None
         kn = tao_ket_noi(khoa, t["ai"], lenh, cwd, ld, NgheDuAn(self), thu_muc_nk=dl / "luot", tiep_phien=tiep,
-                         la_truong_nhom=bool(t["la_truong_nhom"]), mcp=mcp,
+                         la_truong_nhom=bool(t["la_truong_nhom"]), mcp=mcp, mcp_chrome=chrome,
                          env_them=env_ai(DL_APP, t["ai"], tk),
                          mo_hinh=t["mo_hinh"] or "", muc_nghi=t["muc_nghi"], thu_muc_tam=dl / "tam")
         kn.tai_lieu, kn.trang_ok = tai_lieu, set()
         kn.nang = bool(nang)
+        kn.co_chrome, kn.da_dung_chrome = t["dung_chrome"], False
         kn.ma_tv, kn.ma_viec, kn.ma_rieng, kn.loai = t["ma"], ma_viec, ma_rieng, "thuong"
         kn.bam, kn.tai_khoan, kn.phien_moi, kn.luot_db = bam, tk, tiep is None, ""
         kn.co_nguoi_dung, kn.goi_cong_cu, kn.truoc, kn.nen = False, set(), {}, False
@@ -1019,7 +1022,9 @@ class PhanKetNoi:
         if yc["loai"] == "claude":
             if ten == "mcp__vanphong__doc_tai_lieu":
                 return self._xin_mo_trang(kn, t, dv)
-            if ten.startswith("mcp__vanphong__"):
+            if ten == "dung_chrome":
+                return self._xin_chrome(kn, t, dv)
+            if ten.startswith("mcp__vanphong__") or ten.startswith(f"mcp__{chrome_rieng.TEN_MCP}__") and kn.mcp_chrome:  # Chrome: mcp_chrome.py tự hỏi app
                 return "cho_phep", ""
             if ten == "ExitPlanMode":
                 if self.ke_hoach_da_duyet():  # đã duyệt một lần: kết nối mở lại không hỏi nữa
@@ -1037,7 +1042,7 @@ class PhanKetNoi:
                 kho = kien_thuc.kho_rieng(du_an, t["ma"])
                 if trong(tuyet_doi, str(kho.parent)) and not trong(tuyet_doi, str(kho)):
                     return "tu_choi", "Đây là kho kỹ năng riêng của người khác. Bạn chỉ dùng kho của mình."
-                duoc = [kn.cwd, str(kho), str(Path(du_an) / THU_MUC_DU_LIEU / "bo-nho"), str(self.thu_muc_anh()), *(x for x in tai_lieu if not la_link(x))]
+                duoc = [kn.cwd, str(kho), str(Path(du_an) / THU_MUC_DU_LIEU / "bo-nho"), str(self.thu_muc_anh()), str(Path(du_an) / chrome_rieng.TAI_VE), *(x for x in tai_lieu if not la_link(x))]
                 if not duong or any(trong(tuyet_doi, x) for x in duoc):
                     return "cho_phep", ""
                 return "tu_choi", "Chỉ đọc trong thư mục làm việc của bạn, thư mục bộ nhớ và tài liệu tham khảo của dự án."
@@ -1091,6 +1096,8 @@ class PhanKetNoi:
             if ri.get("ServerName") in MCP_AGY:
                 if ri.get("ToolName") == "doc_tai_lieu":
                     self._xin_mo_trang(kn, t, ri.get("Arguments"))  # từ chối thì công cụ tự báo: agy bị chặn quyền là dừng hẳn lượt
+                return "cho_phep", ""
+            if ri.get("ServerName") == chrome_rieng.TEN_MCP and kn.mcp_chrome:
                 return "cho_phep", ""
             return "tu_choi", "Chỉ dùng công cụ của máy chủ vanphong."
         chi_tiet = yc.get("chi_tiet", "")
@@ -1246,6 +1253,38 @@ class PhanKetNoi:
         if dap == "cho_phep":
             kn.trang_ok.add(url)
         return dap, ly_do
+
+    def dang_dung_chrome(self) -> bool:
+        return any(k.ban and getattr(k, "da_dung_chrome", False) for k in list(self.kn.values()))
+
+    def _xin_chrome(self, kn, t: dict, yc: dict) -> tuple[str, str]:
+        """Trước mỗi lần AI dùng Chrome riêng: mở Chrome nếu chưa mở, và hỏi người dùng khi cần (chrome_rieng.can_hoi)."""
+        if not kn.mcp_chrome:
+            return "tu_choi", "Bạn chưa được dùng trình duyệt riêng."
+        if getattr(kn, "chi_hoi", 0):
+            return "tu_choi", CHAN_HOI
+        ts = yc.get("tham_so") or {}
+        try:
+            hoi = chrome_rieng.can_hoi(str(yc.get("cong_cu")), ts, str(yc.get("nut") or ""))
+            tai_ve = Path(self.du_an["duong_dan"]) / chrome_rieng.TAI_VE
+            git_bo_qua(tai_ve.parent, f"/{chrome_rieng.TAI_VE}/")  # video nặng, không đưa vào git
+            chrome_rieng.MAY.san_sang(self, tai_ve)
+        except (LoiDuAn, OSError) as e:
+            return "tu_choi", str(e)
+        kn.da_dung_chrome = True
+        if yc.get("cong_cu") == "mo_tab":  # mcp_chrome gọi sau khi AI được phép mở trang
+            chrome_rieng.MAY.mo_tab(str(yc.get("dau") or ""))
+        elif yc.get("cong_cu") == "chon_tab":
+            chrome_rieng.MAY.luc_tab = time.monotonic()
+        if not hoi or hoi.get("khoa_luon") in self.luon.setdefault(t["ma"], set()):
+            return "cho_phep", ""
+        trang = yc.get("trang") or {}
+        chi_tiet = [hoi["chi_tiet"]] if hoi["chi_tiet"] else [
+            f"Trang: {trang.get('ten') or ''} {trang.get('url') or ''}".strip(), *(f"Đã điền: {x}" for x in yc.get("da_dien") or [] if x),
+            *(f"Tệp: {x}" for x in ts.get("filePaths") or []), *([f"Gõ: {ts['text']}"] if ts.get("text") else [])]
+        return self._hoi_the(kn, t, {"loai": "quyen", **hoi, "ngan": f"{t['ten']} ({self.ten_ai(t['ai'])}) xin {hoi['ngan']}",
+                                     "chi_tiet": "\n".join(chi_tiet)[:4000], "co_luon": "khoa_luon" in hoi},
+                             tu_choi="Người dùng không cho bấm. Dừng ở đây và báo lại, đừng thử cách khác.")
 
     def _hoi_the(self, kn, t: dict, du_lieu: dict, tu_choi: str = "Người dùng đã từ chối. Đừng thử lại cách tương tự; hãy báo lại.") -> tuple[str, str]:
         if getattr(kn, "chi_hoi", 0) == 2:
@@ -1409,6 +1448,7 @@ class PhanKetNoi:
         t = self.tv(d.get("ma", ""))
         if not t:
             raise LoiDuAn("Không có người này trong đội.")
+        lenh_cho_ai(t["ai"], self.cd["lenh_ai"])  # chưa cài thì hỏi cài
         dang = self.kn_dang_chay(t["ma"])
         if dang and not d.get("xac_nhan"):
             return {"can_xac_nhan": True, "chu": f"{t['ten']} đang làm. Kết nối lại sẽ dừng lượt này rồi giao lại việc đang dở."}
@@ -1509,8 +1549,12 @@ class PhanKetNoi:
                 self.het_ke_hoach()
             self.them_tin("tin", "nguoi_dung", ("Hỏi: " if chi_hoi else "") + noi, den=t["ma"], du_lieu={"anh": anh} if anh else None)
             self.xep_hang(t["ma"], 0, noi, tu_nguoi_dung=True, anh=anh, chi_hoi=chi_hoi)
-            return
-        self.giao_thang(t, noi, anh)
+        else:
+            self.giao_thang(t, noi, anh)
+        try:
+            lenh_cho_ai(t["ai"], self.cd["lenh_ai"])
+        except ThieuPhanMem as e:  # tin đã vào hàng đợi: hỏi cài, cài xong nối lại thì tin tự chạy
+            return {"thieu": {**e.thieu, "lam_tiep": ["ket_noi_lai", {"ma": t["ma"]}]}}
 
     def thu_muc_anh(self) -> Path:
         return Path(self.du_an["duong_dan"]) / THU_MUC_DU_LIEU / "anh"
