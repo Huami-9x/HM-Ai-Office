@@ -95,6 +95,13 @@ class ChayThu(NenLuong):
         self.assertTrue(self.co_tin("chưa có người vai Kiểm thử"))
         self.assertFalse(self.ds_thu())
 
+    def test_viec_lam_tiep_sau_khi_da_vao_ma_khong_doi_gi_them_van_duoc_thu(self):
+        ma = self.vp.tao_viec("laptrinh1", "Làm", "x", [], ["a.py"])
+        self.vp.db.sua("viec", "ma", ma, {"trang_thai": "cho_duyet", "tep_doi": []})  # lần báo cáo sau không có gì mới
+        self.vp.them_tin("duyet", "he_thong", "Đã đưa vào", ma_viec=ma, du_lieu={"commit": "abc"})
+        self.vp._xong_viec(ma, None, "xong")
+        self.assertTrue(self.ds_thu())
+
     def test_bao_cao_thieu_ket_luan(self):
         v = {"ma": 1, "thu": 1}
         for ts in ({}, {"dat": False}, {"dat": "false", "loi": []}):

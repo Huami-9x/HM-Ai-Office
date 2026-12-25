@@ -81,6 +81,7 @@ class PhanKetNoi:
         self.xac_nhan_tien: dict = {}
         self._khoa_nhac = threading.Lock()
         self._khoa_gop = threading.Lock()
+        self._khoa_dong = threading.Lock()  # tin người dùng nhắn thêm không được chen vào giữa lúc đóng việc
         self._luong_gop: list = []
         self.dem_tu_danh_thuc: dict = {}
         self._cho_quyen: dict = {}
@@ -1550,7 +1551,8 @@ class PhanKetNoi:
             self.them_tin("tin", "nguoi_dung", ("Hỏi: " if chi_hoi else "") + noi, den=t["ma"], du_lieu={"anh": anh} if anh else None)
             self.xep_hang(t["ma"], 0, noi, tu_nguoi_dung=True, anh=anh, chi_hoi=chi_hoi)
         else:
-            self.giao_thang(t, noi, anh)
+            with self._khoa_dong:
+                self.giao_thang(t, noi, anh)
         try:
             lenh_cho_ai(t["ai"], self.cd["lenh_ai"])
         except ThieuPhanMem as e:  # tin đã vào hàng đợi: hỏi cài, cài xong nối lại thì tin tự chạy

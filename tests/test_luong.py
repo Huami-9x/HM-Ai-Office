@@ -230,11 +230,37 @@ class LuongChinh(NenLuong):
         (self.da / "khoa.txt").write_text("x", "utf-8")
         git(self.da, "add", "khoa.txt")
         git(self.da, "commit", "-qm", "khóa")
+        self.vp.tv_dung.add("laptrinh1")  # nhân viên chưa sửa vội, để xem app giao lại những gì
         self.lenh("tra_loi_the", id=gop["id"], chon="dua_vao")
         self.cho(lambda: self.vp.db.mot("SELECT id FROM tin WHERE noi_dung LIKE '%hoàn tác%'"), mo_ta="hoàn tác")
         self.assertNotIn("agy giả", (self.da / "tinh_toan.py").read_text("utf-8"))
         self.assertIn("Revert", git(self.da, "log", "-1", "--format=%s").stdout)
         self.cho(lambda: self.viec(1)["so_tra_lai"] == 1, mo_ta="trả lại việc")  # app báo tin trước, trả lại sau
+        from vanphong import git_viec
+        wt = Path(self.viec(1)["thu_muc"])
+        self.assertIn("agy giả", (wt / "tinh_toan.py").read_text("utf-8"), "nhân viên sửa tiếp trên phần mình đã làm")
+        self.assertTrue((wt / "khoa.txt").exists(), "có thay đổi mới của dự án chính để tìm ra vì sao hỏng")
+        self.assertEqual(git_viec.tep_doi(str(self.da), "main", "vp/viec-1"), ["tinh_toan.py"])
+
+    def test_hoan_tac_xong_lan_gop_sau_van_du_phan_cu_va_phan_nguoi_khac(self):
+        from vanphong import git_viec
+        da = str(self.da)
+        wt = Path(git_viec.tao_worktree(da, 9, "main")[0])
+        (wt / "tinh_toan.py").write_text("phần AI làm\n", "utf-8")
+        git_viec.commit_tat_ca(str(wt), "làm")
+        _, gop = git_viec.gop(da, "vp/viec-9", "gộp")
+        (self.da / "tay.txt").write_text("bạn tự thêm lúc app đang chạy test", "utf-8")
+        git(self.da, "add", "-A")
+        git(self.da, "commit", "-qm", "tay")
+        ok, ht = git_viec.hoan_tac(da, gop)
+        self.assertTrue(ok)
+        (wt / "giao_dien.py").write_text("đang sửa dở\n", "utf-8")
+        self.assertTrue(git_viec.giu_phan_lam(str(wt), ht))
+        self.assertEqual((wt / "giao_dien.py").read_text("utf-8"), "đang sửa dở\n")
+        git_viec.commit_tat_ca(str(wt), "sửa thêm")
+        self.assertEqual(git_viec.gop(da, "vp/viec-9", "gộp lại")[0], "ok")
+        self.assertEqual([(self.da / x).read_text("utf-8") for x in ("tinh_toan.py", "giao_dien.py")], ["phần AI làm\n", "đang sửa dở\n"])
+        self.assertTrue((self.da / "tay.txt").exists(), "không gỡ phần của bạn")
 
     def test_giai_doan_sau_chi_mo_khi_giai_doan_truoc_xong(self):
         os.environ["GIA_TN"] = "cho"
@@ -331,6 +357,56 @@ class LuongChinh(NenLuong):
         self.cho(lambda: self.viec(1) and self.viec(1)["trang_thai"] == "cho_duyet" and self.viec(1)["cong"], mo_ta="báo xong, đang viết nốt câu trả lời")
         self.lenh("gui_tin", den="laptrinh1", noi_dung="Tạo thêm một ảnh nữa\n#NGỦ 1")
         self.cho(lambda: len(self.vp.db.nhieu("SELECT ma FROM luot WHERE ma_viec=1 AND trang_thai='xong'")) == 2, giay=20, mo_ta="lượt của tin nhắn thêm")
+
+    def _duyet_viec_giao_thang(self):
+        """Việc #1 có đổi tệp, đã bấm Đưa vào; lệnh test trên dự án chính chạy lâu nên app còn đang gộp."""
+        self.lenh("sua_thanh_vien", ma="laptrinh1", ai="claude")
+        self.lenh("du_an_cai_dat", lenh_kiem={"test": f'"{sys.executable}" -c "import os,time; time.sleep(6*os.path.isdir(\'.git\'))"', "kiem_loi": ""})
+        self.lenh("gui_tin", den="laptrinh1", noi_dung="Ghi chú giúp mình")
+        gop = self.cho(lambda: self.the("gop", viec=1), mo_ta="thẻ gộp")
+        self.lenh("tra_loi_the", id=gop["id"], chon="dua_vao")
+
+    def test_nhan_them_luc_dang_gop_thi_viec_lam_tiep(self):
+        self._duyet_viec_giao_thang()
+        self.cho(lambda: "Gộp việc #1" in git(self.da, "log", "-1", "--format=%s").stdout, mo_ta="đã gộp, đang chạy test trên dự án chính")
+        self.lenh("gui_tin", den="laptrinh1", noi_dung='Thêm một tệp nữa\n#SỬA them.txt phần làm thêm\n#GỌI bao_cao_xong {"tom_tat": "Đã thêm tệp"}')
+        gop = self.cho(lambda: self.the("gop", viec=1), mo_ta="thẻ gộp cho phần làm thêm")
+        self.assertEqual([x["ten"] for x in gop["tep"]], ["them.txt"], "phần đã vào dự án chính không hỏi lại")
+        self.cho(lambda: not self.vp._luong_gop[-1].is_alive(), mo_ta="lần gộp đầu xong hẳn")
+        self.assertEqual(self.viec(1)["trang_thai"], "cho_duyet", "gộp xong không đóng việc đang có phần chưa duyệt")
+        self.assertTrue(self.vp.db.mot("SELECT id FROM tin WHERE loai='duyet' AND noi_dung LIKE '%làm tiếp%'"), "báo phần trước đã vào")
+        self.lenh("tra_loi_the", id=gop["id"], chon="dua_vao")
+        self.cho(lambda: self.viec(1)["trang_thai"] == "xong", mo_ta="việc xong")
+        self.assertTrue((self.da / "them.txt").exists())
+
+    def test_nhan_them_luc_dang_dong_viec_thi_thanh_viec_moi(self):
+        that, gui = self.vp._don_thu_muc, []
+
+        def don(v):
+            if not gui:
+                gui.append(threading.Thread(target=lambda: self.lenh("gui_tin", den="laptrinh1", noi_dung="Làm thêm việc khác")))
+                gui[0].start()
+                time.sleep(1)
+            that(v)
+        self.vp._don_thu_muc = don
+        self.lenh("sua_thanh_vien", ma="laptrinh1", ai="claude")
+        self.lenh("gui_tin", den="laptrinh1", noi_dung="Ghi chú giúp mình")
+        gop = self.cho(lambda: self.the("gop", viec=1), mo_ta="thẻ gộp")
+        self.lenh("tra_loi_the", id=gop["id"], chon="dua_vao")
+        self.cho(lambda: self.the("gop", viec=2), giay=20, mo_ta="tin nhắn thêm thành việc mới và làm xong")
+        self.assertEqual(self.viec(1)["trang_thai"], "xong")
+
+    def test_ban_da_duyet_cho_gop_ma_viec_lam_tiep_thi_khong_gop(self):
+        with self.vp._khoa_gop:  # đang gộp việc khác nên việc này phải đợi
+            self._duyet_viec_giao_thang()
+            self.lenh("gui_tin", den="laptrinh1", noi_dung='#SỬA them.txt chưa ai duyệt\n#GỌI bao_cao_xong {"tom_tat": "Đã thêm tệp"}')
+            self.cho(lambda: self.the("gop", viec=1), mo_ta="thẻ gộp mới")
+        self.vp.cho_gop_xong()
+        self.assertFalse((self.da / "them.txt").exists(), "phần chưa duyệt không được vào dự án chính")
+        self.assertEqual(self.viec(1)["trang_thai"], "cho_duyet")
+        self.vp._doi_trang_thai(1, "dang_lam")  # tin nhắn thêm vào ngay trước lúc app đóng việc
+        self.vp._xong_viec(1, None, "Không có tệp nào đổi")
+        self.assertEqual(self.viec(1)["trang_thai"], "dang_lam")
 
     def test_huy_viec_giua_luot_khong_de_luot_treo(self):
         os.environ["GIA_CHAM"] = "20"

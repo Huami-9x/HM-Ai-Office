@@ -114,6 +114,8 @@ class DuyetThay(NenLuong):
 
     def vang(self):
         """Người dùng vắng và mọi thẻ đã chờ đủ lâu."""
+        # thẻ hiện trước, app chờ trả lời sau một nhịp: máy bận mà bấm vào khe đó thì cú bấm rơi mất
+        self.cho(lambda: all(t["id"] in self.vp._cho_quyen for t in self.vp.ds_the() if t["loai"] == "quyen"), mo_ta="app chờ trả lời thẻ")
         self.vp.xet_duyet_thay()  # thấy thẻ lần đầu
         self.vp.luc_co_mat -= 100
         self.vp.the_thay = {k: v - 100 for k, v in self.vp.the_thay.items()}

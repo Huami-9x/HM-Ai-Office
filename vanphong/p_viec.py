@@ -581,7 +581,7 @@ class PhanViec:
                           "). Commit hoặc bỏ các thay đổi đó rồi bấm lại. App không gộp đè lên.")
         self.xoa_the(the["id"])
         self.ghi_hoat_dong(the.get("nguoi", ""), f"Đang gộp việc #{ma}…", "dang_chay")
-        self._luong_gop = dang_gop + [self._nen(self._gop, ma)]
+        self._luong_gop = dang_gop + [self._nen(self._gop, ma, self.viec(ma)["luc_cap_nhat"])]
         return False
 
     def cho_gop_xong(self):
@@ -589,13 +589,13 @@ class PhanViec:
         for luong in self._luong_gop:
             luong.join(120)  # shortcut: lệnh test trên nhánh chính chạy quá 2 phút thì thôi đợi, nâng lên khi dự án có test dài
 
-    def _gop(self, ma: int):
+    def _gop(self, ma: int, luc: float):
         with self._khoa_gop:  # từng việc một: kiểm tra trên nhánh chính và hoàn tác phải đúng việc vừa gộp
-            self._gop_that(ma)
+            self._gop_that(ma, luc)
 
-    def _gop_that(self, ma: int):
+    def _gop_that(self, ma: int, luc: float):
         v = self.viec(ma)
-        if not v or v["trang_thai"] != "cho_duyet":
+        if not v or v["trang_thai"] != "cho_duyet" or v["luc_cap_nhat"] != luc:  # việc làm tiếp từ lúc bấm duyệt: sẽ có thẻ mới
             return
         du_an = self.du_an["duong_dan"]
         dang = git_viec.chua_commit(du_an)
@@ -622,11 +622,15 @@ class PhanViec:
                               ma_viec=ma)
                 self.them_the("thong_bao", {"chu": f"Việc #{ma} đã được hoàn tác vì kiểm tra trên nhánh chính không đạt. "
                                                    "Việc được mở lại cho nhân viên sửa.", "viec": ma})
-                git_viec.cap_nhat_theo_chinh(v["thu_muc"], self.nhanh_chinh(), giu_xung_dot=False)
+                if not ok:
+                    git_viec.cap_nhat_theo_chinh(v["thu_muc"], self.nhanh_chinh(), giu_xung_dot=False)
+                elif not git_viec.giu_phan_lam(v["thu_muc"], ra):
+                    self.he_thong(f"⚠ Chưa nối lại được phần đã làm của việc #{ma} với dự án chính. Lần đưa vào sau có thể thiếu phần này; "
+                                  f"nó vẫn còn trong nhánh {v['nhanh']}.", ma_viec=ma)
                 self.tra_lai(ma, "cong", [f"Sau khi gộp vào nhánh chính, {hong['ten']} không đạt:\n{hong['ra'][-1200:]}"], [], "",
                              quy_tac=f"Kiểm tra cả phần liên quan trên nhánh chính: chạy `{hong['ten'].split(': ', 1)[-1]}` trước khi báo xong.")
                 return
-        self._xong_viec(ma, commit, f"Đã đưa việc #{ma} vào dự án chính.")
+        self._xong_viec(ma, commit, f"Đã đưa việc #{ma} vào dự án chính.", luc)
         self.kiem_lenh_kiem()  # việc vừa gộp có thể đã thêm bài test
 
     def _xung_dot(self, v: dict, tep: list):
@@ -640,24 +644,32 @@ class PhanViec:
         self.xep_hang(v["nguoi"], ma, f"Việc #{ma} bị xung đột khi gộp vào dự án chính. App đã gộp nhánh chính mới vào thư mục của bạn; "
                                       f"các tệp còn dấu xung đột: {', '.join(ds or tep)}. Sửa cho đúng cả hai phía, chạy test, rồi báo cáo lại.")
 
-    def _xong_viec(self, ma: int, commit: str | None, chu: str):
+    def _xong_viec(self, ma: int, commit: str | None, chu: str, luc: float = 0):
         v = self.viec(ma)
-        if not commit:  # đợi AI viết nốt câu trả lời. Người dùng nhắn thêm lúc đó thì việc đã chạy tiếp, đóng là mất tin
-            het = time.time() + 60
-            while (self.viec(ma)["trang_thai"] == "cho_duyet" and time.time() < het
-                   and any(k.ma_viec == ma and (k.ban or k.dang_ghi) for k in list(self.kn.values()))):
-                time.sleep(0.1)
-            if self.viec(ma)["trang_thai"] != "cho_duyet":
+        luc = luc or v["luc_cap_nhat"]
+
+        def lam_tiep():  # người dùng nhắn thêm hay việc bị trả lại từ lúc duyệt: đóng là mất phần đang làm
+            m = self.viec(ma)
+            return (m["trang_thai"], m["luc_cap_nhat"]) != ("cho_duyet", luc) and not (commit and m["trang_thai"] == "huy")
+        het = time.time() + 60  # đợi AI viết nốt câu trả lời
+        while not lam_tiep() and time.time() < het and any(k.ma_viec == ma and (k.ban or k.dang_ghi) for k in list(self.kn.values())):
+            time.sleep(0.1)
+        with self._khoa_dong:
+            if lam_tiep():
+                if commit:
+                    self.them_tin("duyet", "he_thong", f"{chu} (commit {commit[:8]}) Việc có tin nhắn mới nên làm tiếp, xong sẽ đưa bạn duyệt lần nữa.",
+                                  den=v["nguoi"], ma_viec=ma, du_lieu={"commit": commit})
+                    self._bao_anh_huong(ma, commit)
                 return
-        # tắt AI của việc và dọn thư mục trước, rồi mới báo xong (Windows không xóa được thư mục đang dùng)
-        self.dong_ket_noi_viec(ma, cho=60 if commit else 1)
-        self.tl_bo_hoi(v["nguoi"], f"việc #{ma} vừa đóng", ma)
-        self.db.chay("DELETE FROM hang_doi WHERE ma_viec=?", (ma,))
-        self._don_thu_muc(v)
-        self.them_nhac("tn", f"Việc #{ma} «{v['tieu_de']}» đã xong" + (" và đã vào dự án chính." if commit else "."))
-        with self._khoa_phan:  # giai đoạn sau không được mở xen giữa lúc việc này xong và lúc tạo việc chạy thử
-            self._doi_trang_thai(ma, "xong", khoa_luot=None)
-            dang_thu = self._tao_viec_thu(v["giai_doan"])
+            # tắt AI của việc và dọn thư mục trước, rồi mới báo xong (Windows không xóa được thư mục đang dùng)
+            self.dong_ket_noi_viec(ma, cho=1)
+            self.tl_bo_hoi(v["nguoi"], f"việc #{ma} vừa đóng", ma)
+            self.db.chay("DELETE FROM hang_doi WHERE ma_viec=?", (ma,))
+            self._don_thu_muc(v)
+            self.them_nhac("tn", f"Việc #{ma} «{v['tieu_de']}» đã xong" + (" và đã vào dự án chính." if commit else "."))
+            with self._khoa_phan:  # giai đoạn sau không được mở xen giữa lúc việc này xong và lúc tạo việc chạy thử
+                self._doi_trang_thai(ma, "xong", khoa_luot=None)
+                dang_thu = self._tao_viec_thu(v["giai_doan"])
         self.them_tin("duyet", "he_thong", chu + (f" (commit {commit[:8]})" if commit else ""), den=v["nguoi"], ma_viec=ma,
                       du_lieu={"commit": commit})
         self.khong_tien_trien.pop(ma, None)
@@ -715,7 +727,10 @@ class PhanViec:
         """Giai đoạn vừa hết việc mở và có thay đổi đã vào dự án chính: giao người vai Kiểm thử chạy thử. Tối đa 2 lần mỗi giai đoạn."""
         ds = self._viec_giai_doan(gd)
         thu = [x for x in ds if x["thu"]]
-        moi = [x for x in ds if not x["thu"] and x["trang_thai"] == "xong" and x["tep_doi"] and x["ma"] > (thu[-1]["ma"] if thu else 0)]
+        # việc làm tiếp sau khi đã vào dự án chính: lần báo cáo cuối có thể không đổi thêm tệp nào
+        da_vao = {x["ma_viec"] for x in self.db.nhieu("""SELECT ma_viec FROM tin WHERE loai='duyet' AND du_lieu LIKE '%"commit": "%'""")}
+        moi = [x for x in ds if not x["thu"] and x["trang_thai"] == "xong" and (x["tep_doi"] or x["ma"] in da_vao)
+               and x["ma"] > (thu[-1]["ma"] if thu else 0)]
         if not moi or len(thu) >= 2 or not self.db.lay_cd("thu_giai_doan", True) or \
                 self.db.mot("SELECT 1 AS c FROM viec WHERE giai_doan=? AND giao_thang=0 AND trang_thai NOT IN ('xong','huy')", (gd,)):
             return False

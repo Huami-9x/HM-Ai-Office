@@ -128,10 +128,22 @@ def gop(du_an: str, nhanh: str, thong_diep: str) -> tuple[str, str | list]:
 
 
 def hoan_tac(du_an: str, commit: str) -> tuple[bool, str]:
+    """(True, commit hoàn tác) | (False, chữ lỗi)."""
     ma, ra = git(du_an, *TEN_GIT, "revert", "-m", "1", "--no-edit", commit, thoi_gian=120)
     if ma != 0:
         git(du_an, "revert", "--abort")
-    return ma == 0, ra
+        return False, ra
+    return True, git(du_an, "rev-parse", "HEAD")[1].strip()
+
+
+def giu_phan_lam(tm: str, ht: str) -> bool:
+    """Dự án chính vừa hoàn tác lần gộp của việc (commit ht): nhánh việc nhận bản chính ngay trước đó, rồi ghi là đã biết lần hoàn tác.
+
+    Gộp thẳng nhánh chính vào thì thư mục việc mất luôn phần vừa làm; để yên thì lần gộp sau git coi phần đó đã vào rồi và bỏ qua."""
+    if git(tm, *TEN_GIT, "merge", "--no-edit", f"{ht}^", thoi_gian=120)[0] != 0:
+        git(tm, "merge", "--abort")
+        return False
+    return git(tm, *TEN_GIT, "merge", "--no-edit", "-s", "ours", ht, thoi_gian=120)[0] == 0
 
 
 def tep_cua_commit(du_an: str, commit: str) -> list[str]:
