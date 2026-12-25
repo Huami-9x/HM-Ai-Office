@@ -39,6 +39,7 @@ Bấm vào ảnh để xem video khoảng một phút, có nhạc, quay trên b�
 - **Quay lại mốc cũ:** mỗi việc giữ 40 mốc, dự án chính có mốc sau mỗi lần gộp. Mất điện giữa chừng thì bấm **Làm tiếp**.
 
 **Theo dõi**
+- **Xem kết quả ngay trong app:** ảnh, video, âm thanh AI làm ra hiện ngay trong chat và báo cáo, cả trên điện thoại. Xong kế hoạch thì có báo cáo của Thư ký, sản phẩm đứng đầu, bấm là mở.
 - **Sáu bố cục:** Văn phòng, Văn phòng cổ điển, Trò chuyện, Dòng thời gian, **Văn phòng 3D** (mỗi người trong đội là một nhân vật, chọn được trong 42 nhân vật, ánh sáng đổi được theo giờ trong ngày), **Sơ đồ việc** (các việc nối nhau như sơ đồ luồng, thấy việc nào đang chạy, việc nào đợi, kèm ô báo cáo cuối mỗi kế hoạch). Thẻ cần bạn quyết tự bung ra to, rõ ở mọi bố cục, kể cả ảnh AI cần bạn xem.
 - **Nhiều chủ đề màu:** sáng, tối, ba chủ đề họa tiết Việt Nam (Đông Hồ, Đông Sơn, Phố Hội) và ba chủ đề họa tiết Trung Quốc (Thủy mặc, Cung đình, Thanh Hoa), mỗi cái có bản đêm.
 - **Hạn mức:** thấy lượt còn lại của từng AI (5 giờ, tuần), DeepSeek thì thấy tiền đã xài và còn lại. Gần hết thì hỏi đổi, hết hẳn thì chuyển sang AI dự phòng bạn đã chọn, hoặc bấm đợi để có lượt lại app tự làm tiếp.
@@ -76,7 +77,7 @@ Bấm vào ảnh để xem video khoảng một phút, có nhạc, quay trên b�
    ```
    Muốn chắc tệp zip không bị ai sửa: mở PowerShell ở thư mục chứa tệp, chạy lệnh dưới (đổi số phiên bản), rồi so mã in ra với dòng `sha256` cạnh tệp trên trang Releases. Khác nhau thì đừng cài.
    ```powershell
-   Get-FileHash .\HM-Ai-Office-2.8.0.zip
+   Get-FileHash .\HM-Ai-Office-2.9.0.zip
    ```
 2. Bấm đúp `cai-dat.bat`, chờ tới khi báo "Xong". Windows có thể hỏi trước khi chạy tệp tải từ mạng.
 3. Mở app bằng biểu tượng **HM Ai Office** trên Desktop.
@@ -174,6 +175,7 @@ Click the image to watch the one-minute video (with music), recorded on the **Ta
 - **Roll back:** each task keeps 40 checkpoints, and the main project gets one after each merge. After a power cut, click **Làm tiếp** (Continue).
 
 **Monitoring**
+- **See results inside the app:** images, video and audio made by the AIs appear right in the chat and in reports, on your phone too. When a plan is done, a secretary report lists the final products first, one click to open.
 - **Six layouts:** Office, Classic office, Chat, Timeline, **3D office** (every team member is a character you pick from 42, and the lighting can follow the time of day) and **Task map** (tasks linked like a flow chart, showing what is running and what is waiting, with a report box at the end of each plan). Cards that need your decision pop up large in every layout, including images the AI wants you to look at.
 - **Color themes:** light, dark, three Vietnamese-style themes (Dong Ho woodcut, Dong Son bronze drum, Hoi An old town) and three Chinese-style themes (Ink wash, Imperial, Blue-and-white porcelain), each with a night version.
 - **Usage limits:** see each AI's remaining usage (5-hour and weekly), and for DeepSeek the money spent and left. Near the limit the app offers to switch; at the limit it moves to the backup AI you chose, or waits and continues by itself once usage resets.
@@ -211,7 +213,7 @@ Click the image to watch the one-minute video (with music), recorded on the **Ta
    ```
    To make sure the zip has not been tampered with, open PowerShell in its folder, run the command below (change the version), and compare the output with the `sha256` shown next to the file on the Releases page. If they differ, do not install it.
    ```powershell
-   Get-FileHash .\HM-Ai-Office-2.8.0.zip
+   Get-FileHash .\HM-Ai-Office-2.9.0.zip
    ```
 2. Double-click `cai-dat.bat` and wait until it says "Xong" (done). Windows may ask for confirmation before running a downloaded file.
 3. Open the app with the **HM Ai Office** icon on your desktop.

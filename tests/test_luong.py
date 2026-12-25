@@ -384,12 +384,12 @@ class LuongChinh(NenLuong):
     def test_nhan_them_luc_dang_dong_viec_thi_thanh_viec_moi(self):
         that, gui = self.vp._don_thu_muc, []
 
-        def don(v):
+        def don(v, **kw):
             if not gui:
                 gui.append(threading.Thread(target=lambda: self.lenh("gui_tin", den="laptrinh1", noi_dung="Làm thêm việc khác")))
                 gui[0].start()
                 time.sleep(1)
-            that(v)
+            return that(v, **kw)
         self.vp._don_thu_muc = don
         self.lenh("sua_thanh_vien", ma="laptrinh1", ai="claude")
         self.lenh("gui_tin", den="laptrinh1", noi_dung="Ghi chú giúp mình")

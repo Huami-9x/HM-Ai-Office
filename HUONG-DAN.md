@@ -87,7 +87,7 @@
 
 ## Trưởng nhóm làm việc với bạn thế nào
 1. Bạn nói ý muốn, nói sơ cũng được. Trưởng nhóm hỏi lại bằng thẻ chọn, bằng lời thường. Câu nào không biết thì bấm **Bỏ qua câu này**, trưởng nhóm tự chọn.
-2. Trưởng nhóm trình **kế hoạch**: bạn sẽ có gì, không làm gì, điều nó tự quyết, rủi ro. Bạn bấm **Duyệt kế hoạch**, hoặc ghi góp ý rồi bấm **Chưa duyệt**. Chưa duyệt thì app không cho giao việc. Làm xong cả kế hoạch thì có thẻ **Báo cáo hoàn thành**: đã làm gì, đã kiểm tra gì, phần nào chưa kiểm, bạn cần làm gì tiếp.
+2. Trưởng nhóm trình **kế hoạch**: bạn sẽ có gì, không làm gì, điều nó tự quyết, rủi ro. Bạn bấm **Duyệt kế hoạch**, hoặc ghi góp ý rồi bấm **Chưa duyệt**. Chưa duyệt thì app không cho giao việc. Làm xong cả kế hoạch thì có thẻ **Báo cáo hoàn thành**, xem mục “Báo cáo cuối của Thư ký”.
    - **Phản biện trước khi trình bạn:** một AI khác hãng với trưởng nhóm đọc kế hoạch và code, chỉ ra chỗ sai, chỗ thiếu; trưởng nhóm sửa hoặc nói lý do giữ nguyên, tối đa 2 vòng. Vì vậy thẻ duyệt hiện chậm hơn vài phút và tốn thêm 1 đến 3 lượt.
    - Chỗ hai bên chưa thống nhất nằm ở phần **Phản biện** trên thẻ: bấm **Giữ như kế hoạch** hoặc **Theo người phản biện** cho từng chỗ. Không chọn thì giữ như kế hoạch.
    - Sửa nhanh và bản kế hoạch sửa theo góp ý của bạn thì không phản biện lại. Tắt ở **Cài đặt dự án**, mục “Phản biện kế hoạch trước khi trình bạn”.
@@ -130,7 +130,17 @@ AI làm việc trên trang web trong một trình duyệt riêng của app, khô
 - **Tệp tải về** nằm trong thư mục `tai-ve-chrome` của dự án, trùng tên thì tự thêm số. Git được dặn bỏ qua thư mục này.
 - Mỗi lúc một dự án dùng được trình duyệt riêng. Gặp trang đòi đăng nhập hay mã xác minh thì AI dừng lại báo bạn.
 
-## Xem ảnh AI làm ra
+## Báo cáo cuối của Thư ký
+Xong cả kế hoạch thì có thẻ báo cáo:
+- **Sản phẩm** nằm trên cùng, chỉ gồm kết quả cuối kế hoạch đã hứa. Ảnh, video, âm thanh xem và nghe ngay tại chỗ. Bấm **Mở** để mở bằng chương trình trên máy, **Thư mục** để mở nơi chứa tệp.
+- Bên dưới là phần chữ do **Thư ký** (AI bạn chọn cho Trợ lý) viết: tóm tắt, đã làm gì, ai làm gì, đã kiểm và chưa kiểm phần nào, vướng mắc xử lý ra sao, bạn cần làm gì tiếp. Tốn 1 lượt cho mỗi kế hoạch. Trong lúc chờ hoặc khi AI hết lượt thì thẻ hiện lời Trưởng nhóm, có nút **Nhờ Thư ký viết lại**.
+- Xem lại lúc nào cũng được: nút **Báo cáo** ở đầu trang. Kế hoạch cũ chưa có báo cáo thì bấm **Nhờ Thư ký viết chi tiết**.
+
+**Hai thư mục trong dự án:** `san-pham` chỉ chứa kết quả cuối, `dang-lam` chứa mọi thứ tạo ra trong lúc làm (cảnh rời, giọng đọc, bản nháp). Báo cáo lấy link từ `san-pham`. Dự án phần mềm thì mã nguồn vẫn nằm như cũ.
+
+## Xem ảnh, video AI làm ra
+AI nhắc tới ảnh, video, âm thanh nào trong dự án thì tệp đó hiện **ngay dưới tin**, bấm là xem hoặc phát, bấm tên để xem lớn. Tên tệp trong tin cũng bấm được: tài liệu thì mở bằng chương trình trên máy, tệp chạy được như `.exe` thì app chỉ mở thư mục chứa nó. Trên điện thoại, bấm ▶ để tải và xem video; tài liệu thì có nút **Tải về**. Tệp trên 300 MB thì xem trên máy tính. Chỉ mở được tệp nằm trong dự án.
+
 Khi AI cần bạn nhìn bằng mắt (ảnh mẫu, ảnh chụp giao diện), ảnh hiện **ngay trên thẻ cần duyệt**, cả trên máy tính và điện thoại. Bấm vào ảnh để xem lớn, bấm lần nữa để phóng to rồi kéo xem. AI chỉ nhắc tới ảnh trong khung chat thì app bung một thẻ "Xem ảnh". App hoặc Trợ lý duyệt thay bạn thì ảnh vẫn được giữ lại chờ bạn xem. Mỗi thẻ tối đa 20 ảnh.
 
 ## Gửi ảnh

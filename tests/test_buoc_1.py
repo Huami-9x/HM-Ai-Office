@@ -16,7 +16,7 @@ GOC = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(GOC))
 
 import chay  # noqa: E402
-from vanphong import du_an  # noqa: E402
+from vanphong import cai_dat, du_an, loi, p_ket_noi, p_lap_doi, p_them  # noqa: E402
 from vanphong.cai_dat import CHU_DE, CaiDat  # noqa: E402
 from vanphong.du_an import LoiDuAn  # noqa: E402
 from vanphong.loi import VanPhong  # noqa: E402
@@ -28,6 +28,10 @@ class NenTang(unittest.TestCase):
     def setUp(self):
         self._tam = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.goc = Path(self._tam.name)
+        for m, ten in ((cai_dat, "THU_MUC_DU_LIEU"), (loi, "THU_MUC_DU_LIEU"), (p_ket_noi, "DL_APP"), (p_them, "DL_APP"), (p_lap_doi, "DL_APP")):
+            vo = mock.patch.object(m, ten, self.goc / "du-lieu-app")  # không ghi vào dữ liệu thật
+            vo.start()
+            self.addCleanup(vo.stop)
         self.cd = CaiDat(self.goc / "cai-dat.json")
         self.loi = VanPhong(self.cd)
 

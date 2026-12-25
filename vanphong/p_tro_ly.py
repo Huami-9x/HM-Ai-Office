@@ -140,7 +140,7 @@ class PhanTroLy:
     def _khoi_tao_tro_ly(self):
         # ky_nang: kỹ năng trợ lý soạn, chờ người dùng bấm. shortcut: chỉ giữ trong bộ nhớ, tắt app là mất; cần thì lưu vào tro-ly.db
         self.tl = {"kn": None, "ban": False, "dang": "", "hoi": None, "trang_ok": set(), "lan": 0, "ky_nang": [], "luc": 0, "da_sua": [], "nghi_sua": set(), "dap": [], "tom_tat": "",
-                   "bn_doi": False, "bao_cao": []}
+                   "bn_doi": False, "viet_ho": None}
         self._tl_db = None
 
     def thu_muc_tro_ly(self) -> Path:
@@ -509,8 +509,8 @@ class PhanTroLy:
             self._tl_them("canh_bao", f"{self.ten_ai(kn.ai)} đã tự sửa tệp mà không hỏi app, nên app dừng lượt này:\n"
                           + "\n".join("- " + x for x in self.tl["da_sua"])
                           + "\nApp không hoàn lại tệp. Nếu đó là tệp nhân viên đang làm, hãy xem lại trước khi duyệt.")
-        elif self.tl["bao_cao"]:
-            pass  # kết quả nằm trong sổ lỗi, không vào khung chat
+        elif self.tl["viet_ho"]:
+            pass  # kết quả nằm trong báo cáo, không vào khung chat
         elif kq.get("bi_dung"):
             self._tl_them("he_thong", "Đã dừng.")
         elif kq.get("loi"):
@@ -519,13 +519,13 @@ class PhanTroLy:
             self._tl_them("tro_ly", kq.get("van_ban") or "(Trợ lý không trả lời. Có thể nó vừa thử làm một việc không được phép.)")
         if self.tl["tom_tat"] and (self.tl["da_sua"] or kq.get("bi_dung") or kq.get("loi")):
             self._tl_them("he_thong", self.tl["tom_tat"])  # tóm tắt hỏng: người dùng vẫn đọc được câu trả lời
-        ds, self.tl["bao_cao"] = self.tl["bao_cao"], []
-        if ds:
+        viet_ho, self.tl["viet_ho"] = self.tl["viet_ho"], None
+        if viet_ho:
             hong = "bạn đã bấm dừng" if kq.get("bi_dung") else kq.get("loi")
             try:
-                self._luu_bao_cao(ds, "" if hong else kq.get("van_ban") or "", str(hong or "AI không trả lời"))
+                viet_ho("" if hong else kq.get("van_ban") or "", str(hong or "AI không trả lời"))
             except OSError as e:
-                self._tl_them("he_thong", f"Chưa lưu được báo cáo lỗi: {e}")
+                self._tl_them("he_thong", f"Chưa lưu được báo cáo: {e}")
         self._tl_dat(ban=False, dang="", tom_tat="")
         self._tl_tom_tat()
         lan = self.tl["lan"]

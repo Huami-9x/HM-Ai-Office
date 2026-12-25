@@ -3,11 +3,12 @@
 import { html, useEffect, useRef, useState } from "../thu-vien/preact-htm.module.js";
 import { AnhVai } from "./chibi.js";
 import { SoDoKeHoach } from "./so-do-viec.js";
+import { mo_tep, SanPham } from "./tep.js";
 import { ChonAI, chu_dep, sap_lua_chon, ten_nguoi } from "./tien-ich.js";
 
 // Ảnh AI muốn bạn xem bằng mắt. Thẻ loại nào có t.anh cũng hiện. Bấm vào thì xem lớn.
 export const DsAnhThe = ({ anh }) => html`<div class=${"anh-the" + (anh.length === 1 ? " mot" : "")} role="group" aria-label=${`${anh.length} ảnh để xem`} tabindex="0">
-  ${anh.map((a) => html`<button key=${a.tep} title="Bấm để xem lớn" onClick=${() => window.dispatchEvent(new CustomEvent("xem-anh", { detail: "/anh/" + a.tep }))}>
+  ${anh.map((a) => html`<button key=${a.tep} title="Bấm để xem lớn" onClick=${() => mo_tep(a)}>
     <img src=${"/anh/" + a.tep} alt=${a.ten} loading="lazy" /><span>${a.ten}</span></button>`)}</div>`;
 
 // hoi: câu hỏi lớn; ly: giải thích; phai: bảng trắng chi tiết; rong: bảng trắng nằm dưới, rộng hết khối; nut: các nút trả lời
@@ -88,14 +89,33 @@ function TheKeHoach({ t, tt, lenh }) {
     <button class="nut nguy" onClick=${() => tra("tu_choi")}>Chưa duyệt</button>`} />`;
 }
 
-const MUC_BAO_CAO = [["da_lam", "Đã làm"], ["da_kiem", "Đã kiểm tra"], ["chua_kiem", "Chưa kiểm được"], ["can_ban", "Bạn cần làm"]];
-export const NoiDungBaoCao = ({ t }) => html`<div class="bao-cao">${t.muc ? MUC_BAO_CAO.filter(([k]) => t.muc[k].length || k === "chua_kiem").map(([k, ten]) => html`<h3>${ten}</h3>
-  ${t.muc[k].length ? html`<ul>${t.muc[k].map((x) => html`<li>${chu_dep(x)}</li>`)}</ul>` : html`<p class="ghi-chu">Trưởng nhóm không ghi phần nào.</p>`}`) : chu_dep(t.chu)}</div>`;
+const MUC_BAO_CAO = [["da_lam", "Đã làm"], ["ai_lam", "Ai làm gì"], ["da_kiem", "Đã kiểm tra"], ["chua_kiem", "Chưa kiểm được"],
+  ["vuong_mac", "Vướng mắc và cách xử lý"], ["can_ban", "Bạn cần làm tiếp"]];
+const luong = (phut) => !phut ? "dưới 1 phút" : phut < 60 ? `${phut} phút` : `${Math.floor(phut / 60)} giờ ${phut % 60} phút`;
+const so_nguoi = (n) => `${n.viec} việc, ${luong(n.phut)}${n.tra_lai ? `, sửa lại ${n.tra_lai} lần` : ""}`;
+
+// Báo cáo cuối (p_thu_ky.py): sản phẩm trước, rồi tới phần chữ của Thư ký; chưa có thì là lời Trưởng nhóm.
+export function NoiDungBaoCao({ t, lenh }) {
+  const sp = t.san_pham || [], muc = t.muc || {}, dang = t.thu_ky === "dang", nguoi = t.tung_nguoi || [];
+  const anh = (t.anh || []).filter((a) => !sp.some((x) => x.tep === a.tep));  // ảnh chứng minh, không phải sản phẩm
+  return html`<div class="bao-cao">
+    ${dang ? html`<p class="ghi-chu dang-viet" role="status">Thư ký đang viết bản chi tiết, xong sẽ hiện ngay ở đây. Phần chữ dưới đây là lời Trưởng nhóm.</p>`
+      : t.thu_ky === "hong" && html`<p class="ghi-chu">Thư ký chưa viết được (${t.ly_do}). Phần chữ dưới đây là lời Trưởng nhóm.</p>`}
+    ${sp.length > 0 && html`<h3>Sản phẩm</h3><${SanPham} ds=${sp} />`}
+    ${t.tom_tat && html`<h3>Tóm tắt</h3><p>${chu_dep(t.tom_tat)}</p>`}
+    ${t.muc ? MUC_BAO_CAO.filter(([k]) => (muc[k] || []).length || k === "chua_kiem" || k === "ai_lam" && nguoi.length).map(([k, ten]) => html`<h3>${ten}</h3>
+      ${(muc[k] || []).length > 0 && html`<ul>${muc[k].map((x) => html`<li>${chu_dep(x)}</li>`)}</ul>`}
+      ${k === "ai_lam" && nguoi.length > 0 && html`<p class="ghi-chu">${nguoi.map((n) => `${n.ten}: ${so_nguoi(n)}`).join(" · ")}</p>`}
+      ${k === "chua_kiem" && !(muc[k] || []).length && html`<p class="ghi-chu">${t.thu_ky === "xong" ? "Không có phần nào được ghi lại." : "Trưởng nhóm không ghi phần nào."}</p>`}`) : chu_dep(t.chu)}
+    ${anh.length > 0 && html`<h3>Ảnh kèm báo cáo</h3><${DsAnhThe} anh=${anh} />`}
+    ${t.tong && html`<p class="ghi-chu">${t.tong.viec} việc, ${luong(t.tong.phut)} từ lúc duyệt kế hoạch${t.tong.tra_lai ? `, ${t.tong.tra_lai} lần phải sửa lại` : ""}.</p>`}
+    ${t.moc !== undefined && t.thu_ky !== "xong" && !dang && html`<button class="nut nho" title="Dùng 1 lượt của AI Trợ lý" onClick=${() => lenh("thu_ky_viet", { moc: t.moc })}>${t.thu_ky ? "Nhờ Thư ký viết lại" : "Nhờ Thư ký viết chi tiết"}</button>`}
+  </div>`;
+}
 
 function TheBaoCao({ t, tt, lenh }) {
-  return html`<${Khung} t=${t} tt=${tt} dong="báo cáo hoàn thành" hoi=${t.ngan}
-    phai=${html`<${NoiDungBaoCao} t=${t} />`}
-    nut=${nut_tra(t, lenh)("ok", "Đã xem", "chinh")} />`;
+  return html`<${Khung} t=${{ ...t, anh: null }} tt=${tt} dong=${t.thu_ky === "xong" ? "gửi báo cáo, Thư ký viết" : "báo cáo hoàn thành"} hoi=${t.ngan} rong=${true}
+    phai=${html`<${NoiDungBaoCao} t=${t} lenh=${lenh} />`} nut=${nut_tra(t, lenh)("ok", "Đã xem", "chinh")} />`;
 }
 
 // ---------- đưa vào dự án chính ----------

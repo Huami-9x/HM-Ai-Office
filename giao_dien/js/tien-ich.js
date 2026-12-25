@@ -1,4 +1,5 @@
 import { html } from "../thu-vien/preact-htm.module.js";
+import { mo_tep, XemTep } from "./tep.js";
 
 export const gio = (luc) => {
   const d = new Date((luc || 0) * 1000);
@@ -111,12 +112,24 @@ export const TEN_TT_VIEC = {
   dang_sua_lai: "Đang sửa lại", xong: "Xong", huy: "Đã hủy",
 };
 
-// Chữ của AI: hiện **đậm**, `mã` và tên tệp trong [tên](file:///…) cho dễ đọc (không chạy HTML trong tin).
+// Tên tệp trong chữ của AI. Có dấu cách thì chỉ nhận tệp để xem, để không nhầm với câu lệnh như `python a.py`.
+const DE_XEM = "png|jpe?g|webp|gif|mp4|m4v|webm|mov|mp3|wav|m4a|ogg|aac|flac|pdf|docx?|xlsx?|pptx?|zip";
+const TEP = new RegExp(`^[^:*?"<>|\\s]+\\.(?:${DE_XEM}|exe|msi|apk|html?|md|txt|csv|json|srt|vtt|svg|psd|py|jsx?|tsx?|css|sql|bat|ps1|ya?ml|toml|log)(?::\\d+)*$`, "i");
+const TEP_CO_CACH = new RegExp(`^(?!.*\\s-)[^:*?"<>|]+\\.(?:${DE_XEM})$`, "i");
+const la_tep = (x) => /^(?:file:|[a-z]:[\\/])/i.test(x) || TEP.test(x) || TEP_CO_CACH.test(x);
+const lien_tep = (duong, chu) => html`<button class="nut-chu lien-tep" title="Bấm để mở" onClick=${() => mo_tep({ duong })}>${chu}</button>`;
+const giai_ma = (x) => { try { return decodeURIComponent(x); } catch (_) { return x; } };
+
+// Chữ của AI: hiện **đậm**, `mã`; tên tệp và [tên](đường dẫn) thì bấm được để mở (không chạy HTML trong tin).
 export function chu_dep(chu) {
-  return String(chu || "").split(/(\*\*[^*\n]+\*\*|`[^`\n]+`|\[[^\]\n]+\]\(file:[^)\n]+\))/g).map((p) =>
-    p.startsWith("**") && p.endsWith("**") && p.length > 4 ? html`<b>${chu_dep(p.slice(2, -2))}</b>`
-      : p.startsWith("`") && p.endsWith("`") && p.length > 2 ? html`<code>${p.slice(1, -1)}</code>`
-      : /^\[.+\]\(file:.+\)$/.test(p) ? html`<code>${p.slice(1, p.indexOf("](")).replaceAll("`", "")}</code>` : p);
+  return String(chu || "").split(/(\*\*[^*\n]+\*\*|`[^`\n]+`|\[[^\]\n]+\]\((?!https?:)[^)\n]+\)|\b[A-Za-z]:[\\/][^\s`"'<>|*?()[\],;]+\.\w{1,5}\b)/g).map((p, i) => {
+    if (i % 2 === 0) return p;
+    if (p.startsWith("**")) return html`<b>${chu_dep(p.slice(2, -2))}</b>`;
+    if (p.startsWith("`")) return la_tep(p.slice(1, -1)) ? lien_tep(p.slice(1, -1), p.slice(1, -1)) : html`<code>${p.slice(1, -1)}</code>`;
+    if (!p.startsWith("[")) return lien_tep(p, p);
+    const cat = p.lastIndexOf("]("), duong = giai_ma(p.slice(cat + 2, -1));
+    return la_tep(duong) ? lien_tep(duong, p.slice(1, cat).replaceAll("`", "")) : p;
+  });
 }
 
 // Ảnh gửi kèm tin. Thu nhỏ trước khi gửi: AI chỉ nhận ảnh cỡ vừa, và mọi kiểu ảnh đều về PNG hoặc JPEG.
@@ -130,8 +143,10 @@ export async function doc_anh(tep, toi_da = 2000) {
   return png.length < 3000000 ? png : o.toDataURL("image/jpeg", .88);
 }
 
-export const AnhTin = ({ m }) => m.du_lieu && m.du_lieu.anh ? html`<span class="ds-anh">${m.du_lieu.anh.map((x) => html`<a key=${x} href=${"/anh/" + x} target="_blank" title="Xem ảnh lớn"
-  onClick=${(e) => { e.preventDefault(); window.dispatchEvent(new CustomEvent("xem-anh", { detail: "/anh/" + x })); }}><img src=${"/anh/" + x} alt="Ảnh gửi kèm" loading="lazy" /></a>`)}</span>` : null;
+// Dưới mỗi tin: ảnh bạn gửi kèm, và ảnh, video AI vừa nhắc tới.
+export const AnhTin = ({ m }) => m.du_lieu && html`${m.du_lieu.anh && html`<span class="ds-anh">${m.du_lieu.anh.map((x) => html`<a key=${x} href=${"/anh/" + x} target="_blank" title="Xem ảnh lớn"
+  onClick=${(e) => { e.preventDefault(); mo_tep({ tep: x, ten: "Ảnh gửi kèm" }); }}><img src=${"/anh/" + x} alt="Ảnh gửi kèm" loading="lazy" /></a>`)}</span>`}
+  ${Array.isArray(m.du_lieu.tep) && html`<${XemTep} ds=${m.du_lieu.tep} />`}`;
 
 // Ô chọn một AI. trong: chữ cho lựa chọn để trống (không có thì bắt buộc chọn).
 export function ChonAI({ tt, nhan, ds, trong, gia_tri, dat }) {

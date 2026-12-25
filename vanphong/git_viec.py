@@ -3,7 +3,9 @@
 Chỉ app chạy các lệnh làm đổi kho. Commit của app mang tên "HM Ai Office".
 """
 
+import filecmp
 import re
+import shutil
 from pathlib import Path
 
 from .du_an import TEN_GIT, THU_MUC_DU_LIEU, git
@@ -41,9 +43,32 @@ def tao_worktree(du_an: str, ma: int, nhanh_chinh: str) -> tuple[str, str]:
     return str(tm), nh
 
 
+# người dùng yêu cầu 26/12/2026: kết quả cuối để riêng, tệp tạo ra lúc làm để riêng; việc nào cũng được sửa hai thư mục này
+O_SAN_PHAM, O_DANG_LAM = "san-pham/", "dang-lam/"
+KHONG_GIU = {"node_modules", ".venv", "venv", "__pycache__", "build", ".cache", ".next"}
+
+
+def giu_tep_bo_qua(du_an: str, tm: str, ma: int, duoi: set[str]) -> list[str]:
+    """Video, ảnh, tài liệu mà .gitignore bỏ qua không vào commit: chuyển sang dự án chính trước khi xóa thư mục của việc.
+
+    Trùng tên với tệp khác đang có thì đổi tên, không đè."""
+    ra, kq = git(tm, "ls-files", "-o", "-i", "--exclude-standard", "-z")[1], []
+    for x in ra.split("\0"):
+        tu, dich = Path(tm) / x, Path(du_an) / x
+        if (tu.suffix[1:].lower() not in duoi and not x.startswith(O_SAN_PHAM)) or KHONG_GIU & set(Path(x).parts) or not tu.is_file() or len(kq) >= 200:
+            continue
+        if dich.exists():
+            if filecmp.cmp(tu, dich, shallow=False):
+                continue
+            dich = dich.with_name(f"{dich.stem} (việc {ma}){dich.suffix}")
+        dich.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(tu, dich)
+        kq.append(dich.relative_to(du_an).as_posix())
+    return kq
+
+
 def xoa_worktree(du_an: str, tm: str, lan: int = 6) -> bool:
     """Dọn thư mục của việc. Windows không cho xóa thư mục còn tiến trình đang dùng, nên thử lại vài lần."""
-    import shutil
     import time
     for i in range(lan):
         git(du_an, "worktree", "remove", "--force", tm)
@@ -296,7 +321,7 @@ def khop(tep: str, mau: str) -> bool:
 def ngoai_pham_vi(ds_tep: list[str], pham_vi: list[str]) -> list[str]:
     if not pham_vi:  # việc giao thẳng: không giới hạn
         return []
-    return [t for t in ds_tep if not any(khop(t, m) for m in pham_vi)]
+    return [t for t in ds_tep if not any(khop(t, m) for m in (*pham_vi, O_SAN_PHAM, O_DANG_LAM))]
 
 
 def _phan_co_dinh(mau: str) -> str:

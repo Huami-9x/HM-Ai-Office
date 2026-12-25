@@ -9,6 +9,7 @@ from pathlib import Path
 
 from . import cong_kiem, git_viec, kho_vai, kien_thuc, loi_dan
 from .p_anh_xem import la_anh
+from .p_tep import SAN_PHAM
 from .du_an import THU_MUC_DU_LIEU, LoiDuAn
 
 BAI_THU = re.compile(r"(^|[^a-z])(tests?|specs?|e2e|kiem[-_ ]?thu)([^a-z]|$)", re.I)  # đường dẫn của bài kiểm tra: tests/**, nut.test.js, test_cong.py
@@ -95,7 +96,7 @@ class PhanViec:
     def xem_ke_hoach(self) -> list[dict]:
         if not self.db:
             return []
-        return [{**{k: x[k] for k in ("moc", "ten", "ten_gd", "luc")}, "co_bao_cao": bool(x.get("bao_cao"))} for x in self.ds_ke_hoach()]
+        return [{**{k: x[k] for k in ("moc", "ten", "ten_gd", "luc")}, "co_bao_cao": bool(x.get("bao_cao")), "thu_ky": (x.get("bao_cao") or {}).get("thu_ky", "")} for x in self.ds_ke_hoach()]
 
     def lenh_bao_cao_ke_hoach(self, d):
         self.can_du_an()
@@ -200,15 +201,25 @@ class PhanViec:
         lk = self.db.lay_cd("lenh_kiem", {}) or {}
         return [x for x in (lk.get("test"), lk.get("kiem_loi")) if x] if lk.get("da_duyet") else []
 
-    def _don_thu_muc(self, v: dict):
-        """Xóa thư mục riêng của việc đã đóng (giữ nhánh). Chưa xóa được thì lần mở app sau thử lại."""
+    def _don_thu_muc(self, v: dict, xong: bool = False) -> list[str]:
+        """Xóa thư mục riêng của việc đã đóng (giữ nhánh). Chưa xóa được thì lần mở app sau thử lại.
+
+        Việc xong thì chuyển ảnh, video, tài liệu mà git bỏ qua sang dự án chính trước, và trả về tên các tệp đó."""
         with self._khoa_moc:
             git_viec.bo_moc(self.du_an["duong_dan"], v["ma"])
             self._tep_chi_muc(v["ma"]).unlink(missing_ok=True)
-        if v.get("thu_muc") and Path(v["thu_muc"]).exists():
-            if not git_viec.xoa_worktree(self.du_an["duong_dan"], v["thu_muc"]):
-                self._ghi_nhat_ky_viec(v["ma"], f"Chưa xóa được thư mục {self.rel(v['thu_muc'])} (đang có chương trình dùng). "
-                                                "Lần mở app sau sẽ thử lại.")
+        if not v.get("thu_muc") or not Path(v["thu_muc"]).exists():
+            return []
+        try:
+            giu = git_viec.giu_tep_bo_qua(self.du_an["duong_dan"], v["thu_muc"], v["ma"], SAN_PHAM) if xong else []
+        except OSError as e:  # chưa chuyển hết mà xóa là mất
+            self.he_thong(f"Chưa chuyển được hết ảnh, video, tài liệu của việc #{v['ma']} sang dự án chính ({e}). "
+                          f"Chúng còn ở {self.rel(v['thu_muc'])}, lần mở app sau sẽ thử lại.", ma_viec=v["ma"])
+            return []
+        if not git_viec.xoa_worktree(self.du_an["duong_dan"], v["thu_muc"]):
+            self._ghi_nhat_ky_viec(v["ma"], f"Chưa xóa được thư mục {self.rel(v['thu_muc'])} (đang có chương trình dùng). "
+                                            "Lần mở app sau sẽ thử lại.")
+        return giu
 
     def _ghi_nhat_ky_viec(self, ma: int, chu: str):
         self.them_tin("nhat_ky", "he_thong", chu, ma_viec=ma)
@@ -665,17 +676,18 @@ class PhanViec:
             self.dong_ket_noi_viec(ma, cho=1)
             self.tl_bo_hoi(v["nguoi"], f"việc #{ma} vừa đóng", ma)
             self.db.chay("DELETE FROM hang_doi WHERE ma_viec=?", (ma,))
-            self._don_thu_muc(v)
+            tep = [*(v["tep_doi"] or []), *self._don_thu_muc(v, xong=True)]
             self.them_nhac("tn", f"Việc #{ma} «{v['tieu_de']}» đã xong" + (" và đã vào dự án chính." if commit else "."))
             with self._khoa_phan:  # giai đoạn sau không được mở xen giữa lúc việc này xong và lúc tạo việc chạy thử
-                self._doi_trang_thai(ma, "xong", khoa_luot=None)
+                self._doi_trang_thai(ma, "xong", khoa_luot=None, tep_doi=tep)
                 dang_thu = self._tao_viec_thu(v["giai_doan"])
         self.them_tin("duyet", "he_thong", chu + (f" (commit {commit[:8]})" if commit else ""), den=v["nguoi"], ma_viec=ma,
                       du_lieu={"commit": commit})
         self.khong_tien_trien.pop(ma, None)
         cung = self.db.nhieu("SELECT trang_thai FROM viec WHERE giai_doan=? AND giao_thang=0", (v["giai_doan"],))
         if not v["giai_doan"]:  # sửa nhanh: báo cáo bằng tóm tắt có sẵn, không gọi AI thêm lượt nào
-            self.the_bao_cao_moi(self.truong_nhom()["ma"], luu=False, ngan=f"Đã sửa xong: {v['tieu_de']}", chu=v["tom_tat"] or chu)
+            self.the_bao_cao_moi(self.truong_nhom()["ma"], luu=False, ngan=f"Đã sửa xong: {v['tieu_de']}", chu=v["tom_tat"] or chu,
+                                 san_pham=self.chon_san_pham(tep)[:12])
         elif not v["giao_thang"] and not dang_thu and all(x["trang_thai"] in ("xong", "huy") for x in cung):
             con = self.db.mot("SELECT MIN(giai_doan) AS g FROM viec WHERE giai_doan>0 AND giao_thang=0 AND trang_thai NOT IN ('xong','huy')")
             self.he_thong(f"Giai đoạn {v['giai_doan']} xong." + (f" Mở giai đoạn {con['g']}." if con and (con["g"] or 0) > v["giai_doan"] else ""))
@@ -965,7 +977,7 @@ class PhanViec:
                                        + (f" và {dang} việc đang dở" if dang else "") + "."}, luu=False)
         for v in db.nhieu("SELECT * FROM viec WHERE trang_thai IN ('xong','huy') AND thu_muc IS NOT NULL"):
             if Path(v["thu_muc"]).exists():
-                self._nen(self._don_thu_muc, v)
+                self._nen(self._don_thu_muc, v, v["trang_thai"] == "xong")
         for v in db.nhieu("SELECT ma FROM viec WHERE trang_thai='cho_duyet' AND cong IS NULL"):
             self._nen(self._chay_cong, v["ma"])  # lần trước đóng giữa lúc chạy cổng kiểm tra
         for v in db.nhieu("SELECT * FROM viec WHERE trang_thai='cho_duyet' AND giao_thang=1 AND ket=0 AND cong IS NOT NULL"):

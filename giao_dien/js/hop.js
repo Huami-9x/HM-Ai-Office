@@ -9,7 +9,8 @@ import { chon_thu_muc, goi } from "./api.js";
 import { MAU_THU } from "./chu-de.js";
 import { BT, ChonAI, chu_dep, doc_anh, ten_nguoi, gon, muc_dung, ngay_gio } from "./tien-ich.js";
 import { cac_ke_hoach } from "./so-do-viec.js";
-import { DsAnhThe, NoiDungBaoCao } from "./the.js";
+import { NoiDungBaoCao } from "./the.js";
+import { co_tep, DongTep, la_anh, LA_DT, mo_tep, NutTai, PhatTep } from "./tep.js";
 import { DongHanMuc } from "./van-phong.js";
 
 export function Hop({ tieu_de, dong, children, rong }) {
@@ -496,18 +497,38 @@ export function HopNhatKy({ tt, ma, tieu_de, dong }) {
 }
 
 // Báo cáo của một kế hoạch, mở lại được bất cứ lúc nào. Kế hoạch cũ không có báo cáo thì còn tóm tắt từng việc.
-export function HopBaoCao({ tt, moc, dong }) {
-  const [kq, dat] = useState(null);
-  useEffect(() => { goi("bao_cao_ke_hoach", { moc }).then(dat); }, []);
+export function HopBaoCao({ tt, moc, dong, lenh }) {
+  const [kq, dat] = useState(null), thu_ky = (tt.ke_hoach.find((x) => x.moc === moc) || {}).thu_ky;
+  useEffect(() => { goi("bao_cao_ke_hoach", { moc }).then(dat); }, [thu_ky]);  // Thư ký viết xong thì nạp lại
   const k = cac_ke_hoach(tt).find((x) => x.moc === moc) || { viec: [] }, bc = kq && kq.bao_cao, ds = k.viec.filter((v) => v.trang_thai === "xong");
   const viec = (loc) => ds.filter(loc).map((v) => html`<li key=${v.ma}><b>#${v.ma} ${v.tieu_de}</b> <small>${ten_nguoi(tt, v.nguoi)}</small>${v.tom_tat && html`<p>${chu_dep(v.tom_tat)}</p>`}</li>`);
   const sua = viec((v) => !v.giai_doan), lam = viec((v) => v.giai_doan);
   return html`<${Hop} tieu_de=${bc ? bc.ngan : "Báo cáo: " + (k.ten || "kế hoạch")} dong=${dong} rong=${true}>
     ${!kq ? html`<p>Đang tải…</p>` : html`<div class="hop-bao-cao">
       ${bc && k.ten && html`<p class="ghi-chu">Kế hoạch: ${k.ten}</p>`}
-      ${bc ? html`<${NoiDungBaoCao} t=${bc} />` : html`<p>Kế hoạch này không có báo cáo chung của Trưởng nhóm. Dưới đây là tóm tắt từng việc.</p>`}
-      ${bc && bc.anh && bc.anh.length > 0 && html`<${DsAnhThe} anh=${bc.anh} />`}
+      ${!bc && html`<p>Kế hoạch này chưa có báo cáo chung. Dưới đây là tóm tắt từng việc.</p>`}
+      <${NoiDungBaoCao} t=${{ chu: "", ...bc, moc }} lenh=${lenh} />
       ${sua.length > 0 && html`<h3>Sửa thêm sau đó</h3><ul>${sua}</ul>`}
       <details open=${!bc}><summary>${lam.length} việc đã làm</summary><ul>${lam}</ul></details></div>`}
+  </${Hop}>`;
+}
+
+// Xem lớn một ảnh, video; trên điện thoại còn xem được danh sách trong thư mục. Nằm trên hộp thoại khác nên Esc chỉ đóng hộp này.
+export function HopTep({ xem, dong }) {
+  const { tep: t, con } = xem, [to, dat_to] = useState(false);
+  useEffect(() => {
+    const phim = (e) => { if (e.key === "Escape") { e.stopPropagation(); dong(); } };
+    window.addEventListener("keydown", phim, true);
+    return () => window.removeEventListener("keydown", phim, true);
+  }, []);
+  return html`<${Hop} tieu_de=${t.duong === "." ? "Thư mục dự án" : t.ten} dong=${dong} rong=${true}>
+    ${t.loai === "thu_muc" ? html`${t.duong !== "." && html`<button class="nut nho" onClick=${() => mo_tep({ duong: t.duong.includes("/") ? t.duong.slice(0, t.duong.lastIndexOf("/")) : "." })}>Lên thư mục trên</button>`}
+        ${con.map((x) => html`<${DongTep} key=${x.duong} t=${x} />`)}${!con.length && html`<p class="ghi-chu">Thư mục trống.</p>`}`
+      : la_anh(t) ? html`<div class=${"khung-anh" + (to ? " to" : "")}><button aria-label="Phóng to hoặc thu nhỏ ảnh" title="Bấm để phóng to, bấm lại để thu nhỏ" onClick=${() => dat_to(!to)}><img class="anh-lon" src=${t.tep ? "/anh/" + t.tep : "/tep?d=" + encodeURIComponent(t.duong)} alt=${t.ten} /></button></div>`
+      : t.loai === "tep" ? html`<p>Loại tệp này không xem được trong app. Bấm Tải về để mở trên điện thoại.</p>`
+      : html`<div class="khung-phim"><${PhatTep} key=${t.duong} t=${t} /></div>`}
+    ${t.duong && t.loai !== "thu_muc" && html`<div class="nhom-nut chan-tep"><span class="ghi-chu">${co_tep(t.co)} · ${t.duong}</span>
+      ${LA_DT ? html`<${NutTai} t=${t} />` : html`<button class="nut nho" onClick=${() => mo_tep(t, "mo")}>Mở bằng chương trình trên máy</button>
+        <button class="nut nho" onClick=${() => mo_tep(t, "thu_muc")}>Mở thư mục chứa tệp</button>`}</div>`}
   </${Hop}>`;
 }

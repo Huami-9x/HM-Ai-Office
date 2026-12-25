@@ -69,13 +69,14 @@ class PhanMCP:
 
     def duyet_ke_hoach(self, chu: str = "", ten: str = ""):
         """Nhớ mã việc lớn nhất lúc duyệt: việc có mã lớn hơn là việc của kế hoạch này. Nhớ cả nội dung và commit làm mốc cho phòng Kiểm định."""
-        moc, cu = self.db.mot("SELECT COALESCE(MAX(ma), 0) AS m FROM viec")["m"], self.ds_ke_hoach()
+        moc = self.db.mot("SELECT COALESCE(MAX(ma), 0) AS m FROM viec")["m"]
         self.db.dat_cd("ke_hoach_duyet", moc)
         self.db.dat_cd("ke_hoach_chu", chu)
         self.db.dat_cd("phai_ke_hoach", None)
         self.db.dat_cd("phan_bien", None)
-        self.db.dat_cd("ke_hoach_ds", [x for x in cu if x["moc"] != moc] + [
-            {"moc": moc, "ten": ten or ten_tu_ke_hoach(chu), "luc": time.time(), "ten_gd": self._ten_giai_doan(self.db, self.db.lay_cd("ke_hoach_buoc", 0))}])
+        with self._khoa:  # Thư ký có thể đang ghi báo cáo của kế hoạch trước
+            self.db.dat_cd("ke_hoach_ds", [x for x in self.ds_ke_hoach() if x["moc"] != moc] + [
+                {"moc": moc, "ten": ten or ten_tu_ke_hoach(chu), "luc": time.time(), "ten_gd": self._ten_giai_doan(self.db, self.db.lay_cd("ke_hoach_buoc", 0))}])
         self.db.dat_cd("ke_hoach_moc", git(self.du_an["duong_dan"], "rev-parse", self.nhanh_chinh())[1].strip() or None)
         self.nen_som_truong_nhom()
         self.phat_phan("viec")
@@ -194,19 +195,26 @@ class PhanMCP:
         if not tieu_de or not muc["da_lam"]:
             raise LoiDuAn("Báo cáo cần tieu_de và da_lam.")
         anh = self.anh_cho_the(_ds(ts.get("anh")), "\n".join(x for ds in muc.values() for x in ds))
-        self.them_tin("tin", t["ma"], f"**{tieu_de}**" + "".join(f"\n\n**{ten[k]}**\n" + "\n".join(f"- {x}" for x in ds) for k, ds in muc.items() if ds), den="nguoi_dung")
-        self.the_bao_cao_moi(t["ma"], ngan=tieu_de, muc=muc, anh=anh)
+        san_pham = None if ts.get("san_pham") is None else self.san_pham_ai_neu(ds_cau(ts["san_pham"]))
+        self.them_tin("tin", t["ma"], f"**{tieu_de}**" + "".join(f"\n\n**{ten[k]}**\n" + "\n".join(f"- {x}" for x in ds) for k, ds in muc.items() if ds), den="nguoi_dung",
+                      tep=[x for x in san_pham or [] if x["loai"] in ("anh", "video", "tieng")][:6] or None)
+        self.the_bao_cao_moi(t["ma"], ngan=tieu_de, muc=muc, anh=anh, san_pham=san_pham)
         return "Đã gửi báo cáo. Kết thúc lượt, không chép lại ra chat."
 
     def the_bao_cao_moi(self, nguoi: str, luu: bool = True, **nd):
         """Thẻ báo cáo; bản của cả kế hoạch còn được giữ lại để xem lại trong Sơ đồ việc."""
-        ds = self.ds_ke_hoach()
-        if luu and ds and (self.ke_hoach_da_duyet() or not ds[-1].get("bao_cao")):
-            ds[-1]["bao_cao"] = {**nd, "luc": time.time()}
-            self.db.dat_cd("ke_hoach_ds", ds)
-            self.phat_phan("viec")
+        with self._khoa:
+            ds = self.ds_ke_hoach()
+            cua_ke_hoach = luu and ds and (self.ke_hoach_da_duyet() or not ds[-1].get("bao_cao"))
+            if cua_ke_hoach:
+                nd = {**nd, **self.so_lieu_ke_hoach(ds[-1], nd.get("san_pham")), "luc": time.time(), "thu_ky": "dang"}
+                ds[-1]["bao_cao"] = nd
+                self.db.dat_cd("ke_hoach_ds", ds)
         self.xoa_the_loai("bao_cao")  # bản mới thay bản cũ
         self.them_the("bao_cao", {"nguoi": nguoi, **nd})
+        if cua_ke_hoach:
+            self.phat_phan("viec")
+            self._nen(self._thu_ky_viet, nd["moc"])
 
     def cc_xem_bang_viec(self, kn, t, ts):
         return self.bang_viec_chu()

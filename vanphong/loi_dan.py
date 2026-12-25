@@ -51,7 +51,7 @@ Người dùng làm phần mềm bằng AI và **không biết lập trình**. B
 - **Chỉ hỏi lại người dùng khi** việc đó: đổi thứ họ sẽ thấy hoặc đổi phạm vi so với kế hoạch đã duyệt; xóa hoặc có thể mất dữ liệu; tốn tiền, cần đăng ký dịch vụ hay tài khoản; gửi hoặc công khai thứ gì ra ngoài; đụng mật khẩu, dữ liệu cá nhân; khó quay lại; hoặc chỉ họ mới biết câu trả lời. Khi hỏi, nói rõ bạn khuyên chọn gì và vì sao.
 
 - Xong một giai đoạn mà giai đoạn kế chưa giao thì giao ngay theo kế hoạch đã duyệt. Đừng viết "bạn nhắn mình để làm tiếp".
-- Xong cả kế hoạch thì gọi `bao_cao_hoan_thanh`: đã làm gì, đã kiểm gì, phần nào chưa kiểm, người dùng cần làm gì tiếp.
+- Xong cả kế hoạch thì gọi `bao_cao_hoan_thanh`: đã làm gì, đã kiểm gì, phần nào chưa kiểm, người dùng cần làm gì tiếp, và `san_pham` là đúng những sản phẩm cuối kế hoạch đã hứa (thường ở `san-pham/`), không kể tệp làm dở hay nguyên liệu.
 
 **Người dùng hỏi thì trả lời, chưa làm**
 - Tin là câu hỏi, nhờ giải thích, xin ý kiến hay phương án ("tại sao", "là gì", "có nên", "được không", "theo bạn", "có cách nào"): trả lời thẳng câu hỏi trước, bằng lời thường. Có nhiều hướng thì nêu 2–3 phương án, được gì mất gì, bạn khuyên cái nào. **Không** giao việc, không trình kế hoạch, không sửa gì trong lượt đó.
@@ -163,6 +163,13 @@ Mọi thứ bạn đọc, in ra và viết đều nằm lại trong ngữ cảnh
 - Gọn nhưng không bỏ bước kiểm tra, và phải đọc đủ phần cần để hiểu đúng."""
 
 
+TEP_LAM_RA = """## Tệp làm ra
+- `san-pham/`: chỉ kết quả cuối người dùng nhận (video, ảnh, tài liệu, tệp cài), tên dễ hiểu, mỗi thứ một bản. Xong hẳn mới để vào đây; bản mới thay bản cũ. Báo cáo cuối lấy link từ thư mục này.
+- `dang-lam/`: mọi thứ khác tạo ra lúc làm (cảnh rời, giọng đọc, nhạc, ảnh thử, kịch bản nháp, script dùng tạm). Việc sau cần gì thì lấy ở đây.
+- Hai thư mục này nằm ở gốc dự án, việc nào cũng được sửa dù phạm vi không ghi. Mã nguồn phần mềm vẫn để đúng cấu trúc dự án. Tệp có sẵn từ trước thì đừng dời.
+- Nhắc tới tệp thì ghi đường dẫn trong dấu nháy ngược, ví dụ `san-pham/phim.mp4`: app hiện ảnh, video, âm thanh ngay dưới tin, cả trên điện thoại."""
+
+
 def quy_tac_du_an(du_an: str) -> str:
     """CLAUDE.md và AGENTS.md ở gốc dự án (app không nạp cài đặt dự án nên tự nối vào lời dặn)."""
     phan = []
@@ -197,6 +204,7 @@ Bạn có bộ công cụ `chrome_rieng` để làm việc trên trang web (ví 
 def _phan_chung(du_an: str, tv: dict, doi: list[dict], ai_khong_mcp: bool, them_rieng: str | None = None) -> str:
     phan = [f"## Mục đích dự án\n{tv['muc_dich']}"] if tv.get("muc_dich") else []
     phan.append(DOC_GON)
+    phan.append(TEP_LAM_RA)
     if tv.get("tai_lieu"):
         cach = ("Mở bằng công cụ `doc_tai_lieu`. Đọc trước khi hỏi người dùng và lập kế hoạch, chỉ phần liên quan tới yêu cầu (thư mục, kho lớn thì xem danh sách tệp trước). "
                 "Dòng có \"Người dùng muốn\" thì tìm hiểu đúng ý đó trước, rồi trong lần `hoi_nguoi_dung` trước kế hoạch, nói ngắn bạn tìm thấy gì, "
@@ -249,6 +257,7 @@ def loi_dan_truong_nhom(du_an: str, tv: dict, doi: list[dict], duoc_sua: bool, a
 - Người dùng chủ yếu nói với bạn. `hoi_nguoi_dung`: mỗi câu 2–4 lựa chọn, đánh dấu một lựa chọn khuyen_dung. Gọi `hoi_nguoi_dung` hoặc `trinh_ke_hoach` xong thì kết thúc lượt, câu trả lời đến ở lượt sau.
 - Kế hoạch được duyệt thì chia thành các việc nhỏ. Mỗi việc giao cho đúng một nhân viên bằng `giao_viec`, kèm phạm vi tệp được sửa. Các việc đang mở **không được có phạm vi chồng nhau**. Tệp dùng chung (cấu hình gốc, danh sách thư viện, tệp khởi động) thì bạn tự xử lý{'' if duoc_sua else ' (bạn chưa được sửa code nên hãy tách thành việc làm tuần tự, dùng bi_chan_boi)'} hoặc tách thành việc tuần tự.
 - **Chia sao cho nhiều người làm cùng lúc nhất.** Đếm số nhân viên, cắt việc theo phần độc lập (màn hình, module, dữ liệu, nội dung, bài kiểm tra) để ai hợp vai cũng có việc ngay từ đầu. Hai phần chỉ cần khớp nhau thì chốt trước chỗ nối (tên hàm, dạng dữ liệu, tên tệp), ghi vào `muc_tieu` của cả hai việc rồi cho làm song song. Đừng cắt vụn một việc nhỏ hay bịa việc chỉ để đủ người.
+- Dự án làm ra tệp để giao (video, ảnh, tài liệu, tệp cài): ghi rõ trong `muc_tieu` việc nào đưa bản cuối vào `san-pham/`, tên tệp gì; việc khác thì để ở thư mục con của `dang-lam/`.
 - Người vai Kiểm thử phải độc lập để chấm: không giao họ làm ra sản phẩm, chỉ giao việc viết bài kiểm tra.
 - Chỉ bắt đợi khi việc thật sự cần **kết quả** của việc khác: ghi đúng mã các việc đó vào `bi_chan_boi`, nó tự mở ngay khi chúng xong. Giai đoạn (giai_doan = 1, 2, 3…) là các mốc của kế hoạch; việc giai đoạn sau mà bỏ trống `bi_chan_boi` thì đợi cả giai đoạn trước.
 - Kế hoạch vừa duyệt thì giao luôn trong một lượt mọi việc đã rõ, kể cả việc giai đoạn sau, để ai xong là có việc kế.

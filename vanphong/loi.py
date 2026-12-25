@@ -40,7 +40,9 @@ from .p_kiem_dinh import PhanKiemDinh
 from .p_phan_bien import PhanPhanBien
 from .p_so_do import PhanSoDo
 from .p_so_tro_ly import PhanSoTroLy
+from .p_tep import PhanTep
 from .p_them import PhanThem
+from .p_thu_ky import PhanThuKy
 from .p_tro_ly import PhanTroLy
 from .p_viec import PhanViec
 from .tim_lenh import ThieuPhanMem, phien_ban
@@ -59,7 +61,7 @@ class DuAnDaDong(Exception):
 
 
 class VanPhong(PhanDoi, PhanLapDoi, PhanKetNoi, PhanViec, PhanMoc, PhanMCP, PhanThem, PhanTroLy, PhanKiemDinh,
-               PhanDienThoai, PhanDuyetThay, PhanAnhXem, PhanPhanBien, PhanSoDo, PhanSoTroLy):
+               PhanDienThoai, PhanDuyetThay, PhanAnhXem, PhanPhanBien, PhanSoDo, PhanSoTroLy, PhanTep, PhanThuKy):
     def __init__(self, cai_dat: CaiDat, toa=None):
         self.cd = cai_dat
         self.toa = toa                         # ToaNha khi app mở nhiều dự án; None: văn phòng đứng một mình
@@ -200,9 +202,15 @@ class VanPhong(PhanDoi, PhanLapDoi, PhanKetNoi, PhanViec, PhanMoc, PhanMCP, Phan
 
     # ---------- tin, thẻ, hoạt động ----------
     def them_tin(self, loai: str, nguoi: str, noi_dung: str, den: str = "", ma_viec: int | None = None,
-                 du_lieu: dict | None = None) -> dict | None:
+                 du_lieu: dict | None = None, tep: list[dict] | None = None) -> dict | None:
         if not self.db:
             return None
+        if loai != "nhat_ky" and nguoi not in ("nguoi_dung", "he_thong", "tro_ly"):  # AI nhắc ảnh, video thì hiện ngay dưới tin
+            try:
+                tep = self.tep_trong_chu(noi_dung) if tep is None else tep
+            except OSError:
+                tep = []  # không chép được ảnh thì tin vẫn phải tới
+            du_lieu = {**{k: x for k, x in (du_lieu or {}).items() if k != "tep"}, **({"tep": tep} if tep else {})} or None
         t = {"loai": loai, "nguoi": nguoi, "den": den, "ma_viec": ma_viec, "noi_dung": noi_dung,
              "du_lieu": du_lieu, "luc": time.time()}
         t["id"] = self.db.them("tin", t)
@@ -378,6 +386,7 @@ class VanPhong(PhanDoi, PhanLapDoi, PhanKetNoi, PhanViec, PhanMoc, PhanMCP, Phan
         self.kiem_lenh_kiem()
         self.don_nhat_ky()
         self.hoi_so_het_han()
+        self.thu_ky_mo_lai()
 
     def dong_du_an(self, phat: bool = True):
         self.cho_gop_xong()

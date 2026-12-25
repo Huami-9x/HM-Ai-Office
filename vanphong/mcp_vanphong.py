@@ -93,8 +93,11 @@ CONG_CU = {
         "Chỉ ghi điều có bằng chứng. Gọi xong thì kết thúc lượt, không chép lại báo cáo ra chat.",
         {"tieu_de": {**S, "description": "một câu: kết quả người dùng nhận được"}, "da_lam": {**DS, "description": "người dùng có thêm gì, sửa được gì"},
          "da_kiem": {**DS, "description": "đã thử gì, kết quả ra sao"}, "chua_kiem": {**DS, "description": "phần chưa thử được hoặc còn rủi ro; không có thì để []"},
-         "can_ban": {**DS, "description": "việc người dùng cần tự làm tiếp, theo thứ tự: mở gì, bấm gì"}, "anh": ANH},
-        ("tieu_de", "da_lam", "da_kiem", "chua_kiem")),
+         "can_ban": {**DS, "description": "việc người dùng cần tự làm tiếp, theo thứ tự: mở gì, bấm gì"},
+         "san_pham": {**DS, "description": "chỉ sản phẩm cuối mà kế hoạch đã hứa ở ban_se_co, thường nằm trong san-pham/: đường dẫn tệp hoặc thư mục (video, ảnh, tài liệu, chương trình), "
+                                           "thứ chính đứng trước; app hiện để họ xem và mở ngay. Không kể bản nháp, nguyên liệu (cảnh rời, giọng đọc, nhạc, kịch bản), "
+                                           "mã nguồn, trừ khi kế hoạch hứa giao đúng thứ đó. Quá 12 tệp thì đưa thư mục. Không có thì để []"}, "anh": ANH},
+        ("tieu_de", "da_lam", "da_kiem", "chua_kiem", "san_pham")),
     "xem_bang_viec": _o("Xem danh sách việc và trạng thái.", {}),
     "ghi_bai_hoc": _o("Ghi một bài học rút ra từ lỗi (việc bị trả lại, cổng kiểm tra trượt...). Bỏ trống vai_chung thì bài học chỉ ở dự án này.",
                       {"linh_vuc": S, "trieu_chung": S, "nguyen_nhan": S, "quy_tac": S, "ma_viec": {"type": "integer"},

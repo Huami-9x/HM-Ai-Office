@@ -338,6 +338,23 @@ textarea { overflow-x: hidden; }
 .ds-anh img { display: block; max-width: 180px; max-height: 130px; border-radius: 8px; border: 1px solid var(--vien); }
 .anh-lon { display: block; max-width: 100%; max-height: 74vh; object-fit: contain; }
 .khung-anh { overflow: auto; max-height: 76vh; text-align: center; } .khung-anh button { border: 0; padding: 0; background: none; cursor: zoom-in; max-width: 100%; }
+/* ảnh, video AI nhắc tới: dưới tin trong chat, và .lon trong báo cáo (tep.js) */
+.luoi-tep { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; white-space: normal; }
+.o-tep { display: flex; flex-direction: column; gap: 4px; width: 200px; max-width: 100%; min-width: 0; font-size: 12px; } .o-tep:has(video, .o-phat.video) { width: 300px; }
+.o-anh { padding: 0; border: 0; background: none; cursor: zoom-in; } .o-tep :is(img, video) { display: block; width: 100%; height: 130px; object-fit: contain; border-radius: 8px; border: 1px solid var(--vien); background: var(--nen); }
+.o-tep video { height: 170px; background: #000; } .o-tep audio { width: 100%; } .o-tep > .nut-chu { overflow-wrap: anywhere; text-align: left; }
+.luoi-tep.lon { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 12px; } .luoi-tep.lon .o-tep { width: auto; font-size: inherit; }
+.luoi-tep.lon :is(img, video) { height: 220px; } .luoi-tep.lon .o-tep:only-child:has(img, video) { grid-column: 1 / -1; } .luoi-tep.lon .o-tep:only-child :is(img, video) { height: auto; max-height: 46vh; }
+.o-phat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 56px; border: 1px solid var(--vien); border-radius: 8px; background: var(--chip); color: var(--chu); font: inherit; font-weight: 600; cursor: pointer; }
+.o-phat.video { min-height: 150px; } .o-phat i { font-style: normal; font-size: 24px; }
+.dong-tep { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 0; white-space: normal; } .dong-tep + .dong-tep, .luoi-tep + .dong-tep { border-top: 1px solid var(--vien); }
+.ten-tep { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; } .o-tep .ten-tep { flex-basis: 90px; } .ten-tep .nut-chu { text-align: left; overflow-wrap: anywhere; } .ten-tep small, .loi-tai { color: var(--chu-mo); overflow-wrap: anywhere; }
+.ten-tep svg { width: 15px; height: 15px; vertical-align: -2px; margin-right: 6px; }
+.lien-tep { display: inline; text-align: left; white-space: inherit; overflow-wrap: anywhere; } .cua-toi .nut-chu, .khoi-quyet .ben-trai .nut-chu { color: inherit; }
+.khung-phim { text-align: center; } .khung-phim video { max-width: 100%; max-height: 72vh; border-radius: 8px; background: #000; } .khung-phim audio { width: 100%; }
+.chan-tep { align-items: center; } .chan-tep .ghi-chu { flex: 1 1 200px; } .dang-viet { font-weight: 600; } .bao-cao > .nut { margin-top: 12px; }
+@container (max-width: 700px) { .khoi-quyet .bao-cao { max-height: none; } }  /* màn hẹp: cuộn cả trang, không cuộn trong cuộn */
+@media (pointer: coarse) { .dong-tep .nut, .chan-tep .nut { min-height: 44px; } .ten-tep .nut-chu { min-height: 32px; } }
 .khung-anh.to button { cursor: zoom-out; max-width: none; } .khung-anh.to .anh-lon { max-width: 300vw; max-height: none; }
 .ds-moc { display: flex; flex-direction: column; gap: 2px; max-height: 50vh; overflow: auto; }
 .ds-moc label { display: flex; gap: 10px; align-items: baseline; padding: 8px 10px; border-radius: 10px; cursor: pointer; font-size: 14px; }

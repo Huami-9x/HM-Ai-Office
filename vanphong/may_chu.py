@@ -17,11 +17,14 @@ import time
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, quote, urlparse
+
+from . import p_tep
 
 THU_MUC_GIAO_DIEN = Path(__file__).resolve().parent.parent / "giao_dien"
 mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("font/ttf", ".ttf")
+TEP_TOI_DA = 60_000_000  # đọc cả tệp một lần; lớn hơn thì phải xin từng khúc
 
 
 class MayChu(ThreadingHTTPServer):
@@ -126,6 +129,8 @@ def tao_may_chu(loi, token: str, cong: int = 0) -> MayChu:
                 return self._tinh(u.path[len("/tinh/"):])
             if u.path.startswith("/anh/") and self._dung_cookie():
                 return self._anh(u.path[len("/anh/"):])
+            if u.path == "/tep" and self._dung_cookie():
+                return self._tep(qs)
             if not self._dung_token(qs):
                 return self._json({"loi": "Sai mã truy cập"}, 403)
             if u.path == "/api/su-kien":
@@ -158,6 +163,32 @@ def tao_may_chu(loi, token: str, cong: int = 0) -> MayChu:
             if not f or not f.is_file():
                 return self._json({"loi": "Không có"}, 404)
             self._gui(200, f.read_bytes(), {"png": "image/png", "webp": "image/webp", "gif": "image/gif"}.get(ten.rsplit(".", 1)[1], "image/jpeg"))
+
+        def _tep(self, qs: dict):
+            """Tệp trong dự án. Thẻ video xin theo Range; điện thoại lấy từng khúc bằng ?tu= vì máy trung gian không chuyển Range."""
+            f = loi.tim_tep((qs.get("d") or [""])[0])
+            if not f or not f.is_file():
+                return self._json({"loi": "Không có"}, 404)
+            kieu, tong = p_tep.KIEU.get(p_tep.duoi(f)), f.stat().st_size
+            them = {"Accept-Ranges": "bytes", "X-Tong": str(tong)}
+            if not kieu:  # trang HTML, SVG… do AI viết không được chạy trong trang của app
+                them["Content-Disposition"] = "attachment; filename*=UTF-8''" + quote(f.name)
+            tu, den, ma = 0, tong, 200
+            if m := re.fullmatch(r"bytes=(\d*)-(\d*)", self.headers.get("Range") or ""):
+                tu = int(m[1]) if m[1] else max(0, tong - int(m[2] or 0))
+                den = min(int(m[2]) + 1 if m[1] and m[2] else tong, tong, tu + p_tep.KHUC_XEM)
+                if tu >= den:
+                    return self._gui(416, b"", "text/plain", {"Content-Range": f"bytes */{tong}"})
+                ma, them["Content-Range"] = 206, f"bytes {tu}-{den - 1}/{tong}"
+            elif (qs.get("tu") or [""])[0].isdecimal():
+                tu = int(qs["tu"][0])
+                den = tu + p_tep.KHUC_TAI
+            elif tong > TEP_TOI_DA:
+                return self._json({"loi": "Tệp quá lớn"}, 413)
+            with open(f, "rb") as t:
+                t.seek(tu)
+                b = t.read(den - tu)
+            self._gui(ma, b, kieu or "application/octet-stream", them)
 
         def _su_kien(self):
             self.send_response(200)

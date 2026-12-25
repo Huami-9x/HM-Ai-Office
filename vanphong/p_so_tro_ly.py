@@ -105,18 +105,25 @@ class PhanSoTroLy:
         ds = self.tl_db.nhieu("SELECT * FROM loi_app WHERE cuoi>bao ORDER BY lan DESC LIMIT 40") or self.tl_db.nhieu("SELECT * FROM loi_app ORDER BY cuoi DESC LIMIT 40")
         if not ds:
             raise LoiDuAn("App chưa ghi nhận lỗi nào để báo.")
-        ai = self.cd["tro_ly_ai"]
+        self.tl_viet_ho(VIET_BAO_CAO + self._loi_tho(ds), "Đang viết báo cáo lỗi", lambda chu, ly_do: self._luu_bao_cao(ds, chu, ly_do))
+
+    def tl_viet_ho(self, noi: str, dang: str, xong):
+        """Nhờ AI của Trợ lý viết một bài, không vào khung chat. Viết xong thì gọi xong(chữ, ""), không được thì xong("", lý do)."""
+        ai, ly_do = self.cd["tro_ly_ai"], ""
         with self._khoa:
             if self.tl["ban"]:
                 raise LoiDuAn("Trợ lý đang bận, chờ xong rồi bấm lại.")
             if not ai:
-                return self._luu_bao_cao(ds, "", "chưa chọn AI cho Trợ lý trong Cài đặt")
-            if not self.gioi_han.cho_phep(ai)[0]:
-                return self._luu_bao_cao(ds, "", f"{self.ten_ai(ai)} đã hết số lượt cho phép trong 60 phút")
-            self._tl_bat_dau()
-            self.tl["bao_cao"] = ds
-        self._tl_dat(dang="Đang viết báo cáo lỗi")
-        threading.Thread(target=self._tl_chay, args=(ai, VIET_BAO_CAO + self._loi_tho(ds)), daemon=True).start()
+                ly_do = "chưa chọn AI cho Trợ lý trong Cài đặt"
+            elif not self.gioi_han.cho_phep(ai)[0]:
+                ly_do = f"{self.ten_ai(ai)} đã hết số lượt cho phép trong 60 phút"
+            else:
+                self._tl_bat_dau()
+                self.tl["viet_ho"] = xong
+        if ly_do:
+            return xong("", ly_do)
+        self._tl_dat(dang=dang)
+        threading.Thread(target=self._tl_chay, args=(ai, noi), daemon=True).start()
 
     @staticmethod
     def _loi_tho(ds: list[dict]) -> str:

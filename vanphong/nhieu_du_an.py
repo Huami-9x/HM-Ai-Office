@@ -61,6 +61,9 @@ class ToaNha:
     def thu_muc_anh(self):
         return self.xem.thu_muc_anh()
 
+    def tim_tep(self, duong: str):
+        return self.xem.tim_tep(duong)
+
     @property
     def ma_kn(self) -> dict[str, VanPhong]:
         """Mã kết nối của mọi AI -> văn phòng của nó."""

@@ -3,12 +3,13 @@ import { html, render, useEffect, useRef, useState } from "../thu-vien/preact-ht
 import { dat_du_an_hien, goi, nghe_su_kien } from "./api.js";
 import { ap_dung, to_cua_so } from "./chu-de.js";
 import { BangViec } from "./bang-viec.js";
-import { Hop, HopCaiDat, HopCaiDatDuAn, HopDiff, HopDuAnMoi, HopHanMuc, HopMoThuMuc, HopNhatKy, HopQuayLai, HopThanhVien, HopXacNhan, HopBaoCao, HopCaiThem } from "./hop.js";
+import { Hop, HopCaiDat, HopCaiDatDuAn, HopDiff, HopDuAnMoi, HopHanMuc, HopMoThuMuc, HopNhatKy, HopQuayLai, HopThanhVien, HopTep, HopXacNhan, HopBaoCao, HopCaiThem } from "./hop.js";
 import { CotPhai } from "./popup.js";
 import { ThanhBen } from "./thanh-ben.js";
 import { KhuQuyen } from "./the.js";
 import { TrangBoNho, TrangKhoKyNang, TrangKyNang, TrangTaiKhoan } from "./trang-them.js";
 import { TrangKiemDinh } from "./kiem-dinh.js";
+import { LA_DT } from "./tep.js";
 import { TroLy } from "./tro-ly.js";
 import { HopSoTroLy } from "./so-tro-ly.js";
 import { VanPhong } from "./van-phong.js";
@@ -31,6 +32,7 @@ function App() {
   const [hop, dat_hop] = useState(null);
   const [hoi_xn, dat_hoi_xn] = useState(null);
   const [thieu, dat_thieu] = useState(null);
+  const [xem, dat_xem] = useState(null);  // tệp đang xem lớn: {tep, con}
   const [chat, dat_chat] = useState({ id: "truong_nhom", tab: "chat", mo: false });  // mo: chỉ dùng ở màn hẹp, cột phải phủ lên trang
   const [hep_cot, dat_hep_cot] = useState(HEP_COT.matches);
   const [mo_tro_ly, dat_mtl] = useState(false);
@@ -69,9 +71,17 @@ function App() {
   dat_hoi_lai(xac_nhan);
 
   useEffect(() => {
-    const xem = (e) => dat_hop({ loai: "anh", src: e.detail });
-    window.addEventListener("xem-anh", xem);
-    return () => window.removeEventListener("xem-anh", xem);
+    const mo = async (e) => {
+      const { t, cach } = e.detail;
+      if (!t.duong) return dat_xem({ tep: t });  // ảnh bạn gửi, ảnh trên thẻ: chỉ có bản app giữ
+      if (cach) return lenh("mo_tep", { duong: t.duong, thu_muc: cach === "thu_muc" });
+      const kq = await lenh("xem_tep", { duong: t.duong }, !!t.tep);
+      if (!kq.ok) return t.tep && dat_xem({ tep: { tep: t.tep, ten: t.ten } });  // tệp gốc đã mất, còn bản app giữ
+      if (!LA_DT && ["tep", "thu_muc"].includes(kq.tep.loai)) return lenh("mo_tep", { duong: kq.tep.duong });
+      dat_xem((cu) => ({ ...kq, tep: { ...kq.tep, tep: t.tep }, truoc: !kq.con && cu && cu.con ? cu : null }));  // xem xong một tệp thì về lại thư mục
+    };
+    window.addEventListener("mo-tep", mo);
+    return () => window.removeEventListener("mo-tep", mo);
   }, []);
   useEffect(() => {
     const doi = () => dat_hep_cot(HEP_COT.matches);
@@ -181,10 +191,10 @@ function App() {
     ${hop && hop.loai === "han_muc" && html`<${HopHanMuc} ...${p} ma=${hop.ma} dong=${dong_hop} />`}
     ${hop && hop.loai === "diff" && html`<${HopDiff} ma=${hop.ma} tieu_de=${hop.tieu_de} dong=${dong_hop} />`}
     ${hop && hop.loai === "nhat_ky_viec" && html`<${HopNhatKy} tt=${tt} ma=${hop.ma} tieu_de=${hop.tieu_de} dong=${dong_hop} />`}
-    ${hop && hop.loai === "bao_cao" && html`<${HopBaoCao} tt=${tt} moc=${hop.moc} dong=${dong_hop} />`}
+    ${hop && hop.loai === "bao_cao" && html`<${HopBaoCao} tt=${tt} moc=${hop.moc} lenh=${lenh} dong=${dong_hop} />`}
     ${hop && hop.loai === "so_tro_ly" && html`<${HopSoTroLy} tt=${tt} lenh=${lenh} muc=${hop.muc} dong=${dong_hop} />`}
     ${hop && hop.loai === "quay_lai" && html`<${HopQuayLai} tt=${tt} ma=${hop.ma} lenh=${lenh} dong=${dong_hop} />`}
-    ${hop && hop.loai === "anh" && html`<${Hop} tieu_de="Ảnh" dong=${dong_hop} rong=${true}><div class="khung-anh"><button aria-label="Phóng to hoặc thu nhỏ ảnh" title="Bấm để phóng to, bấm lại để thu nhỏ" onClick=${(e) => e.currentTarget.parentNode.classList.toggle("to")}><img class="anh-lon" src=${hop.src} alt="Ảnh gửi kèm" /></button></div></${Hop}>`}
+    ${xem && html`<${HopTep} key=${xem.tep.duong || xem.tep.tep} xem=${xem} dong=${() => dat_xem(xem.truoc || null)} />`}
     ${thieu && html`<${HopCaiThem} thieu=${thieu} lenh=${lenh} />`}
     ${hoi_xn && html`<${HopXacNhan} chu=${hoi_xn.chu} tra_loi=${(co) => { hoi_xn.tra(co); dat_hoi_xn(null); }} />`}
   </div>`;
