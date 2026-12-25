@@ -27,8 +27,9 @@ FILE_MCP = Path(__file__).resolve().parent / "mcp_vanphong.py"
 CHAN_HOI = "Người dùng chỉ đang hỏi. Trả lời và nêu phương án, chưa làm gì; họ bảo làm thì mới làm."
 CONG_CU_DOC = {"Read", "Grep", "Glob"}
 CONG_CU_SUA = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
+_TU = r"""(?:"[^"]*"|'[^']*'|[^\s"'])+"""  # một từ của lệnh, phần trong nháy có thể có dấu cách
 GIT_DOI_KHO = re.compile(
-    r"\bgit(?:\.exe)?\b(?:\s+-[^\s]+(?:\s+\S+)?)*\s+(commit|checkout|switch|merge|rebase|reset|stash(?!\s+list\b)|push|pull|cherry-pick|"
+    r"\bgit(?:\.exe)?\b[\"']?(?:\s+-" + _TU + r"(?:\s+(?!-)" + _TU + r")?)*\s+(commit|checkout|switch|merge|rebase|reset|stash(?!\s+list\b)|push|pull|cherry-pick|"
     r"revert|am|apply|tag|worktree(?!\s+list\b)|clean|restore|rm|mv|fetch|clone|init|gc|filter-branch|update-ref|config|"
     r"branch\s+(?:-[a-zA-Z]*[dDmMcCf]|--delete|--move|--force))\b", re.I)
 # công cụ tìm kiếm chỉ đọc của plugin agy-fast (phần git của nó cũng tự chặn lệnh sửa kho)
@@ -836,7 +837,7 @@ class PhanKetNoi:
                         not kn.goi_cong_cu & {"bao_cao_hoan_thanh", "giao_viec", "hoi_nguoi_dung", "trinh_ke_hoach"}:
                     self.the_bao_cao_moi(t["ma"], ngan="Kế hoạch đã làm xong", chu=van_ban[:6000])  # quên gọi công cụ: lấy lời tổng kết
         elif t and kn.ma_viec and not kq["loi"]:
-            self.sau_luot_nhan_vien(kn, kq)
+            self.sau_luot_nhan_vien(kn)
         self.phat_phan("doi", "viec")
         if not kq["loi"]:
             self.day(kn.ma_tv)

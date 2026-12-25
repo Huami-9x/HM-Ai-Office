@@ -524,7 +524,8 @@ class PhanTroLy:
             hong = "bạn đã bấm dừng" if kq.get("bi_dung") else kq.get("loi")
             try:
                 viet_ho("" if hong else kq.get("van_ban") or "", str(hong or "AI không trả lời"))
-            except OSError as e:
+            except Exception as e:  # lỗi gì thì Trợ lý cũng phải rảnh lại
+                self.ghi_loi_app("lưu phần Trợ lý viết", e)
                 self._tl_them("he_thong", f"Chưa lưu được báo cáo: {e}")
         self._tl_dat(ban=False, dang="", tom_tat="")
         self._tl_tom_tat()

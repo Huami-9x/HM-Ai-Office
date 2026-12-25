@@ -35,10 +35,6 @@ class NenLuong(unittest.TestCase):
         # dữ liệu app (lượt dùng, tài khoản…) vào thư mục tạm
         self._cu = cd_mod.THU_MUC_DU_LIEU
         from vanphong import loi, p_ket_noi, p_lap_doi, p_them
-        for m in (cd_mod, loi, p_ket_noi, p_them):
-            for ten in ("THU_MUC_DU_LIEU", "DL_APP"):
-                if hasattr(m, ten) and ten == "DL_APP" or (m is cd_mod and ten == "THU_MUC_DU_LIEU"):
-                    pass
         if not self.GIU_TIM_HIEU:
             vo = mock.patch.object(p_lap_doi.PhanLapDoi, "kiem_du_an_cu", lambda *a: None)
             vo.start()
@@ -82,6 +78,8 @@ class NenLuong(unittest.TestCase):
         self.may.shutdown()
         self.may.server_close()
         time.sleep(1)
+        if self.vp._tl_db:
+            self.vp._tl_db.dong()
         from vanphong import loi, p_ket_noi, p_lap_doi, p_them
         cd_mod.THU_MUC_DU_LIEU = loi.THU_MUC_DU_LIEU = p_ket_noi.DL_APP = p_them.DL_APP = p_lap_doi.DL_APP = self._cu
         self._tam.cleanup()

@@ -143,7 +143,7 @@ def luot(tin):
         mv = ma_viec(tin.split("hỏi về")[1])
         tra_loi.append(mcp.cong("tra_loi_nhan_vien", {"ma_viec": mv, "quyet_dinh": "Báo lỗi ValueError"}))
     if not tra_loi:
-        tra_loi.append("Đã nhận: " + tin.strip().splitlines()[-1][:80])
+        tra_loi.append("Đã nhận: " + tin.strip().splitlines()[-1][:300])
     return "\n".join(tra_loi), tu_choi
 
 

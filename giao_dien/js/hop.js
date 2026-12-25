@@ -19,7 +19,10 @@ export function Hop({ tieu_de, dong, children, rong }) {
     const truoc = document.activeElement;
     const dau = ref.current && ref.current.querySelector("input, button:not(.dong-hop), select, textarea");
     dau && dau.focus();
-    const phim = (e) => { if (e.key === "Escape") dong(); };
+    const phim = (e) => {  // nhiều hộp chồng nhau thì chỉ đóng hộp trên cùng
+      if (e.key !== "Escape" || [...document.querySelectorAll(".hop")].pop() !== ref.current) return;
+      e.stopImmediatePropagation(); dong();
+    };
     document.addEventListener("keydown", phim);
     return () => { document.removeEventListener("keydown", phim); truoc && truoc.focus && truoc.focus(); };
   }, []);

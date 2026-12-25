@@ -51,20 +51,25 @@ KHONG_GIU = {"node_modules", ".venv", "venv", "__pycache__", "build", ".cache", 
 def giu_tep_bo_qua(du_an: str, tm: str, ma: int, duoi: set[str]) -> list[str]:
     """Video, ảnh, tài liệu mà .gitignore bỏ qua không vào commit: chuyển sang dự án chính trước khi xóa thư mục của việc.
 
-    Trùng tên với tệp khác đang có thì đổi tên, không đè."""
-    ra, kq = git(tm, "ls-files", "-o", "-i", "--exclude-standard", "-z")[1], []
-    for x in ra.split("\0"):
+    Trùng tên với tệp khác đang có thì đổi tên, không đè. Trả về tên tệp đã chuyển, sản phẩm trước, tối đa 200 tên."""
+    ma_ra, ra = git(tm, "ls-files", "-o", "-i", "--exclude-standard", "-z")
+    if ma_ra != 0:  # không biết còn tệp gì thì chưa được xóa thư mục
+        raise OSError(ra[:200])
+    kq = []
+    for x in sorted(ra.split("\0"), key=lambda x: not x.startswith(O_SAN_PHAM)):
         tu, dich = Path(tm) / x, Path(du_an) / x
-        if (tu.suffix[1:].lower() not in duoi and not x.startswith(O_SAN_PHAM)) or KHONG_GIU & set(Path(x).parts) or not tu.is_file() or len(kq) >= 200:
+        if not x.startswith(O_SAN_PHAM) and (tu.suffix[1:].lower() not in duoi or KHONG_GIU & set(Path(x).parts)) or not tu.is_file():
             continue
         if dich.exists():
             if filecmp.cmp(tu, dich, shallow=False):
                 continue
-            dich = dich.with_name(f"{dich.stem} (việc {ma}){dich.suffix}")
+            ten, i = f"{dich.stem} (việc {ma})", 1
+            while (dich := dich.with_name(f"{ten}{f' {i}' if i > 1 else ''}{tu.suffix}")).exists():
+                i += 1
         dich.parent.mkdir(parents=True, exist_ok=True)
         shutil.move(tu, dich)
         kq.append(dich.relative_to(du_an).as_posix())
-    return kq
+    return kq[:200]
 
 
 def xoa_worktree(du_an: str, tm: str, lan: int = 6) -> bool:
@@ -88,7 +93,9 @@ def dang_gop_do(tm: str) -> bool:
 
 def commit_tat_ca(tm: str, thong_diep: str) -> bool:
     """Commit mọi thay đổi trong thư mục của việc. Trả về True nếu có commit mới."""
-    git(tm, "add", "-A")
+    ma, ra = git(tm, "add", "-A")
+    if ma != 0:  # commit thiếu tệp thì phần thiếu mất theo thư mục của việc
+        raise RuntimeError(f"Không ghi nhận được thay đổi: {ra}")
     co_doi = bool(git(tm, "status", "--porcelain")[1].strip())
     if not co_doi and not dang_gop_do(tm):
         return False
@@ -99,7 +106,7 @@ def commit_tat_ca(tm: str, thong_diep: str) -> bool:
 
 
 def tep_doi(du_an: str, nhanh_chinh: str, nhanh: str) -> list[str]:
-    ma, ra = git(du_an, "diff", "--name-only", f"{nhanh_chinh}...{nhanh}")
+    ma, ra = git(du_an, "diff", "--name-only", "--no-renames", f"{nhanh_chinh}...{nhanh}")
     return [d.strip() for d in ra.splitlines() if d.strip()] if ma == 0 else []
 
 
@@ -117,7 +124,7 @@ def tep_dang_sua(tm: str) -> list[str]:
 
 
 def thong_ke(du_an: str, nhanh_chinh: str, nhanh: str) -> list[dict]:
-    ma, ra = git(du_an, "diff", "--numstat", f"{nhanh_chinh}...{nhanh}")
+    ma, ra = git(du_an, "diff", "--numstat", "--no-renames", f"{nhanh_chinh}...{nhanh}")
     kq = []
     for d in ra.splitlines() if ma == 0 else []:
         phan = d.split("\t")
@@ -172,7 +179,7 @@ def giu_phan_lam(tm: str, ht: str) -> bool:
 
 
 def tep_cua_commit(du_an: str, commit: str) -> list[str]:
-    ma, ra = git(du_an, "diff", "--name-only", f"{commit}^1", commit)
+    ma, ra = git(du_an, "diff", "--name-only", "--no-renames", f"{commit}^1", commit)
     return [d.strip() for d in ra.splitlines() if d.strip()] if ma == 0 else []
 
 

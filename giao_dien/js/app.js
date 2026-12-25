@@ -3,7 +3,7 @@ import { html, render, useEffect, useRef, useState } from "../thu-vien/preact-ht
 import { dat_du_an_hien, goi, nghe_su_kien } from "./api.js";
 import { ap_dung, to_cua_so } from "./chu-de.js";
 import { BangViec } from "./bang-viec.js";
-import { Hop, HopCaiDat, HopCaiDatDuAn, HopDiff, HopDuAnMoi, HopHanMuc, HopMoThuMuc, HopNhatKy, HopQuayLai, HopThanhVien, HopTep, HopXacNhan, HopBaoCao, HopCaiThem } from "./hop.js";
+import { HopCaiDat, HopCaiDatDuAn, HopDiff, HopDuAnMoi, HopHanMuc, HopMoThuMuc, HopNhatKy, HopQuayLai, HopThanhVien, HopTep, HopXacNhan, HopBaoCao, HopCaiThem } from "./hop.js";
 import { CotPhai } from "./popup.js";
 import { ThanhBen } from "./thanh-ben.js";
 import { KhuQuyen } from "./the.js";
@@ -147,7 +147,7 @@ function App() {
   const p = { tt, lenh, bao, mo_hop, xac_nhan };
   let noi_dung;
   if (trang === "kho_ky_nang") noi_dung = html`<${TrangKhoKyNang} ...${p} />`;  // của cả app, không cần mở dự án
-  else if (trang === "tai_khoan") noi_dung = html`<${TrangTaiKhoan} ...${p} />`;
+  else if (trang === "tai_khoan") noi_dung = html`<${TrangTaiKhoan} key=${tt.du_an?.duong_dan} ...${p} />`;
   else if (!tt.du_an) {
     noi_dung = html`<main class="trang" id="noi-dung"><div class="chao">
       <h1>Chào bạn, mở một dự án để bắt đầu</h1>
@@ -161,9 +161,9 @@ function App() {
         <b style="font-size: 15px">Dự án này chưa có git</b><p>Mỗi việc làm trong một thư mục riêng (git worktree), nên dự án cần git. App sẽ chạy git init và tạo commit đầu tiên với các tệp đang có.</p></div>
         <button class="nut chinh" onClick=${() => lenh("khoi_tao_git")}>Tạo git cho dự án</button></div></section>`)}</main>`;
   } else if (trang === "bang_viec") noi_dung = html`<${BangViec} ...${p} />`;
-  else if (trang === "ky_nang") noi_dung = html`<${TrangKyNang} ...${p} />`;
-  else if (trang === "bo_nho") noi_dung = html`<${TrangBoNho} ...${p} />`;
-  else if (trang === "kiem_dinh") noi_dung = html`<${TrangKiemDinh} ...${p} />`;
+  else if (trang === "ky_nang") noi_dung = html`<${TrangKyNang} key=${tt.du_an.duong_dan} ...${p} />`;  // key: đổi dự án thì nạp lại, không lưu nhầm dữ liệu dự án cũ
+  else if (trang === "bo_nho") noi_dung = html`<${TrangBoNho} key=${tt.du_an.duong_dan} ...${p} />`;
+  else if (trang === "kiem_dinh") noi_dung = html`<${TrangKiemDinh} key=${tt.du_an.duong_dan} ...${p} />`;
   else noi_dung = html`<${VanPhong} ...${p} chon_trang=${dat_trang} them_tin_cu=${them_tin_cu} dang_chat=${ref_dang_doc.current}
     mo_chat=${(id) => dong_duoc && ref_dang_doc.current === id ? dat_chat({ ...chat, mo: false }) : mo_chat(id)}
     bo_cuc=${bo_cuc} o_phong=${chat.tab === "phong"}

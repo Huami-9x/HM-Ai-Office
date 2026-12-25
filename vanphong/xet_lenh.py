@@ -17,7 +17,8 @@ from .tai_lieu import trong
 DAU = r"(?:^|[;&|\n({\"'`]|\s/c\s|\bxargs\s|-exec\s|\s-c\s|-command\s|\bsudo\s)\s*"
 XOA = re.compile(DAU + r"(?:rm|del|erase|rd|rmdir|ri|unlink|shred)\b(?!\s*=|\.(?!exe\b))"  # "rm = ...", "rm.get()" là code
                 r"|\b(?:Remove-Item|Clear-Content|Clear-RecycleBin|rmtree|os\.(?:remove|unlink|rmdir))\b"
-                r"|\.unlink\(|\brimraf\b|\s-delete\b", re.I)
+                r"|\.unlink\(|\brimraf\b|\s-delete\b"
+                r"|\b(?:rmSync|unlinkSync|rmdirSync|removedirs)\b|\.(?:rm|rmdir)\(|::Delete\(", re.I)  # Node, .NET
 TIEN, DOI_MAY, GUI = "thanh toán hoặc chuyển tiền", "đổi cài đặt máy hoặc tắt chương trình khác", "gửi hoặc tải dữ liệu qua mạng"
 GHI_NGOAI = "ghi tệp ở ngoài thư mục của việc"
 CAI, TAI, MAT_KHAU = "cài phần mềm vào máy", "tải dữ liệu từ mạng", "đụng tới mật khẩu hoặc tài khoản"
@@ -67,7 +68,8 @@ TAM_THAT = (rf"(?<![\w.:/\\])(?:(?:{re.escape(_O)}|/{re.escape(_O.rstrip(':'))})
 XOA_TAM = re.compile(rf"""(?:^|(?<=[;&\n]))[ \t]*rm(?:[ \t]+-[rf]+)*(?:[ \t]+(?:"{TAM_THAT}"|'{TAM_THAT}'|{TAM_THAT}))+[ \t]*(?=[;&\n]|$)""", re.I)
 TAM_THAT = re.compile(TAM_THAT, re.I)
 GHI = re.compile(r">|\b(?:Set-Content|Add-Content|Out-File|Move-Item|Rename-Item|Copy-Item|New-Item|mklink|mv|move|cp|copy|xcopy|robocopy|ren|tee|touch|mkdir"
-                 r"|write_text|write_bytes)\b|\bopen\([^)]*,\s*['\"][wax]", re.I)
+                 r"|write_text|write_bytes)\b|\bopen\([^)]*,\s*['\"][wax]"
+                 r"|\b(?:writeFile(?:Sync)?|appendFile(?:Sync)?|renameSync|copyFileSync|os\.(?:rename|replace))\b|::(?:WriteAll\w+|AppendAll\w+|Move|Copy)\(", re.I)
 # đọc riêng tư: không để trưởng nhóm tự quyết
 RIENG_TU = re.compile(r"[\\/](?:Documents|Desktop|Downloads|Pictures|Videos|Music|OneDrive)\b|User Data|[\\/](?:Firefox|Thunderbird|Zalo\w*|Telegram\w*)\b", re.I)
 # bỏ một biến môi trường của riêng lệnh này: không đọc gì, không xóa tệp nào
@@ -75,7 +77,8 @@ BO_BIEN = re.compile(r"\bRemove-Item\s+(?:-(?:Literal)?Path\s+)?[\"']?Env:\w+[\"
 PIP = re.compile(r"(?<!\buv )\bpip3?(?:\.exe)?\s+(?:install|uninstall)\b", re.I)
 VENV = re.compile(r"(?:^|[\s\"'])(?:\.[\\/])?\.?(?:venv[\w-]*|env)[\\/]", re.I)
 GUI_WEB = re.compile(r"\s(?:(?-i:-d|-F|-T)|--data[\w-]*|--form[\w-]*|--json|--upload-file|--post-\w+|-Body|-InFile|-Form)\b"
-                     r"|(?:-X|--request|-Method|--method)[\s=:]*[\"']?(?:POST|PUT|PATCH|DELETE)", re.I)
+                     r"|(?:-X|--request|-Method|--method)[\s=:]*[\"']?(?:POST|PUT|PATCH|DELETE)"
+                     r"|(?-i:\bcurl(?:\.exe)?\b[^;&|\n]*?\s-[A-Za-z#]*(?:[dFT]|X\s*[\"']?(?:POST|PUT|PATCH|DELETE)))", re.I)  # cờ viết liền: -sX, -sT, -Ftep=@a
 TAI_WEB = re.compile(r"\b(?:curl|wget|Invoke-WebRequest|Invoke-RestMethod|iwr|irm)\b", re.I)
 # mức 3 của nút gạt "Tự duyệt": thư mục hệ thống thì khóa; tắt chương trình thì Trợ lý xét được; script tự tải tệp về thì khóa
 HE_THONG = re.compile(r"Windows\b|System32|Program Files|ProgramData|AppData[\\/]+Roaming[\\/]+Microsoft|\b(?:HKLM|HKCU|HKEY_\w+)\b|\$\{?env:(?:SystemRoot|windir|ProgramFiles)|%(?:SystemRoot|windir|(?:Common)?ProgramFiles(?:\(x86\))?|ALLUSERSPROFILE)(?::[^%\s]*)?%", re.I)

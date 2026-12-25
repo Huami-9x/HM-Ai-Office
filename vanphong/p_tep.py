@@ -20,8 +20,8 @@ SAN_PHAM = {*KIEU, "pdf", "docx", "xlsx", "pptx", "zip"}
 MO_DUOC = {*SAN_PHAM, *"txt md csv json srt vtt doc xls ppt odt ods odp rtf html htm svg rar 7z psd".split()}
 KHUC_XEM = 1024 * 1024      # một lần trả cho thẻ video: nhỏ để video đang dừng không chiếm kết nối của app
 KHUC_TAI = 4 * 1024 * 1024  # một lần tải của điện thoại, qua máy trung gian
-# [tên](đường dẫn), `đường dẫn`, hoặc đường dẫn viết trần không có dấu cách
-_NHAC = re.compile(r"\]\(([^)\n]+)\)|`([^`\n]+)`|([^\s`\"'()\[\]<>|*,;]+\.(?:%s)\b)" % "|".join(KIEU), re.I)
+# [tên](đường dẫn), `đường dẫn`, hoặc đường dẫn viết trần không có dấu cách (chỉ thử từ đầu mỗi từ, chuỗi dài không làm treo app)
+_NHAC = re.compile(r"\]\(([^)\n]+)\)|`([^`\n]+)`|(?<![^\s`\"'()\[\]<>|*,;])([^\s`\"'()\[\]<>|*,;]+\.(?:%s)\b)" % "|".join(KIEU), re.I)
 
 
 def duoi(ten) -> str:

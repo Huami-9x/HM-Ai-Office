@@ -32,12 +32,17 @@ class NenTang(unittest.TestCase):
             vo = mock.patch.object(m, ten, self.goc / "du-lieu-app")  # không ghi vào dữ liệu thật
             vo.start()
             self.addCleanup(vo.stop)
+        vo = mock.patch.object(VanPhong, "_kiem_phien_ban")  # luồng ngầm này ghi tệp sau khi bài đã dọn thư mục tạm
+        vo.start()
+        self.addCleanup(vo.stop)
         self.cd = CaiDat(self.goc / "cai-dat.json")
         self.loi = VanPhong(self.cd)
 
     def tearDown(self):
         if self.loi.du_an:
             self.loi.dong_du_an(phat=False)  # Windows khóa tệp cơ sở dữ liệu đang mở
+        if self.loi._tl_db:
+            self.loi._tl_db.dong()
         self._tam.cleanup()
 
     def du_an_git(self, ten="du-an", commit=True) -> Path:

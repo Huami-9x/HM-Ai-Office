@@ -44,8 +44,8 @@ class PhanViec:
         return self.db.mot("SELECT * FROM viec WHERE ma=?", (int(ma or 0),)) if self.db and ma else None
 
     def nhanh_chinh(self) -> str:
-        if not self.du_an.get("nhanh"):
-            self.du_an["nhanh"] = git_viec.nhanh_hien_tai(self.du_an["duong_dan"]) or "master"
+        """Nhánh dự án đang mở: người dùng có thể đổi nhánh lúc app đang chạy, và việc luôn được gộp vào nhánh đang mở."""
+        self.du_an["nhanh"] = git_viec.nhanh_hien_tai(self.du_an["duong_dan"]) or self.du_an.get("nhanh") or "master"
         return self.du_an["nhanh"]
 
     def _ly_do_chua_mo(self, v: dict, tat_ca: list[dict]) -> str:
@@ -398,6 +398,8 @@ class PhanViec:
         lenh = self.db.lay_cd("lenh_kiem", {}) or {}
         self.ghi_hoat_dong(v["nguoi"], f"Cổng kiểm tra việc #{ma}…", "dang_chay")
         kq = cong_kiem.chay_cong(v["thu_muc"], tep, ngoai, lenh) if tep else cong_kiem.KHONG_DOI
+        if (self.viec(ma) or {}).get("trang_thai") != "cho_duyet":  # bị hủy trong lúc kiểm
+            return
         self.db.sua("viec", "ma", ma, {"cong": kq})
         self._ghi_nhat_ky_viec(ma, f"Cổng kiểm tra việc #{ma}: " + ("đạt" if kq["dat"] else "trượt") + "\n" + cong_kiem.tom_tat(kq))
         if not kq["dat"]:
@@ -409,7 +411,7 @@ class PhanViec:
             self.tra_lai(ma, "cong", [f"{hong['ten']} không đạt:\n{hong['ra'][-1200:]}"], [], "", quy_tac=quy_tac)
             return
         if v["giao_thang"]:
-            self._de_xuat_gop(ma, v["tom_tat"] or v["tieu_de"], [], tu_nhan_vien=True)
+            self._de_xuat_gop(ma, v["tom_tat"] or v["tieu_de"], [])
             return
         self.dem_ra_soat.pop(ma, None)  # chưa gửi yêu cầu rà soát thì chưa nhắc
         self.xep_ra_soat(ma)
@@ -510,7 +512,7 @@ class PhanViec:
         return True
 
     # ---------- đề xuất gộp, gộp ----------
-    def _de_xuat_gop(self, ma: int, tom_tat: str, canh_bao: list, tu_nhan_vien: bool = False, da_ra_soat: bool = False,
+    def _de_xuat_gop(self, ma: int, tom_tat: str, canh_bao: list, da_ra_soat: bool = False,
                      anh: list | None = None) -> bool:
         v = self.viec(ma)
         du_an = self.du_an["duong_dan"]
@@ -647,7 +649,7 @@ class PhanViec:
     def _xung_dot(self, v: dict, tep: list):
         """Xung đột: dự án chính đã được hủy gộp. Cập nhật nhánh của việc theo nhánh chính và để nhân viên sửa."""
         ma = v["ma"]
-        kq, ds = git_viec.cap_nhat_theo_chinh(v["thu_muc"], self.nhanh_chinh(), giu_xung_dot=True)
+        _, ds = git_viec.cap_nhat_theo_chinh(v["thu_muc"], self.nhanh_chinh(), giu_xung_dot=True)
         self.he_thong(f"Gộp việc #{ma} bị xung đột ở: {', '.join(tep[:10])}. Dự án chính giữ nguyên. Việc được trả cho nhân viên sửa xung đột.",
                       ma_viec=ma)
         self.them_nhac("tn", f"Việc #{ma} bị xung đột khi gộp ({', '.join(tep[:5])}); đã trả cho {v['nguoi']} sửa, xong sẽ đưa bạn rà lại.")
@@ -843,7 +845,7 @@ class PhanViec:
                 + (f" (xung đột ở {', '.join(ds[:5])})" if kq == "xung_dot" else "") + ". Lưu ý khi sửa; khi gộp có thể phải sửa xung đột.")
 
     # ---------- sau mỗi lượt của nhân viên: không tiến triển thì chờ lâu dần ----------
-    def sau_luot_nhan_vien(self, kn, kq: dict):
+    def sau_luot_nhan_vien(self, kn):
         v = self.viec(kn.ma_viec)
         if not v:
             return
@@ -964,6 +966,7 @@ class PhanViec:
                 if not git_viec.co_nhanh(self.du_an["duong_dan"], v["nhanh"] or git_viec.nhanh_viec(v["ma"])):  # máy mới: phần code đã làm không còn
                     db.sua("viec", "ma", v["ma"], {"trang_thai": "cho_lam", "luc_cap_nhat": bay_gio})
                     self.xoa_the_loai("gop", viec=v["ma"])
+        self.kd_mo_lai()
         self.xep_viec_do()
         so = db.mot("SELECT COUNT(*) AS n FROM hang_doi")["n"]
         dang = db.mot("SELECT COUNT(*) AS n FROM viec WHERE trang_thai IN ('cho_lam','dang_lam','dang_sua_lai') AND nguoi IS NOT NULL")["n"]

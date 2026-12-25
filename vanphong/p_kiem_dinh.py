@@ -57,6 +57,21 @@ class PhanKiemDinh:
     def _ai_kiem_dinh(self) -> list[str]:
         return [a for a in AI_RA if self._ai_dung_duoc(a)]
 
+    def kd_mo_lai(self):
+        """App đóng giữa lúc AI của phòng Kiểm định đang chạy: không để đợt đó đứng mãi, vì nó chặn luôn các đợt sau."""
+        db = self.db
+        do = db.nhieu("SELECT id FROM kiem_dinh WHERE trang_thai IN ('dang_ra','dang_gop')")
+        for r in do:
+            db.chay("UPDATE kd_nguoi_ra SET trang_thai='loi' WHERE kd=?", (r["id"],))
+            db.chay("UPDATE kiem_dinh SET trang_thai='xong' WHERE id=?", (r["id"],))
+        if do:
+            db.dat_cd("kd_da_hoi", None)
+            self.he_thong("Phòng Kiểm định: app đóng khi đang rà nên đợt đó bị bỏ dở. Khi trưởng nhóm làm xong lượt kế tiếp, app sẽ hỏi lại bạn.")
+        db.chay("UPDATE kiem_dinh SET trang_thai='dang_ban' WHERE trang_thai='kd_xem'")  # sau lượt trưởng nhóm sẽ xét lại các lỗi bị bác bỏ
+        for r in db.nhieu("SELECT id FROM kiem_dinh WHERE trang_thai='kiem_lai'"):
+            db.chay("UPDATE kiem_dinh SET trang_thai='cho_sua' WHERE id=?", (r["id"],))
+            self.kd_xet_kiem_lai(r["id"])
+
     def kd_xet_hoi(self):
         """Sau lượt trưởng nhóm: kế hoạch đã duyệt, đã có việc xong, không còn việc mở, không còn tin chờ thì hỏi một lần."""
         db, moc = self.db, self.db.lay_cd("ke_hoach_duyet") if self.db else None
@@ -206,7 +221,7 @@ class PhanKiemDinh:
             if not loi or not nd:
                 sai.append(f"K{ma}")
                 continue
-            dong_y = bool(x.get("dong_y"))
+            dong_y = str(x.get("dong_y")).strip().lower() in ("true", "1")  # AI có lúc gửi "false" là chữ
             self.db.chay("UPDATE kd_loi SET trang_thai=? WHERE id=?", ("se_sua" if dong_y else "cho_kd", ma))
             self._kd_ghi(ma, "du_an", ("Đồng ý: " if dong_y else "Bác bỏ: ") + nd)
             ghi.append(f"K{ma}")

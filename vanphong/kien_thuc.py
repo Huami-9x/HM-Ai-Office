@@ -57,6 +57,9 @@ def _doc_muc_luc(d: Path) -> list[tuple[str, str]]:
     return kq
 
 
+MUC_LUC = "muc-luc.md"  # Windows coi là cùng tệp với MUC-LUC.md: không dữ kiện nào được mang tên này
+
+
 def _ghi_muc_luc(d: Path, ds: list[tuple[str, str]]):
     d.mkdir(parents=True, exist_ok=True)
     (d / "MUC-LUC.md").write_text("".join(f"- {t}: {m}\n" for t, m in ds), "utf-8")
@@ -65,9 +68,11 @@ def _ghi_muc_luc(d: Path, ds: list[tuple[str, str]]):
 def ghi_bo_nho(du_an: str, pham_vi: str, ma_tv: str, tep: str, mo_ta: str, noi_dung: str, thay_cho: str = "") -> str:
     d = thu_muc_bo_nho(du_an, pham_vi, ma_tv)
     ten = slug(Path(tep).stem) + ".md"
+    if ten == MUC_LUC:
+        ten = "muc-luc-1.md"
     with _KHOA:
         ds = _doc_muc_luc(d)
-        if thay_cho:
+        if thay_cho and slug(Path(thay_cho).stem) + ".md" != MUC_LUC:
             cu = slug(Path(thay_cho).stem) + ".md"
             if (d / cu).exists() and cu != ten:
                 luu = thu_muc_dl(du_an) / "bo-nho" / "luu-tru"
@@ -109,7 +114,7 @@ def xoa_bo_nho(du_an: str, pham_vi: str, ma_tv: str, tep: str):
     d = thu_muc_bo_nho(du_an, pham_vi, ma_tv)
     ten = Path(tep).name
     with _KHOA:
-        if (d / ten).exists():
+        if (d / ten).exists() and ten.lower() != MUC_LUC:
             luu = thu_muc_dl(du_an) / "bo-nho" / "luu-tru"
             luu.mkdir(parents=True, exist_ok=True)
             shutil.move(str(d / ten), str(luu / f"{time.strftime('%Y%m%d-%H%M%S')}-{ten}"))

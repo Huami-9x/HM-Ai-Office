@@ -27,7 +27,6 @@ textarea { overflow-x: hidden; }
 .nut:hover { filter: brightness(.97); }
 .nut.chinh { background: var(--nhan); color: var(--tren-nhan); }
 .nut svg { width: 18px; height: 18px; vertical-align: middle; }
-.nut.dam { background: var(--chu); color: var(--nen); }
 .nut.nguy { color: var(--do-chu); }
 .nut.nho { padding: 6px 11px; font-size: 12px; min-height: 30px; }
 .nut.trong { background: transparent; }

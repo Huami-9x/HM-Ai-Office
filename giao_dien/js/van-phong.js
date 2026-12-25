@@ -187,7 +187,9 @@ export function PhongChung({ tt, lenh, them_tin_cu, cuoi }) {
     return () => xem.disconnect();
   }, []);
   const khi_cuon = () => {
-    const o = cuon.current, cach = o.scrollHeight - o.scrollTop - o.clientHeight;
+    const o = cuon.current;
+    if (!o) return;  // vừa đổi sang bố cục khác
+    const cach = o.scrollHeight - o.scrollTop - o.clientHeight;
     // chỉ thôi bám khi người dùng kéo lên; nội dung dài ra cũng làm xa đáy nhưng không tính
     if (cach < 40) bam.current = true; else if (o.scrollTop < vi_tri.current) bam.current = false;
     vi_tri.current = o.scrollTop; dat_xa(cach > 200);

@@ -12,7 +12,6 @@ from .mo_hinh import MUC_NGHI
 
 THU_MUC_ANH_VAI = Path(__file__).resolve().parent.parent / "giao_dien" / "anh-vai"  # bộ ảnh đại diện mặc định
 AI_HOP_LE = ("claude", "antigravity", "codex", "deepseek")
-VAI_CO_SAN = ["Lập trình", "Kiểm thử", "Thiết kế"]
 
 
 class PhanDoi:

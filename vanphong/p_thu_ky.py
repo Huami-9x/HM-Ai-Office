@@ -142,7 +142,9 @@ class PhanThuKy:
         tom_tat = " ".join(moi.pop("tom_tat"))
         with self._khoa:
             ds = self.ds_ke_hoach()
-            bc = self._ke_hoach_moc(ds, moc)["bao_cao"]
+            bc = self._ke_hoach_moc(ds, moc).get("bao_cao")
+            if bc is None:  # kế hoạch mới đã thay kế hoạch này (chưa giao việc nào nên trùng mốc)
+                return
             if moi["da_lam"]:
                 cu = bc.get("muc") or {}
                 doi = {"thu_ky": "xong", "ly_do": "", "tom_tat": tom_tat, "muc": {m: x or cu.get(m, []) for m, x in moi.items()}}

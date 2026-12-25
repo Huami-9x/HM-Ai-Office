@@ -58,7 +58,7 @@ export function TrangKiemDinh({ tt, lenh }) {
         <tbody>${ds.map((x) => html`<${DongLoi} key=${x.id} x=${x} ten_ai=${tt.ten_ai} mo=${mo === x.id} dat_mo=${dat_mo}
           lenh=${async (l, d) => { await lenh(l, d); tai(); }} />`)}</tbody></table></div>
       <p class="ghi-chu">Bấm vào một lỗi để xem hai bên đã trao đổi gì.</p>`}
-      ${!dot.loi.length && html`<p class="trong-rong">${["dang_ra", "dang_gop"].includes(dot.trang_thai) ? "Đang chờ các AI rà xong." : "Không thấy lỗi nào."}</p>`}
+      ${!dot.loi.length && html`<p class="trong-rong">${["dang_ra", "dang_gop"].includes(dot.trang_thai) ? "Đang chờ các AI rà xong." : dot.nguoi_ra.some((r) => r.trang_thai === "xong") ? "Không thấy lỗi nào." : "Đợt này chưa AI nào rà được."}</p>`}
     </section>`}
   </main>`;
 }
