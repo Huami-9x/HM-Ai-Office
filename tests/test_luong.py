@@ -17,6 +17,8 @@ sys.path.insert(0, str(GOC))
 from vanphong import cai_dat as cd_mod  # noqa: E402
 
 GIA = GOC / "tests" / "gia"
+# Python của dự án người dùng, khác Python chạy app khi kiểm bộ cài (Python đóng kèm không tự tìm mô-đun trong thư mục dự án)
+PY_DU_AN = os.environ.get("PY_DU_AN", sys.executable)
 
 
 def git(cwd, *ts):
@@ -68,7 +70,7 @@ class NenLuong(unittest.TestCase):
         threading.Thread(target=self.may.serve_forever, daemon=True).start()
         self.lenh("mo_du_an", duong_dan=str(self.da))
         # duyệt lệnh kiểm: chỉ cần import được
-        self.lenh("du_an_cai_dat", lenh_kiem={"test": f'"{sys.executable}" -B -c "import tinh_toan"', "kiem_loi": ""})
+        self.lenh("du_an_cai_dat", lenh_kiem={"test": f'"{PY_DU_AN}" -B -c "import tinh_toan"', "kiem_loi": ""})
         self.vp.ke_hoach_da_duyet = lambda: True  # bài về duyệt kế hoạch thì xóa dòng này
         self.lenh("du_an_cai_dat", phan_bien_ke_hoach=False)  # bài về phản biện (test_phan_bien.py) thì bật lại
         self.tu_tra_loi_quyen = True
@@ -223,7 +225,7 @@ class LuongChinh(NenLuong):
         self.assertIn("sửa tay", nd)
 
     def test_kiem_tren_nhanh_chinh_hong_thi_hoan_tac(self):
-        self.lenh("du_an_cai_dat", lenh_kiem={"test": f'"{sys.executable}" -c "import os,sys; sys.exit(1 if os.path.exists(\'khoa.txt\') else 0)"',
+        self.lenh("du_an_cai_dat", lenh_kiem={"test": f'"{PY_DU_AN}" -c "import os,sys; sys.exit(1 if os.path.exists(\'khoa.txt\') else 0)"',
                                               "kiem_loi": ""})
         self.giao()
         gop = self.cho(lambda: self.the("gop", viec=1), mo_ta="thẻ gộp")
@@ -361,7 +363,7 @@ class LuongChinh(NenLuong):
     def _duyet_viec_giao_thang(self):
         """Việc #1 có đổi tệp, đã bấm Đưa vào; lệnh test trên dự án chính chạy lâu nên app còn đang gộp."""
         self.lenh("sua_thanh_vien", ma="laptrinh1", ai="claude")
-        self.lenh("du_an_cai_dat", lenh_kiem={"test": f'"{sys.executable}" -c "import os,time; time.sleep(6*os.path.isdir(\'.git\'))"', "kiem_loi": ""})
+        self.lenh("du_an_cai_dat", lenh_kiem={"test": f'"{PY_DU_AN}" -c "import os,time; time.sleep(6*os.path.isdir(\'.git\'))"', "kiem_loi": ""})
         self.lenh("gui_tin", den="laptrinh1", noi_dung="Ghi chú giúp mình")
         gop = self.cho(lambda: self.the("gop", viec=1), mo_ta="thẻ gộp")
         self.lenh("tra_loi_the", id=gop["id"], chon="dua_vao")
@@ -592,7 +594,7 @@ class BuocBayToiMuoi(NenLuong):
         kien_thuc.ghi_bai_hoc(str(self.da), "chung", "Sửa ngoài phạm vi", "", "Chỉ sửa trong phạm vi")
         for i in range(2):
             kien_thuc.ghi_bai_thu(str(self.da), {"ten": f"Bài {i}", "muc_tieu": "Tạo tệp ket_qua.txt", "pham_vi": ["ket_qua.txt"],
-                                                 "lenh_kiem": f'"{sys.executable}" -c "import os,sys; sys.exit(0 if os.path.exists(\'ket_qua.txt\') else 1)"'})
+                                                 "lenh_kiem": f'"{PY_DU_AN}" -c "import os,sys; sys.exit(0 if os.path.exists(\'ket_qua.txt\') else 1)"'})
         kq = self.lenh("nang_cap")
         self.assertTrue(kq["can_xac_nhan"])
         self.assertIn("5 lượt", kq["chu"])

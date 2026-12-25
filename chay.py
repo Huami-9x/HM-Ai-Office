@@ -81,6 +81,8 @@ def main():
         if not khoa:
             bao_dang_chay()
             return
+        if sys.platform == "win32":  # bộ cài thấy tên này thì nhắc đóng app trước khi nâng bản hay gỡ
+            ctypes.windll.kernel32.CreateMutexW(None, False, "HM-Ai-Office-dang-chay")
         loi = ToaNha(CaiDat())
         token = secrets.token_hex(16)
         may = tim_cong(lambda c: tao_may_chu(loi, token, c))

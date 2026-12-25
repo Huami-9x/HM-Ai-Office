@@ -1,11 +1,12 @@
 # HM Ai Office 2.0 — hướng dẫn
 
 ## Cài đặt
-1. Bấm đúp `cai-dat.bat`. Lối tắt "HM Ai Office" trên Desktop sẽ mở bản này. Máy chưa có Python thì tệp này hỏi rồi mở trang tải; cài xong bấm đúp lại.
+1. Chạy bộ cài `HM-Ai-Office-Setup-….exe`, rồi mở app bằng biểu tượng "HM Ai Office" trong menu Start hoặc trên Desktop. Lên bản mới thì đóng app rồi chạy bộ cài mới. Gỡ ở Settings → Apps.
+   - **Dùng bản zip:** bấm đúp `cai-dat.bat`, lối tắt "HM Ai Office" trên Desktop sẽ mở bản này. Máy chưa có Python thì tệp này hỏi rồi mở trang tải; cài xong bấm đúp lại.
    - **Không phải cài sẵn mọi thứ.** Dùng tới tính năng nào mà máy thiếu phần mềm thì app hiện hộp "Cần cài thêm…": bấm **Mở trang tải** để tới trang chính thức, cài xong bấm **Cài xong, làm tiếp**, không phải mở lại app. Bấm **Để sau** thì thôi, phần khác của app vẫn chạy.
    - Git cần cho mọi dự án. Claude Code, Antigravity, Codex chỉ cần khi có người trong đội dùng AI đó. Node.js chỉ cần khi cho AI dùng trình duyệt riêng.
    - Nhắn cho người mà máy chưa có AI của họ thì tin vẫn giữ. Cài xong bấm nút **Cài …** trong khung chat của người đó là tin tự chạy.
-2. Bấm đúp `chay-thu-tu-dong.bat` để chạy bộ kiểm tra tự động. Bộ này dùng AI giả lập, không tốn lượt.
+2. Chỉ có trong bản zip: bấm đúp `chay-thu-tu-dong.bat` để chạy bộ kiểm tra tự động. Bộ này dùng AI giả lập, không tốn lượt.
 3. Bấm đúp `thu-cli-that.bat` để thử với Claude và agy **thật**:
    - chạy trong một dự án tạm, tốn khoảng 5–8 lượt AI;
    - kết quả ghi vào `thu-cli-that-ket-qua.txt`, gửi tệp này cho AI đang sửa app giúp bạn.
@@ -55,7 +56,7 @@
   - **Văn phòng 3D:** cả đội là nhân vật trong một văn phòng 3D. Ai đang làm thì ngồi vào bàn, rảnh thì đi lại nghỉ ngơi, chờ bạn quyết thì có nhãn vàng. Bấm vào người để mở chat. **Đi dạo trong phòng** để đi bằng phím W A S D, lại gần ai bấm **E** là mở chat với người đó, **Esc** để ra. Hai mục riêng của bố cục này nằm trong **Cài đặt**, ngay dưới chỗ chọn bố cục:
     - **Độ đẹp 3D:** Cao, Vừa, Nhẹ. Máy giật hoặc nóng thì chọn Nhẹ.
     - **Ánh sáng trong phòng 3D:** **Theo app** (chủ đề sáng là ban ngày, chủ đề tối là ban đêm); **Theo giờ thật** (nắng, bầu trời, đèn đổi dần theo đồng hồ máy); **Vòng 1 tiếng** (60 phút đi hết một ngày: đầu giờ là sáng sớm, phút 15 trưa, phút 30 hoàng hôn, phút 45 nửa đêm). Chỉ đổi ánh sáng trong phòng, màu của app giữ nguyên.
-    - **Người rảnh làm gì:** ai rảnh thỉnh thoảng đi lại trong phòng. **Khoảng trống phía trước** là chỗ ra nhảy và tập thể dục cho đỡ mỏi: sáu điệu nhảy (Macarena, con gà, chuột Mickey, robot, gấu, kiến), cứ hai điệu lại có một lượt thể dục, có người ra thì người khác hay ra cùng. **Hai cabin** để gọi điện và xem laptop. **Góc đọc sách** cạnh cửa sổ. **Góc máy in** để lấy tài liệu. Giao việc là họ về bàn. Muốn thêm bài nhảy mới (cần Blender, Node và git): quay hoặc chọn video có đúng một người, thấy cả đầu lẫn chân, máy quay đứng yên, rồi chạy `powershell -ExecutionPolicy Bypass -File bai-nhay\lam-bai-nhay.ps1 -Tep D:\nhay.mp4 -Ten bai_moi -Tu 5 -Den 25` (lấy từ giây 5 đến giây 25). Nhận cả tệp FBX, BVH.
+    - **Người rảnh làm gì:** ai rảnh thỉnh thoảng đi lại trong phòng. **Khoảng trống phía trước** là chỗ ra nhảy và tập thể dục cho đỡ mỏi: sáu điệu nhảy (Macarena, con gà, chuột Mickey, robot, gấu, kiến), cứ hai điệu lại có một lượt thể dục, có người ra thì người khác hay ra cùng. **Hai cabin** để gọi điện và xem laptop. **Góc đọc sách** cạnh cửa sổ. **Góc máy in** để lấy tài liệu. Giao việc là họ về bàn. Muốn thêm bài nhảy mới (cần bản zip, Blender, Node và git): quay hoặc chọn video có đúng một người, thấy cả đầu lẫn chân, máy quay đứng yên, rồi chạy `powershell -ExecutionPolicy Bypass -File bai-nhay\lam-bai-nhay.ps1 -Tep D:\nhay.mp4 -Ten bai_moi -Tu 5 -Den 25` (lấy từ giây 5 đến giây 25). Nhận cả tệp FBX, BVH.
   - Ở ba kiểu này, cả đội nằm ở đáy trang. Bấm vào một người thì mở chat, bấm lần nữa thì đóng. Thiếu chỗ thì mọi người co lại còn ảnh tròn, bấm vào ai thì người đó bung đầy đủ.
   - Ở mọi bố cục, khi AI xin quyền thì thẻ có nút **Cho phép** và **Từ chối** tự hiện ra.
 - **Ảnh đại diện** theo chức danh (lập trình, kiểm thử, thiết kế, kế toán… 42 ảnh), màu viền theo AI. Đổi chức danh thì ảnh tự đổi; chức danh lạ thì dùng ảnh “Hành chính Văn phòng”. Muốn đổi ảnh riêng một người: mở Cài đặt người đó → **Đổi ảnh** (chọn trong 42 ảnh) hoặc **Tải ảnh lên**; **Về ảnh theo chức danh** để bỏ.
@@ -170,6 +171,7 @@ Trong khung chat của từng người: bấm nút ảnh, dán bằng Ctrl+V, ho
 - **Cài đặt dự án:** mục đích, tài liệu tham khảo, các AI được dùng, lệnh test, lệnh kiểm lỗi, lệnh build (nút "Chạy build"), quyền sửa code của trưởng nhóm.
 
 ## Nơi lưu
+Thư mục `du-lieu` nằm trong thư mục của app. Cài bằng bộ cài thì đó là `%LOCALAPPDATA%\Programs\HM Ai Office\du-lieu`, trừ khi bạn chọn chỗ khác lúc cài.
 - **Cài đặt của app:** `du-lieu\cai-dat.json`. **Key DeepSeek (đã mã hóa):** `du-lieu\deepseek.khoa`. **Chức danh theo ngành đã nhớ:** `du-lieu\nganh-nghe.json`.
 - **Dữ liệu của mỗi dự án:** `<dự án>\.van-phong-ai\`. Git được dặn bỏ qua thư mục này. Trong đó gồm:
   - `van-phong.db`: đội, việc, tin;

@@ -455,7 +455,7 @@ class TruongNhomTuQuyet(NenLuong):
         self.assertIn("- Viết hàm, rồi thử", t["chi_tiet"])
         self.lenh("tra_loi_the", id=t["id"], chon="tu_choi", ly_do="Thêm nút xóa")
         self.assertFalse(self.vp.ke_hoach_da_duyet())
-        self.cho(lambda: self.vp.db.mot("SELECT 1 AS c FROM hang_doi WHERE noi_dung LIKE '%Góp ý: Thêm nút xóa%'"), mo_ta="góp ý")
+        self.cho(lambda: self.vp.db.mot("SELECT 1 AS c FROM tin WHERE nguoi='truong_nhom' AND noi_dung LIKE '%Góp ý: Thêm nút xóa%'"), mo_ta="trưởng nhóm nhận góp ý")
         self.lenh("tra_loi_the", id=self.trinh()["id"], chon="cho_phep")
         self.lenh("gui_tin", den="truong_nhom", noi_dung="nhớ làm gọn")  # chưa giao việc nào: vẫn giữ lần duyệt
         self.assertTrue(self.vp.ke_hoach_da_duyet())

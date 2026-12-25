@@ -53,21 +53,30 @@ Bấm vào ảnh để xem video khoảng một phút, có nhạc, quay trên b�
 **Điều khiển từ điện thoại** khi ra ngoài mà máy vẫn bật, qua tài khoản Cloudflare miễn phí của bạn, không cần cài gì trên điện thoại.
 
 ### Cần có
-- Windows 10 hoặc 11.
-- [Python](https://www.python.org/downloads/) 3.11 trở lên. Khi cài, đánh dấu ô "Add python.exe to PATH".
+- Windows 10 hoặc 11, bản 64-bit.
 - Các phần dưới đây **không phải cài sẵn hết**: dùng tới tính năng nào mà thiếu thì app hỏi rồi mở trang tải chính thức, cài xong làm tiếp ngay.
   - [Git](https://git-scm.com/downloads/win): mở hoặc tạo dự án nào cũng cần.
   - Ít nhất một công cụ AI đã cài và đăng nhập. DeepSeek chạy nhờ Claude Code nên cần có Claude Code trên máy. Đội mặc định dùng Claude Code làm trưởng nhóm và Antigravity làm nhân viên, đổi được trong app.
   - [Node.js](https://nodejs.org/en/download): chỉ cần khi cho AI dùng trình duyệt riêng, hoặc lúc cài điều khiển từ điện thoại.
 
 ### Cài đặt
+**Bằng bộ cài (dễ nhất, không cần Python, không cần quyền quản trị)**
+1. Tải `HM-Ai-Office-Setup-<phiên bản>.exe` ở trang [Releases](https://github.com/Huami-9x/HM-Ai-Office/releases/latest), bấm đúp rồi làm theo từng bước.
+2. Bộ cài chưa có chữ ký số nên Windows có thể cảnh báo. Đã tải đúng từ trang Releases thì bấm **More info** → **Run anyway**. Muốn chắc hơn thì so mã `sha256` như ở phần bản zip bên dưới.
+3. Mở app bằng biểu tượng **HM Ai Office** trong menu Start hoặc trên Desktop. Muốn ghim xuống thanh tác vụ: khi app đang mở, bấm chuột phải biểu tượng của app ở đó rồi chọn ghim.
+
+- **Lên bản mới:** đóng app, chạy bộ cài mới. Cài đặt, tài khoản và kỹ năng bạn thêm được giữ nguyên.
+- **Gỡ:** Settings → Apps → Installed apps → **HM Ai Office** → Uninstall. Bộ gỡ hỏi có xóa luôn dữ liệu của app không, còn thư mục dự án của bạn thì không bị đụng tới.
+- **Đang dùng bản zip:** bộ cài tạo một bản riêng, chưa có dữ liệu cũ. Đăng nhập lại các AI rồi mở lại thư mục dự án là thấy lại đội và phiếu việc. Bản zip cũ vẫn chạy được, lối tắt của nó đổi tên thành "HM Ai Office (bản zip cũ)". Đừng mở cùng một dự án ở cả hai bản.
+
+**Bằng bản zip (cần [Python](https://www.python.org/downloads/) 3.11 trở lên, khi cài đánh dấu ô "Add python.exe to PATH")**
 1. Tải tệp `HM-Ai-Office-<phiên bản>.zip` ở trang [Releases](https://github.com/Huami-9x/HM-Ai-Office/releases/latest) rồi giải nén vào một thư mục cố định, hoặc dùng lệnh:
    ```powershell
    git clone https://github.com/Huami-9x/HM-Ai-Office.git
    ```
    Muốn chắc tệp zip không bị ai sửa: mở PowerShell ở thư mục chứa tệp, chạy lệnh dưới (đổi số phiên bản), rồi so mã in ra với dòng `sha256` cạnh tệp trên trang Releases. Khác nhau thì đừng cài.
    ```powershell
-   Get-FileHash .\HM-Ai-Office-2.6.1.zip
+   Get-FileHash .\HM-Ai-Office-2.7.0.zip
    ```
 2. Bấm đúp `cai-dat.bat`, chờ tới khi báo "Xong". Windows có thể hỏi trước khi chạy tệp tải từ mạng.
 3. Mở app bằng biểu tượng **HM Ai Office** trên Desktop.
@@ -179,21 +188,30 @@ Click the image to watch the one-minute video (with music), recorded on the **Ta
 **Phone control** while you are away and the computer stays on, through your own free Cloudflare account, with nothing to install on the phone.
 
 ### Requirements
-- Windows 10 or 11.
-- [Python](https://www.python.org/downloads/) 3.11 or later. Tick "Add python.exe to PATH" during setup.
+- Windows 10 or 11, 64-bit.
 - You **do not need to install everything below up front**. When a feature needs something that is missing, the app asks and opens the official download page, then continues once it is installed.
   - [Git](https://git-scm.com/downloads/win): needed to open or create any project.
   - At least one AI tool, installed and signed in. DeepSeek runs through Claude Code, so it needs Claude Code installed. The default team uses Claude Code as the lead and Antigravity as staff. You can change this in the app.
   - [Node.js](https://nodejs.org/en/download): only for the AI browser, or while setting up phone control.
 
 ### Installation
+**With the installer (easiest, no Python or administrator rights needed)**
+1. Download `HM-Ai-Office-Setup-<version>.exe` from the [Releases](https://github.com/Huami-9x/HM-Ai-Office/releases/latest) page, double-click it and follow the steps. The installer is in Vietnamese: **Tiếp tục** is Next, **Cài đặt** is Install, **Xong** is Finish.
+2. The installer is not code-signed yet, so Windows may warn you. If you downloaded it from the Releases page, click **More info** → **Run anyway**. To be sure, compare the `sha256` as described for the zip below.
+3. Open the app with the **HM Ai Office** icon in the Start menu or on your desktop. To pin it to the taskbar, right-click the app's taskbar icon while it is open and choose pin.
+
+- **Updating:** close the app and run the new installer. Your settings, accounts and added skills are kept.
+- **Uninstalling:** Settings → Apps → Installed apps → **HM Ai Office** → Uninstall. It asks whether to delete the app's data too. Your project folders are never touched.
+- **Already using the zip:** the installer creates a separate copy without your old data. Sign in to your AI tools again and reopen your project folders to get the teams and tasks back. The zip copy still works, and its shortcut is renamed "HM Ai Office (bản zip cũ)". Do not open the same project in both copies.
+
+**With the zip (needs [Python](https://www.python.org/downloads/) 3.11 or later, tick "Add python.exe to PATH" during setup)**
 1. Download `HM-Ai-Office-<version>.zip` from the [Releases](https://github.com/Huami-9x/HM-Ai-Office/releases/latest) page and extract it to a permanent folder, or run:
    ```powershell
    git clone https://github.com/Huami-9x/HM-Ai-Office.git
    ```
    To make sure the zip has not been tampered with, open PowerShell in its folder, run the command below (change the version), and compare the output with the `sha256` shown next to the file on the Releases page. If they differ, do not install it.
    ```powershell
-   Get-FileHash .\HM-Ai-Office-2.6.1.zip
+   Get-FileHash .\HM-Ai-Office-2.7.0.zip
    ```
 2. Double-click `cai-dat.bat` and wait until it says "Xong" (done). Windows may ask for confirmation before running a downloaded file.
 3. Open the app with the **HM Ai Office** icon on your desktop.
