@@ -12,6 +12,8 @@ from .tien_ich import KHONG_HIEN_CUA_SO, TREN_WINDOWS
 from .tien_trinh import ViecNhom
 
 THOI_HAN_GIAY = 600
+KHONG_DOI = {"dat": True, "tep_ngoai": [], "tep_doi": [],  # tạo ảnh trên web, tra cứu…: lệnh test hỏng cũng không phải lỗi của việc
+             "phan": [{"ten": "Việc không đổi tệp nào nên không chạy lệnh test", "dat": True, "chua_kiem": True, "ra": ""}]}
 
 
 def doan_lenh(du_an: str) -> dict:

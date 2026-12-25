@@ -107,7 +107,7 @@ export const dai = (giay) => {
 };
 
 export const TEN_TT_VIEC = {
-  cho_lam: "Chờ làm", dang_lam: "Đang làm", bi_chan: "Bị chặn", cho_duyet: "Chờ duyệt",
+  cho_lam: "Chờ làm", dang_lam: "Đang làm", bi_chan: "Đang vướng", cho_duyet: "Chờ duyệt",
   dang_sua_lai: "Đang sửa lại", xong: "Xong", huy: "Đã hủy",
 };
 

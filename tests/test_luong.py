@@ -316,6 +316,7 @@ class LuongChinh(NenLuong):
         self.assertIsNone(self.vp.db.mot("SELECT ma FROM luot WHERE thanh_vien='truong_nhom'"), "trưởng nhóm không bị gọi")
 
     def test_viec_khong_doi_tep_van_nhan_du_cau_tra_loi(self):
+        self.lenh("du_an_cai_dat", lenh_kiem={"test": "exit 1", "kiem_loi": ""})  # việc tạo ảnh trên web: không có code để chạy thử
         self.lenh("sua_thanh_vien", ma="laptrinh1", ai="claude")
         self.lenh("gui_tin", den="laptrinh1", noi_dung='#GỌI bao_cao_xong {"tom_tat": "Có 1 hàm"}\n#NGỦ 1.5')
         self.cho(lambda: self.viec(1) and self.viec(1)["trang_thai"] == "xong", mo_ta="việc xong")
@@ -323,6 +324,13 @@ class LuongChinh(NenLuong):
         self.assertEqual(l["trang_thai"], "xong")
         self.assertGreater(l["token"], 0)
         self.cho(lambda: self.vp.db.mot("SELECT id FROM tin WHERE nguoi='laptrinh1' AND den='nguoi_dung'"), mo_ta="câu trả lời cuối")
+
+    def test_nhan_them_luc_viec_khong_doi_tep_dang_dong_thi_khong_mat_tin(self):
+        self.lenh("sua_thanh_vien", ma="laptrinh1", ai="claude")
+        self.lenh("gui_tin", den="laptrinh1", noi_dung='#GỌI bao_cao_xong {"tom_tat": "Đã tạo ảnh"}\n#NGỦ 2')
+        self.cho(lambda: self.viec(1) and self.viec(1)["trang_thai"] == "cho_duyet" and self.viec(1)["cong"], mo_ta="báo xong, đang viết nốt câu trả lời")
+        self.lenh("gui_tin", den="laptrinh1", noi_dung="Tạo thêm một ảnh nữa\n#NGỦ 1")
+        self.cho(lambda: len(self.vp.db.nhieu("SELECT ma FROM luot WHERE ma_viec=1 AND trang_thai='xong'")) == 2, giay=20, mo_ta="lượt của tin nhắn thêm")
 
     def test_huy_viec_giua_luot_khong_de_luot_treo(self):
         os.environ["GIA_CHAM"] = "20"

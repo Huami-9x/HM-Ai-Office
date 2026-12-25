@@ -32,15 +32,18 @@ uid=1_0 RootWebArea "Flow" url="https://flow.google.com/project/1"
   uid=1_5 "Create"
   uid=1_6 link "Trợ giúp" url="https://flow.google.com/tro-giup"
 '''
-# bộ công cụ giả: có hai công cụ, chụp trang thì trả CHUP, còn lại nhắc lại lời gọi
-MCP_GIA = f'''import json, sys
+# bộ công cụ giả: có hai công cụ, chụp trang thì trả CHUP (hoặc tệp .trang nếu bài kiểm có ghi), còn lại nhắc lại lời gọi
+MCP_GIA = f'''import json, os, sys
+def trang(p):
+    f = __file__ + ".trang"
+    return open(f, encoding="utf-8").read() if os.path.exists(f) else {CHUP!r} + json.dumps(p["arguments"])
 for d in sys.stdin:
     t = json.loads(d); m = t.get("method"); p = t.get("params") or {{}}
-    if t.get("id") is None: continue
+    if t.get("id") is None or m.startswith("notifications/"): continue
     if m == "initialize": kq = {{"khai": p["capabilities"]}}
     elif m == "tools/list": kq = {{"tools": [{{"name": "click"}}, {{"name": "evaluate_script"}}, {{"name": "take_snapshot", "inputSchema": {{"properties": {{"verbose": {{"type": "boolean"}}}}}}}}]}}
     elif p["name"] == "list_pages": kq = {{"content": [{{"type": "text", "text": "## Pages\\n1: about:blank [selected]\\n7: about:blank#" + open(__file__ + ".tab").read()}}]}}
-    elif p["name"] == "take_snapshot": kq = {{"content": [{{"type": "text", "text": {CHUP!r} + json.dumps(p["arguments"])}}]}}
+    elif p["name"] == "take_snapshot": kq = {{"content": [{{"type": "text", "text": trang(p)}}]}}
     else: kq = {{"content": [{{"type": "text", "text": "đã chạy " + p["name"] + ("\\n## Opened pages\\n8: T" if p["arguments"].get("uid") == "1_6" else "")}}]}}
     if m == "tools/call": print(p["name"], json.dumps(p["arguments"]), file=open(__file__ + ".ghi", "a"))
     print(json.dumps({{"jsonrpc": "2.0", "id": t["id"], "result": kq}}), flush=True)
@@ -180,10 +183,11 @@ class QuaApp(NenLuong):
         self.addCleanup(lambda: (p.kill(), p.wait(), p.stdin.close(), p.stdout.close()))
         ra = queue.Queue()
         threading.Thread(target=lambda: [ra.put(json.loads(d)) for d in p.stdout], daemon=True).start()
-        ma = iter(range(1, 99))
+        self.ma_goi = 0
 
         def goi(pt, **ts):
-            p.stdin.write(json.dumps({"jsonrpc": "2.0", "id": next(ma), "method": pt, "params": ts}) + "\n")
+            self.ma_goi += 1
+            p.stdin.write(json.dumps({"jsonrpc": "2.0", "id": self.ma_goi, "method": pt, "params": ts}) + "\n")
             p.stdin.flush()
             return ra
         return goi
@@ -217,7 +221,7 @@ class QuaApp(NenLuong):
         goi = self.noi()
         self.assertEqual(goi("initialize", capabilities={"roots": {}}).get(timeout=20)["result"]["khai"], {})
         ds = goi("tools/list").get(timeout=20)["result"]["tools"]
-        self.assertEqual([t["name"] for t in ds], ["click", "take_snapshot"])
+        self.assertEqual([t["name"] for t in ds], ["click", "take_snapshot", "wait_for", "lam_loat"])
         self.assertEqual(list(ds[1]["inputSchema"]["properties"]), ["tim"], "bản đủ rất dài, có là AI chọn ngay")
         chu = lambda r: (r["result"]["content"][0]["text"], bool(r["result"].get("isError")))
         gon, du = (chu(goi("tools/call", name="take_snapshot", arguments={"pageId": 2, **them}).get(timeout=20))[0] for them in ({}, {"verbose": True}))
@@ -272,7 +276,7 @@ class QuaApp(NenLuong):
         goi = self.noi()
         lam = lambda ten, **ts: [c["text"] for c in goi("tools/call", name=ten, arguments=ts).get(timeout=20)["result"]["content"]]
         with mock.patch.object(chrome_rieng.ChromeRieng, "mo_tab", lambda s, dau: tab.write_text(dau)), mock.patch.object(chrome_rieng.MAY, "luc_tab", 0.0):
-            self.assertEqual(lam("new_page", url="https://flow.google.com/a", background=False), ["Tab của bạn: pageId=7", "đã chạy navigate_page"])
+            self.assertEqual(lam("new_page", url="https://flow.google.com/a", background=False), ["Tab của bạn: pageId=7\nđã chạy navigate_page\n" + mcp_chrome.rut_gon(CHUP) + '{"pageId": 7}'], "đưa luôn nội dung trang, đỡ một bước")
             lam("select_page", pageId=7, bringToFront=True)
             lam("take_screenshot", pageId=7)
             self.assertEqual(chrome_rieng.MAY.luc_tab, 0.0)
@@ -281,8 +285,88 @@ class QuaApp(NenLuong):
             lam("take_screenshot", pageId=7)
             self.assertGreater(chrome_rieng.MAY.luc_tab, 0, "app biết để trả bàn phím lại cho người dùng")
         self.assertEqual([d for d in ghi.read_text().splitlines() if not d.startswith("list_pages")], [
-            'navigate_page {"pageId": 7, "type": "url", "url": "https://flow.google.com/a"}', 'select_page {"pageId": 7}', 'take_screenshot {"pageId": 7}',
+            'navigate_page {"pageId": 7, "type": "url", "url": "https://flow.google.com/a"}', 'take_snapshot {"pageId": 7}', 'select_page {"pageId": 7}', 'take_screenshot {"pageId": 7}',
             'take_snapshot {"pageId": 7}', 'click {"pageId": 7, "uid": "1_6"}', 'select_page {"pageId": 7, "bringToFront": true}', 'take_screenshot {"pageId": 7}'])
+
+
+    def _trang(self, them: str = "", *bo: str):
+        """Đổi nội dung trang mà bộ công cụ giả chụp được."""
+        tam = self.goc / "trang.tam"
+        tam.write_text("".join(d + "\n" for d in CHUP.splitlines() if not any(b in d for b in bo)) + them, "utf-8")
+        os.replace(tam, self.goc / "mcp_gia.py.trang")
+
+    def _goi_san(self):
+        self.lenh("sua_thanh_vien", ma=self.ma, dung_chrome=True)
+        goi = self.noi()
+
+        def lam(ten, **ts):
+            kq = goi("tools/call", name=ten, arguments=ts).get(timeout=20)["result"]
+            return kq["content"][0]["text"], bool(kq.get("isError"))
+        return goi, lam
+
+    def test_cho_chu_hien_ra_hoac_bien_mat(self):
+        """Chờ đúng cái AI nhìn thấy trong bản chụp trang; hết giờ thì đưa luôn nội dung trang chứ không chỉ báo lỗi."""
+        _, lam = self._goi_san()
+        self._trang('  uid=2_0 "Đang trong hàng đợi"\n')
+        threading.Timer(0.8, self._trang, ['  uid=3_0 image "Ảnh mèo"\n']).start()
+        luc = time.monotonic()
+        chu, loi = lam("wait_for", pageId=2, mat=["hàng đợi", "%"], timeout=15000)
+        self.assertLess(time.monotonic() - luc, 6)
+        self.assertEqual((loi, "Ảnh mèo" in chu), (False, True), chu)
+        threading.Timer(0.8, self._trang, ['  uid=4_0 button "Tải xuống"\n']).start()
+        self.assertIn('uid=4_0 button "Tải xuống"', lam("wait_for", pageId=2, text=["Download", "Tải xuống"], timeout=15000)[0])
+        chu, loi = lam("wait_for", pageId=2, text=["không có đâu"], timeout=300)
+        self.assertIn("không có đâu", chu)
+        self.assertIn('uid=4_0 button "Tải xuống"', chu, "có sẵn trang, khỏi mất một bước chụp lại")
+        self.assertFalse(loi)
+
+    def test_gop_nhieu_thao_tac_van_hoi_truoc_nut_ton_credit(self):
+        _, lam = self._goi_san()
+        ghi = self.goc / "mcp_gia.py.ghi"
+        self.tu_tra_loi_quyen = "tay"
+        buoc = [{"cong_cu": "click", "nut": "settings"}, {"cong_cu": "fill", "nut": "What do you want to create?", "value": "mèo mướp"},
+                {"cong_cu": "click", "nut": "arrow_forwardCreate", "vai": "button"}, {"cong_cu": "press_key", "key": "Escape"}]
+        for chon in ("tu_choi", "cho_phep"):
+            ghi.unlink(missing_ok=True)
+            kq = queue.Queue()
+            threading.Thread(target=lambda: kq.put(lam("lam_loat", pageId=2, buoc=buoc)), daemon=True).start()
+            the = self.cho(lambda: self.the("quyen"), mo_ta="thẻ hỏi trước khi bấm tạo")
+            self.assertIn("“Create”", the["ngan"])
+            self.assertIn("mèo mướp", the["chi_tiet"])
+            self.lenh("tra_loi_the", id=the["id"], chon=chon)
+            chu, loi = kq.get(timeout=20)
+            da = [d for d in ghi.read_text().splitlines() if not d.startswith("take_snapshot")]
+            dau = ['click {"uid": "1_4", "pageId": 2}', 'fill {"value": "m\\u00e8o m\\u01b0\\u1edbp", "uid": "1_1", "pageId": 2}']
+            sau = ['click {"uid": "1_2", "pageId": 2}', 'press_key {"key": "Escape", "pageId": 2}']
+            self.assertEqual([(d.split()[0], json.loads(d.split(" ", 1)[1])) for d in da],
+                             [(d.split()[0], json.loads(d.split(" ", 1)[1])) for d in dau + (sau if chon == "cho_phep" else [])])
+            self.assertEqual(loi, chon == "tu_choi", chu)
+            self.assertIn('uid=1_4 button "Settings"', chu, "xong hay dừng giữa chừng đều đưa nội dung trang")
+        self.assertIn("4 bước", chu)
+
+    def test_gop_buoc_gap_cho_la_thi_dung(self):
+        goi, lam = self._goi_san()
+        ghi = self.goc / "mcp_gia.py.ghi"
+        self._trang('  uid=2_0 radio "Settings"\n  uid=2_1 button "Mở" disableable disabled\n')
+        with self.subTest("trùng tên thì hỏi lại, không đoán"):
+            chu, loi = lam("lam_loat", pageId=2, buoc=[{"cong_cu": "click", "nut": "Settings"}])
+            self.assertTrue(loi)
+            self.assertIn("uid=2_0 radio", chu)
+        with self.subTest("ghi rõ vai thì bấm được, nút mờ thì đợi sáng lên"):
+            threading.Timer(0.8, self._trang, ['  uid=2_0 radio "Settings"\n  uid=2_1 button "Mở"\n']).start()
+            chu, loi = lam("lam_loat", pageId=2, buoc=[{"cong_cu": "click", "nut": "Settings", "vai": "radio"}, {"cong_cu": "click", "nut": "Mở"}])
+            self.assertFalse(loi, chu)
+            self.assertEqual([json.loads(d.split(" ", 1)[1])["uid"] for d in ghi.read_text().splitlines() if d.startswith("click")], ["2_0", "2_1"])
+        with self.subTest("không gộp được công cụ khác"):
+            for ten in ("new_page", "evaluate_script", "lam_loat"):
+                self.assertTrue(lam("lam_loat", pageId=2, buoc=[{"cong_cu": ten, "url": "https://a.vn"}])[1], ten)
+        with self.subTest("người dùng bấm Dừng thì bỏ các bước còn lại"):
+            ghi.unlink()
+            ra = goi("tools/call", name="lam_loat", arguments={"pageId": 2, "buoc": [{"cong_cu": "wait_for", "text": ["chưa có"], "timeout": 9000}, {"cong_cu": "click", "uid": "1_4"}]})
+            time.sleep(0.6)
+            goi("notifications/cancelled", requestId=self.ma_goi)
+            self.assertTrue(ra.get(timeout=5)["result"]["isError"])
+            self.assertNotIn("click", ghi.read_text())
 
 
 class ChromeThat(unittest.TestCase):

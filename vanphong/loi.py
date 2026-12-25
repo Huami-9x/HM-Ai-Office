@@ -46,7 +46,7 @@ from .tien_ich import doc_json, ghi_json
 
 TRANG_THAI = {
     "chua_ket_noi": ("Chưa kết nối", "xam"), "ranh": ("Rảnh", "xanh"), "dang_lam": ("Đang làm", "xanh-duong"),
-    "dang_sua_lai": ("Đang sửa lại", "vang"), "bi_chan": ("Bị chặn", "vang"), "cho_duyet": ("Chờ bạn duyệt", "xanh-duong"), "cho_ra_soat": ("Chờ rà soát", "xanh-duong"),
+    "dang_sua_lai": ("Đang sửa lại", "vang"), "bi_chan": ("Đang vướng", "vang"), "cho_duyet": ("Chờ bạn duyệt", "xanh-duong"), "cho_ra_soat": ("Chờ rà soát", "xanh-duong"),
     "xin_quyen": ("Xin quyền", "vang"), "loi": ("Lỗi", "do"), "mat_ket_noi": ("Mất kết nối", "do"),
     "dang_ra_soat": ("Đang rà soát", "xanh"), "tam_dung": ("Tạm dừng", "xam"),
 }

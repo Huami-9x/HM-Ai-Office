@@ -121,6 +121,7 @@ AI làm việc trên trang web trong một trình duyệt riêng của app, khô
 3. Nhắn việc cho nhân viên hoặc trưởng nhóm như bình thường, ghi rõ số lượng ảnh, video cần tạo.
 - **App hỏi bạn** khi AI mở một trang mới, và mỗi lần AI sắp bấm nút tạo, gửi, mua, xóa hay tải tệp lên. Thẻ ghi rõ nút nào và nội dung đã điền. Bật Tự duyệt thì các lần bấm này vẫn chờ bạn.
 - **Xem AI đang làm gì:** Trình duyệt riêng chạy ẩn. Khi AI đang dùng, khung chat của người đó có nút **Xem trình duyệt** để cửa sổ hiện ra trên màn hình máy tính, bấm **Ẩn trình duyệt** để cất đi. Mỗi trang AI mở là một cửa sổ, nên có thể thấy vài cửa sổ. Cứ để cửa sổ mở rồi làm việc ở phần mềm khác đè lên cũng được, AI vẫn làm và không dùng tới chuột, bàn phím của bạn. Bấm thu nhỏ thì lần làm tiếp theo app tự chuyển sang ẩn.
+- **Lần đầu làm trên một trang thường lâu hơn**, vì AI phải dò từng nút. Xong lần đầu, AI ghi lại đường đi vào Bộ nhớ của dự án để lần sau làm nhanh hơn.
 - **Trang nào cũng dùng được**, không riêng Flow. Trang cần tài khoản thì đăng nhập trước như bước 1, vì trình duyệt riêng không có sẵn đăng nhập từ Chrome của bạn.
 - **Tệp tải về** nằm trong thư mục `tai-ve-chrome` của dự án, trùng tên thì tự thêm số. Git được dặn bỏ qua thư mục này.
 - Mỗi lúc một dự án dùng được trình duyệt riêng. Gặp trang đòi đăng nhập hay mã xác minh thì AI dừng lại báo bạn.

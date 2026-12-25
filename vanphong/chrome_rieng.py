@@ -26,7 +26,7 @@ BAN_CONG_CU = "1.17.0"
 TRANG_DAU = "https://flow.google.com/"
 CHI_DOC = ("list_pages", "select_page", "take_snapshot", "take_screenshot", "wait_for")
 CONG_CU = (*CHI_DOC, "new_page", "navigate_page", "close_page", "click", "fill", "fill_form", "press_key", "type_text", "hover", "drag",
-           "upload_file", "handle_dialog")
+           "upload_file", "handle_dialog", "lam_loat")
 # shortcut: nhận ra nút tốn credit, gửi, mua, xóa bằng chữ trên nút; trang dùng chữ khác thì thêm vào đây
 NUT_HOI = re.compile(r"tạo|create|generat|animate|extend|upscale|mở rộng|submit|gửi|send|arrow_(?:forward|upward)|retry|thử lại|"
                      r"mua|buy|purchase|pay|thanh toán|checkout|order|đặt hàng|subscribe|upgrade|nâng cấp|đăng|publish|post|share|chia sẻ|"

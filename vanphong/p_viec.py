@@ -13,7 +13,7 @@ from .du_an import THU_MUC_DU_LIEU, LoiDuAn
 
 BAI_THU = re.compile(r"(^|[^a-z])(tests?|specs?|e2e|kiem[-_ ]?thu)([^a-z]|$)", re.I)  # đường dẫn của bài kiểm tra: tests/**, nut.test.js, test_cong.py
 MO = ("cho_lam", "dang_lam", "bi_chan", "cho_duyet", "dang_sua_lai")
-TEN_TRANG_THAI = {"cho_lam": "chờ làm", "dang_lam": "đang làm", "bi_chan": "bị chặn", "cho_duyet": "chờ duyệt",
+TEN_TRANG_THAI = {"cho_lam": "chờ làm", "dang_lam": "đang làm", "bi_chan": "đang vướng", "cho_duyet": "chờ duyệt",
                   "dang_sua_lai": "đang sửa lại", "xong": "xong", "huy": "hủy"}
 TEP_DUNG_CHUNG = {"package.json", "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "requirements.txt", "pyproject.toml",
                   "setup.py", "setup.cfg", "cargo.toml", "go.mod", ".gitignore", "tsconfig.json", "main.py", "app.py",
@@ -386,7 +386,7 @@ class PhanViec:
         ngoai = git_viec.ngoai_pham_vi(tep, v["pham_vi"])
         lenh = self.db.lay_cd("lenh_kiem", {}) or {}
         self.ghi_hoat_dong(v["nguoi"], f"Cổng kiểm tra việc #{ma}…", "dang_chay")
-        kq = cong_kiem.chay_cong(v["thu_muc"], tep, ngoai, lenh)
+        kq = cong_kiem.chay_cong(v["thu_muc"], tep, ngoai, lenh) if tep else cong_kiem.KHONG_DOI
         self.db.sua("viec", "ma", ma, {"cong": kq})
         self._ghi_nhat_ky_viec(ma, f"Cổng kiểm tra việc #{ma}: " + ("đạt" if kq["dat"] else "trượt") + "\n" + cong_kiem.tom_tat(kq))
         if not kq["dat"]:
@@ -642,8 +642,15 @@ class PhanViec:
 
     def _xong_viec(self, ma: int, commit: str | None, chu: str):
         v = self.viec(ma)
+        if not commit:  # đợi AI viết nốt câu trả lời. Người dùng nhắn thêm lúc đó thì việc đã chạy tiếp, đóng là mất tin
+            het = time.time() + 60
+            while (self.viec(ma)["trang_thai"] == "cho_duyet" and time.time() < het
+                   and any(k.ma_viec == ma and (k.ban or k.dang_ghi) for k in list(self.kn.values()))):
+                time.sleep(0.1)
+            if self.viec(ma)["trang_thai"] != "cho_duyet":
+                return
         # tắt AI của việc và dọn thư mục trước, rồi mới báo xong (Windows không xóa được thư mục đang dùng)
-        self.dong_ket_noi_viec(ma, cho=60)
+        self.dong_ket_noi_viec(ma, cho=60 if commit else 1)
         self.tl_bo_hoi(v["nguoi"], f"việc #{ma} vừa đóng", ma)
         self.db.chay("DELETE FROM hang_doi WHERE ma_viec=?", (ma,))
         self._don_thu_muc(v)
