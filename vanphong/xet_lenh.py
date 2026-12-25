@@ -95,6 +95,22 @@ TAI_SCRIPT = re.compile(r"\burlretrieve\b|\bDownloadFile\b|\b(?:curl|wget|Invoke
 HOST = re.compile(r"https?://([^/\s\"':]+)", re.I)
 MANG_CODEX = re.compile(r"^Kết nối mạng: \w+://(\S+)\n")
 KHO_THU_VIEN = {"pypi.org", "files.pythonhosted.org", "registry.npmjs.org", "registry.yarnpkg.com"}
+# Cài từ kho chính thức: (lệnh, tên gói, cờ vô hại, cờ kèm một giá trị). Cờ lạ, địa chỉ web, tệp, kho khác thì không khớp nên vẫn khóa.
+_KHONG_TEP = r"(?!.*\.(?:whl|zip|tgz|tar|gz|bz2|xz)$)"
+KHO_CAI = {
+    "winget": (r"winget(?:\.exe)?\s+install", r"\w[\w.+-]*", r"--id|-e|--exact|-h|--silent|--accept-(?:source|package)-agreements|--disable-interactivity", {"--source": r"winget|msstore", "-s": r"winget|msstore", "--scope": r"user|machine"}),
+    "pip": (r"(?:(?:python3?|py)(?:\.exe)?\s+-m\s+)?pip3?(?:\.exe)?\s+install", _KHONG_TEP + r"[A-Za-z0-9][\w.-]*(?:\[[\w,-]+\])?(?:[=<>~!]=?[\w.*]+(?:,[=<>~!]=?[\w.*]+)*)?",
+            r"-U|-q|--(?:user|upgrade|quiet|no-cache-dir|no-input|disable-pip-version-check|prefer-binary|break-system-packages)", {}),
+    "npm": (r"npm(?:\.cmd)?\s+(?:install|i)", _KHONG_TEP + r"(?:@[\w.-]+/)?[A-Za-z0-9][\w.-]*(?:@[\w.^~-]+)?", r"-g|--global|-D|-S|-E|--(?:save(?:-dev|-exact)?|no-audit|no-fund|silent|ignore-scripts)", {}),
+}
+DOI_KHO = re.compile(r"index[-_]url|registry|\bPIP_|npm_config|\bconfig\s+set\b", re.I)  # đổi chỗ lấy gói
+# Tải tệp về dự án: chỉ loại tệp không chạy được và không ai coi là cài đặt hay lời dặn (nên không có json, md, txt, zip)
+DUOI_TAI = re.compile(r"\.(?:png|jpe?g|webp|gif|svg|ico|bmp|mp3|wav|ogg|flac|m4a|aac|mp4|webm|mov|mkv|ttf|otf|woff2?|glb|gltf|obj|fbx|stl|hdr|exr|csv|pdf|srt|vtt|ass)$", re.I)
+CO_TAI = {  # (công cụ, cờ đứng một mình, cờ kèm một giá trị, cờ chỉ tệp đích); phân biệt hoa thường vì curl -F, -T là gửi đi
+    "curl": (r"curl(?:\.exe)?", r"-[LsSf#]+|--(?:location|silent|show-error|fail|create-dirs|compressed|progress-bar)", r"-[mA]|--(?:retry|retry-delay|max-time|connect-timeout|user-agent)", r"-[LsSf]*o|--output"),
+    "wget": (r"wget(?:\.exe)?", r"-q|-nv|-c|-nc|--(?:quiet|no-verbose|continue|no-clobber|show-progress)", r"-[tTU]|--(?:tries|timeout|user-agent)", r"-q?O|--output-document"),
+    "iwr": (r"(?i:Invoke-WebRequest|iwr)", r"(?i:-Uri|-UseBasicParsing)", r"(?i:-UserAgent|-TimeoutSec|-MaximumRedirection|-ErrorAction)", r"(?i:-OutFile)"),
+}
 # Codex gói lệnh trong vỏ powershell hoặc bash
 VO = re.compile(r"^\s*(?:\"[^\"]*(?:powershell|pwsh|bash)(?:\.exe)?\"|(?:\S*[\\/])?(?:powershell|pwsh|bash)(?:\.exe)?)\s+"
                 r"(?:-NoProfile\s+|-NonInteractive\s+)*(?:-Command|-lc|-c)\s+(['\"])(.*)\1\s*$", re.I | re.S)
@@ -183,9 +199,105 @@ def _xet_bo_cai(lenh: str, thu_muc: str) -> tuple[str, bool]:
     return BO_CAI.sub(xet, lenh), la
 
 
+def _tu(cau: str) -> list[str]:
+    """Tách câu lệnh thành từng từ; chữ có > < $ ` nằm ngoài nháy thì câu không còn là câu đơn giản, trả về rỗng."""
+    tu = re.findall(r"""\"[^\"]*\"|'[^']*'|[^\s\"']+""", re.sub(r"\s2>&1\s*$", "", cau.strip()))
+    return [] if any(re.search(r"[$`]", x) or x[0] not in "\"'" and re.search(r"[<>(){}&]", x) for x in tu) else [x.strip("\"'") for x in tu]
+
+
+def _goi(cau: str, req: str | None = None) -> set[tuple[str, str]]:
+    """Các gói một câu lệnh cài từ kho chính thức; rỗng nếu câu đó không phải lệnh cài đơn giản. req: nội dung requirements.txt."""
+    for kho, (lenh, goi, co, co_them) in KHO_CAI.items():
+        m = re.match(lenh + r"(?=\s)", cau.strip(), re.I)
+        if not m:
+            continue
+        tu, ds = iter(_tu(cau.strip()[m.end():])), set()
+        for x in tu:
+            if x in ("-g", "--global"):
+                kho = "npm -g"
+            if re.fullmatch(co, x):
+                continue
+            if x in co_them:
+                if not re.fullmatch(co_them[x], next(tu, "")):
+                    return set()
+            elif kho == "pip" and x == "-r" and req and next(tu, "") == "requirements.txt":
+                dong = [d for d in (y.split("#")[0].strip().replace(" ", "") for y in req.splitlines()) if d]
+                if not all(re.fullmatch(goi, d) for d in dong):
+                    return set()
+                ds |= {(kho, d.lower()) for d in dong}
+            elif re.fullmatch(goi, x):
+                ds.add((kho, x.lower()))
+            else:
+                return set()
+        return ds
+    return set()
+
+
+def _la_tai_tep(cau: str) -> bool:
+    """Câu lệnh chỉ tải ảnh, nhạc, font... vào trong thư mục đang đứng: mọi cờ đều quen, mỗi địa chỉ có một tệp đích."""
+    ds = _tu(cau)
+    for ten, mot_minh, kem, dich in CO_TAI.values():
+        if not ds or not re.fullmatch(ten, ds[0]):
+            continue
+        tu, so_url, so_dich = iter(ds[1:]), 0, 0
+        for x in tu:
+            if re.fullmatch(r"https?://[^\s%]+(?:%[0-9A-Fa-f]{2}[^\s%]*)*", x):
+                so_url += 1
+            elif re.fullmatch(dich, x):
+                d = next(tu, "")
+                if not DUOI_TAI.search(d) or re.search(r"^[\\/~]|[:%*?]|(?:^|[\\/])\.(?![\\/])", d):
+                    return False
+                so_dich += 1
+            elif re.fullmatch(kem, x):
+                next(tu, "")
+            elif not re.fullmatch(mot_minh, x):
+                return False
+        return so_url == so_dich > 0
+    return False
+
+
+def _than(lenh: str, thu_muc: str) -> tuple[str, str]:
+    """(dòng xin mạng của Codex, phần lệnh đã bỏ vỏ và đường dẫn dự án)"""
+    mang = MANG_CODEX.match(lenh)
+    than = lenh[mang.end():] if mang else lenh
+    vo = VO.match(than)
+    return mang.group(0) if mang else "", _bo_thu_muc(vo.group(2) if vo else than, thu_muc)
+
+
+def goi_cai(lenh: str, thu_muc: str) -> set[tuple[str, str]]:
+    """Các gói lệnh này cài từ kho chính thức; rỗng nếu lệnh còn làm việc khác ngoài cài và xem."""
+    mang, than = _than(lenh, thu_muc)
+    if mang and MANG_CODEX.match(mang).group(1) not in KHO_THU_VIEN or Path(thu_muc, ".npmrc").exists():
+        return set()
+    kq = set()
+    for x in filter(None, map(str.strip, re.split(r"&&|[;\n|]", than))):
+        goi = _goi(x)
+        if not goi and (XEM_CAM.search(x) or not XEM.fullmatch(x)):
+            return set()
+        kq |= goi
+    return kq
+
+
+def _bo_cai_tai(lenh: str, thu_muc: str, cwd: str, tep: list[tuple[str, str]]) -> str:
+    """Bỏ các câu cài từ kho chính thức và câu chỉ tải ảnh, nhạc, font về dự án: Trợ lý được xét. Phần còn lại vẫn bị soi như cũ."""
+    mang, than = _than(lenh, thu_muc)
+    if DOI_KHO.search(than) or Path(thu_muc, ".npmrc").exists():
+        return lenh
+    trong_du_an = (not cwd or trong(os.path.join(thu_muc, cwd), thu_muc)) and not NGOAI.search(re.sub(r"https?://\S+", "", than))
+    req, tai = dict(tep).get("requirements.txt"), False
+    doan = re.split(r"(&&|[;\n|])", than)
+    for i in range(0, len(doan), 2):
+        la_tai = trong_du_an and _la_tai_tep(doan[i])
+        if la_tai or _goi(doan[i], req):
+            doan[i], tai = "da_xet", tai or la_tai
+    if "da_xet" not in doan:
+        return lenh
+    return ("" if tai else mang) + "".join(doan)
+
+
 def khoa_cung(lenh: str, thu_muc: str, cwd: str, tep: list[tuple[str, str]]) -> str:
     """Vì sao Trợ lý không được duyệt thay lệnh này; "" là được. tep: script lệnh gọi thẳng (tep_lien_quan)."""
-    lenh = _bo_don_tam(lenh)
+    lenh = _bo_cai_tai(_bo_don_tam(lenh), thu_muc, cwd, tep)
     for x in xet_het(lenh, thu_muc, cwd)[1]:
         if x == GHI_NGOAI and not HE_THONG.search(CHAY_EXE.sub("", DAT_NHE.sub("", lenh))):
             continue

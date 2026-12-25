@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 from test_luong import NenLuong
-from vanphong import p_them, tim_lenh
+from vanphong import cong_kiem, p_them, tim_lenh
 
 
 class NhanRa(unittest.TestCase):
@@ -19,6 +19,46 @@ class NhanRa(unittest.TestCase):
             (Path(t) / "vua_cai.exe").touch(mode=0o755)
             self.assertTrue(tim_lenh.co_chuong_trinh("vua_cai"))
             self.assertEqual(os.environ["PATH"], t, "lệnh git, npm chạy sau đó cũng phải thấy")
+
+    def test_lam_moi_path_chi_them_phan_moi(self):
+        co, moi = os.pathsep.join(("/a", "/B")), os.pathsep.join(("/B/", "", "/moi", "/moi"))
+        with mock.patch.dict(os.environ, {"PATH": co}), mock.patch.object(tim_lenh, "_path_moi_nhat", lambda: moi):
+            for _ in range(2):  # gọi lại thì không dài thêm, nếu không thì AI bị mở lại mỗi lượt
+                tim_lenh.lam_moi_path()
+                self.assertEqual(os.environ["PATH"], os.pathsep.join((co, "/moi")))
+
+    def test_lenh_test_cua_du_an_thay_phan_mem_vua_cai(self):
+        with tempfile.TemporaryDirectory() as t, mock.patch.dict(os.environ):
+            tep = Path(t) / ("vua_cai.cmd" if os.name == "nt" else "vua_cai")
+            tep.write_text("@echo chay duoc\n" if os.name == "nt" else "#!/bin/sh\necho chay duoc\n", "utf-8")
+            tep.chmod(0o755)
+            self.assertNotEqual(cong_kiem.chay_lenh_shell("vua_cai", t + "/..")[0], 0)
+            with mock.patch.object(tim_lenh, "_path_moi_nhat", lambda: t):
+                self.assertEqual(cong_kiem.chay_lenh_shell("vua_cai", t + "/.."), (0, "chay duoc"))
+
+
+class AiDangMo(NenLuong):
+    def hoi(self, tin):
+        so = len(self.vp.db.nhieu("SELECT id FROM tin WHERE nguoi='truong_nhom'"))
+        self.lenh("gui_tin", den="truong_nhom", noi_dung=tin)
+        r = self.cho(lambda: self.vp.db.nhieu("SELECT noi_dung FROM tin WHERE nguoi='truong_nhom'")[so:], mo_ta="trả lời")
+        self.cho(lambda: not self.vp.kn_dang_chay("truong_nhom"), mo_ta="hết lượt")
+        return r[-1]["noi_dung"], self.vp.kn["truong_nhom"]
+
+    def test_vua_cai_thi_luot_sau_goi_duoc_va_van_nho_chuyen_cu(self):
+        with tempfile.TemporaryDirectory() as t, mock.patch.dict(os.environ):
+            (Path(t) / "vua_cai.exe").touch(mode=0o755)
+            _, kn = self.hoi("chào")
+            dap, kn2 = self.hoi("#TÌM vua_cai")
+            self.assertEqual(dap, "vua_cai: không thấy")
+            self.assertIs(kn2, kn, "không cài gì thì không mở lại AI")
+            phien = lambda: self.vp.db.mot("SELECT ma_phien FROM phien WHERE thanh_vien='truong_nhom'")["ma_phien"]
+            cu = phien()
+            with mock.patch.object(tim_lenh, "_path_moi_nhat", lambda: t):
+                dap, kn3 = self.hoi("#TÌM vua_cai")
+                self.assertEqual(dap, "vua_cai: thấy")
+                self.assertEqual(phien(), cu, "giữ phiên, không mở phiên mới tốn token")
+                self.assertIs(self.hoi("chào")[1], kn3)
 
 
 class HoiCai(NenLuong):

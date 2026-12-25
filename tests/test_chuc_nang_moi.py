@@ -71,6 +71,56 @@ class DuPhong(NenLuong):
         self.assertFalse(self.vp._ai_dung_duoc("antigravity"))
         self.assertTrue(self.vp._ai_dung_duoc("antigravity", "claude-opus-5-5"))
 
+    def qua_mot_phut(self):
+        """Vòng canh 10 giây một lần: lần đầu thấy có lượt lại, hơn một phút sau thì gửi."""
+        self.vp.xet_doi_luot()
+        self.vp.doi_luot = {m: (k, luc and luc - 100) for m, (k, luc) in self.vp.doi_luot.items()}
+        self.vp.xet_doi_luot()
+
+    def test_bam_doi_thi_co_luot_lai_tu_lam_tiep(self):
+        self.dat("antigravity", {**HET, "mo_lai": time.time() + 3600})
+        self.giao()
+        self.cho(lambda: self.vp.co_dang_cho("laptrinh1"), mo_ta="việc vào hàng đợi")
+        t = self.cho(lambda: self.the("het_luot", nguoi="laptrinh1"), mo_ta="hết lượt")
+        self.lenh("tra_loi_the", id=t["id"], chon="giu")
+        o = next(x for x in self.vp.xem_doi() if x["ma"] == "laptrinh1")
+        self.assertEqual((o["trang_thai"], time.strftime("%H:%M", time.localtime(time.time() + 3600)) in o["viec_hien_tai"]), ("tam_dung", True), o["viec_hien_tai"])
+        self.qua_mot_phut()
+        self.assertFalse(self.vp.db.mot("SELECT 1 AS c FROM luot WHERE ma_viec=1"), "chưa tới giờ thì chưa gửi")
+        self.dat("antigravity", CON)
+        self.vp.xet_doi_luot()
+        self.assertTrue(self.vp.doi_luot, "vừa mở lại thì nán thêm một phút")
+        self.qua_mot_phut()
+        self.cho(lambda: self.the("gop", viec=1), mo_ta="tự làm tiếp tới xong")
+        self.assertFalse(self.vp.doi_luot)
+
+    def test_dang_doi_ma_doi_ai_hay_dung_nhom_thi_khong_tu_gui(self):
+        self.dat("antigravity", HET)
+        self.giao()
+        t = self.cho(lambda: self.the("het_luot", nguoi="laptrinh1"), mo_ta="hết lượt")
+        self.lenh("tra_loi_the", id=t["id"], chon="giu")
+        self.vp.tam_dung = "nguoi_dung"
+        self.dat("antigravity", CON)
+        self.qua_mot_phut()
+        time.sleep(0.5)
+        self.assertFalse(self.vp.db.mot("SELECT 1 AS c FROM luot WHERE ma_viec=1"), "người dùng đã dừng cả nhóm")
+        self.vp.doi_luot = {"laptrinh1": ("codex", 0), "da-roi-doi": ("antigravity", 0)}
+        self.vp.xet_doi_luot()
+        self.assertEqual(self.vp.doi_luot, {}, "đã sang AI khác hoặc rời đội thì thôi hẹn")
+
+    def test_dang_tinh_tien_ma_bam_doi_thi_cho_het_tinh_tien_roi_lam(self):
+        self.dat("antigravity", {**CON, "mo_lai": time.time() + 3600, "tinh_tien": True})
+        self.giao()
+        t = self.cho(lambda: self.the("tinh_tien"), mo_ta="sợ tốn tiền thì hỏi")
+        self.lenh("tra_loi_the", id=t["id"], chon="doi")
+        self.qua_mot_phut()
+        self.vp.day("laptrinh1")
+        time.sleep(0.5)
+        self.assertEqual((self.the("tinh_tien"), self.vp.db.mot("SELECT 1 AS c FROM luot WHERE ma_viec=1")), (None, None), "đang đợi: không hỏi lại, không tốn tiền")
+        self.dat("antigravity", CON)
+        self.qua_mot_phut()
+        self.cho(lambda: self.the("gop", viec=1), mo_ta="hết tính tiền thì làm tiếp")
+
     def test_doi_sang_model_con_luot_thi_gui_tin_dang_cho(self):
         self.dat("antigravity", HET)
         self.giao()

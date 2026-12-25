@@ -7,6 +7,7 @@ from pathlib import Path
 from . import chrome_rieng, kho_vai
 from .du_an import LoiDuAn
 from .kien_thuc import slug
+from .luot_dung import _gio
 from .mo_hinh import MUC_NGHI
 
 THU_MUC_ANH_VAI = Path(__file__).resolve().parent.parent / "giao_dien" / "anh-vai"  # bộ ảnh đại diện mặc định
@@ -50,6 +51,9 @@ class PhanDoi:
         if not kn and not loi and cho_gio > time.time() and self.co_dang_cho(t["ma"]):
             return "tam_dung", (f"Chờ tới {time.strftime('%H:%M', time.localtime(cho_gio))}: {self.ten_ai(t['ai'])} đã hết số lượt mỗi giờ "
                                 "bạn đặt trong Cài đặt. Nhắn cho người này thì làm ngay."), ""
+        if not kn and t["ma"] in self.doi_luot and self.co_dang_cho(t["ma"]):
+            gio = _gio(self.so_luot.lay(self.doi_luot[t["ma"]][0]).get("mo_lai"))
+            return "tam_dung", f"Đợi {self.ten_ai(t['ai'])} có lượt lại{f' lúc {gio}' if gio else ''} rồi tự làm tiếp.", ""
         cho_quyen = any(x["loai"] in ("quyen", "duyet_ke_hoach") and x.get("nguoi") == t["ma"] for x in self.the_tam)
         if t["la_truong_nhom"]:
             if cho_quyen:

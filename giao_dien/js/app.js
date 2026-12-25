@@ -10,8 +10,18 @@ import { KhuQuyen } from "./the.js";
 import { TrangBoNho, TrangKhoKyNang, TrangKyNang, TrangTaiKhoan } from "./trang-them.js";
 import { TrangKiemDinh } from "./kiem-dinh.js";
 import { TroLy } from "./tro-ly.js";
+import { HopSoTroLy } from "./so-tro-ly.js";
 import { VanPhong } from "./van-phong.js";
 import { dat_hoi_lai, ten_nguoi } from "./tien-ich.js";
+
+// Giao diện hỏng thì ghi vào sổ lỗi của app; hỏng liên tục thì chỉ gửi 20 lần đầu.
+let so_loi = 0;
+const bao_loi = (e) => {
+  const x = e.reason || e.error, chu = String((x && x.message) || e.message || x);
+  if (++so_loi <= 20 && !chu.includes("ResizeObserver")) goi("tro_ly_loi_giao_dien", { chu, cho: String((x && x.stack) || "").split("\n").slice(0, 8).join("\n") });
+};
+addEventListener("error", bao_loi);
+addEventListener("unhandledrejection", bao_loi);
 
 const HEP_COT = window.matchMedia("(max-width: 1000px)");  // giống @media của .cot-phai trong app.css
 
@@ -158,7 +168,7 @@ function App() {
     ${co_doi && html`<${CotPhai} key=${tt.du_an.duong_dan} ...${p} bo_cuc=${bo_cuc} chat=${co_dien ? { ...chat, tab: "chat" } : chat} hien=${hien_cot} hep=${dong_duoc} dat_tab=${(tab) => dat_chat({ ...chat, tab })}
       dong=${() => dat_chat({ ...chat, mo: false })} them_tin_cu=${them_tin_cu} />`}
     ${co_doi && !(trang === "van_phong" && !(hep_cot && chat.mo)) && html`<${KhuQuyen} tt=${tt} lenh=${lenh} mo_hop=${mo_hop} />`}
-    <${TroLy} tt=${tt} lenh=${lenh} bao=${bao} mo=${mo_tro_ly} dat_mo=${dat_mtl} mo_cai_dat=${() => mo_hop("cai_dat")} co_cot=${co_cot} />
+    <${TroLy} tt=${tt} lenh=${lenh} bao=${bao} mo=${mo_tro_ly} dat_mo=${dat_mtl} mo_cai_dat=${() => mo_hop("cai_dat")} mo_so=${(muc) => mo_hop({ loai: "so_tro_ly", muc })} co_cot=${co_cot} />
     <div class="khu-bao" aria-live="polite">
       ${bao_ds.map((b) => html`<button key=${b.id} class=${"bao" + (b.loai ? " " + b.loai : "")}
         onClick=${() => { dat_bao((ds) => ds.filter((x) => x.id !== b.id)); if (b.mo) mo_chat(b.mo); }}>${b.noi_dung}</button>`)}
@@ -172,6 +182,7 @@ function App() {
     ${hop && hop.loai === "diff" && html`<${HopDiff} ma=${hop.ma} tieu_de=${hop.tieu_de} dong=${dong_hop} />`}
     ${hop && hop.loai === "nhat_ky_viec" && html`<${HopNhatKy} tt=${tt} ma=${hop.ma} tieu_de=${hop.tieu_de} dong=${dong_hop} />`}
     ${hop && hop.loai === "bao_cao" && html`<${HopBaoCao} tt=${tt} moc=${hop.moc} dong=${dong_hop} />`}
+    ${hop && hop.loai === "so_tro_ly" && html`<${HopSoTroLy} tt=${tt} lenh=${lenh} muc=${hop.muc} dong=${dong_hop} />`}
     ${hop && hop.loai === "quay_lai" && html`<${HopQuayLai} tt=${tt} ma=${hop.ma} lenh=${lenh} dong=${dong_hop} />`}
     ${hop && hop.loai === "anh" && html`<${Hop} tieu_de="Ảnh" dong=${dong_hop} rong=${true}><div class="khung-anh"><button aria-label="Phóng to hoặc thu nhỏ ảnh" title="Bấm để phóng to, bấm lại để thu nhỏ" onClick=${(e) => e.currentTarget.parentNode.classList.toggle("to")}><img class="anh-lon" src=${hop.src} alt="Ảnh gửi kèm" /></button></div></${Hop}>`}
     ${thieu && html`<${HopCaiThem} thieu=${thieu} lenh=${lenh} />`}

@@ -51,6 +51,7 @@ class PhanPhanBien:
             self.he_thong(f"Phản biện kế hoạch: {tom_tat}" + "".join(
                 f"\n- Chưa thống nhất, {x['vi_tri']}: {x['mo_ta']}" for x in ds or [] if x["lech"]))
         self.them_the("duyet_ke_hoach", {"nguoi": ma_tv, "ngan": f"Kế hoạch: {tieu_de}", "chi_tiet": chu, "anh": self.anh_cho_the([], chu),
+                                         "can_dung": self.db.lay_cd("ke_hoach_can", []),
                                          **({"phan_bien": {"chu": tom_tat, "ds": ds or []}} if tom_tat else {}),
                                          **({"viec": viec, "ten_gd": cac_buoc(chu), "thieu": self.kh_chia_deu(viec)[1]} if viec else {})})
 

@@ -9,6 +9,7 @@ Chia thành các phần (mixin):
 - p_them.py     bộ nhớ, kỹ năng, bài học, tài khoản, rà soát độc lập, tự nâng cấp tầng 2
 - p_duyet_thay.py  Tự duyệt mức 3: Trợ lý quyết thay khi người dùng vắng
 - p_tro_ly.py   trợ lý ngoài mọi dự án: xem tiến độ các phòng
+- p_so_tro_ly.py  sổ của trợ lý: đã duyệt thay gì, lỗi của chính app
 
 Một VanPhong giữ một dự án; nhieu_du_an.py giữ nhiều VanPhong cùng chạy.
 """
@@ -38,6 +39,7 @@ from .p_moc import PhanMoc
 from .p_kiem_dinh import PhanKiemDinh
 from .p_phan_bien import PhanPhanBien
 from .p_so_do import PhanSoDo
+from .p_so_tro_ly import PhanSoTroLy
 from .p_them import PhanThem
 from .p_tro_ly import PhanTroLy
 from .p_viec import PhanViec
@@ -57,7 +59,7 @@ class DuAnDaDong(Exception):
 
 
 class VanPhong(PhanDoi, PhanLapDoi, PhanKetNoi, PhanViec, PhanMoc, PhanMCP, PhanThem, PhanTroLy, PhanKiemDinh,
-               PhanDienThoai, PhanDuyetThay, PhanAnhXem, PhanPhanBien, PhanSoDo):
+               PhanDienThoai, PhanDuyetThay, PhanAnhXem, PhanPhanBien, PhanSoDo, PhanSoTroLy):
     def __init__(self, cai_dat: CaiDat, toa=None):
         self.cd = cai_dat
         self.toa = toa                         # ToaNha khi app mở nhiều dự án; None: văn phòng đứng một mình
@@ -424,7 +426,13 @@ class VanPhong(PhanDoi, PhanLapDoi, PhanKetNoi, PhanViec, PhanMoc, PhanMCP, Phan
         except LoiDuAn as e:
             return {"ok": False, "loi": str(e)}
         except (TypeError, ValueError, KeyError) as e:
+            self.ghi_loi_app(f"lệnh {lenh}", e)
             return {"ok": False, "loi": f"Dữ liệu gửi lên không hợp lệ ({e})."}
+        except DuAnDaDong:
+            return {"ok": False, "loi": "Dự án này vừa đóng."}
+        except Exception as e:
+            self.ghi_loi_app(f"lệnh {lenh}", e)
+            return {"ok": False, "loi": f"App gặp lỗi khi làm việc này ({type(e).__name__}). Đã ghi vào sổ lỗi, xem trong cửa sổ Trợ lý."}
 
     # lệnh cơ bản
     def lenh_mo_du_an(self, d):

@@ -54,6 +54,7 @@ trưởng nhóm là giám đốc phòng, nhân viên là các AI làm việc tro
   kể ngắn cho người dùng, nói là đang chờ người đó trả lời, rồi dừng. Câu trả lời tới thì app gửi cho bạn ở lượt sau.
   Tóm tắt ngắn mà đủ: đang làm gì, vì sao lâu, có kẹt không, cách thoát kẹt. Cần ai làm gì thì hỏi người dùng có muốn nhắn trưởng nhóm không;
   người dùng đồng ý mới soan_tin.
+- Hỏi app bị lỗi gì, hay bạn đã duyệt thay những gì, thì chỉ người dùng bấm nút “Lỗi của app” hoặc “Đã duyệt gì?” ở cuối cửa sổ này: app tự ghi sổ, bạn không đọc được sổ đó.
 - Hôm nay là {ngay}."""
 
 
@@ -139,7 +140,7 @@ class PhanTroLy:
     def _khoi_tao_tro_ly(self):
         # ky_nang: kỹ năng trợ lý soạn, chờ người dùng bấm. shortcut: chỉ giữ trong bộ nhớ, tắt app là mất; cần thì lưu vào tro-ly.db
         self.tl = {"kn": None, "ban": False, "dang": "", "hoi": None, "trang_ok": set(), "lan": 0, "ky_nang": [], "luc": 0, "da_sua": [], "nghi_sua": set(), "dap": [], "tom_tat": "",
-                   "bn_doi": False}
+                   "bn_doi": False, "bao_cao": []}
         self._tl_db = None
 
     def thu_muc_tro_ly(self) -> Path:
@@ -178,7 +179,7 @@ class PhanTroLy:
                 "hoi": h and {"id": h["id"], "url": h["url"]}, "ky_nang": self.tl["ky_nang"], "ai_du_phong": self.cd["tro_ly_ai_du_phong"], "mo_hinh": self.cd["tro_ly_mo_hinh"], "muc_nghi": self.cd["tro_ly_muc_nghi"],
                 "tin_cho": self._tin_cho(), "cho_dap": self._tl_cho_dap(), "da_xem": self.cd["tro_ly_da_xem"],
                 "bo_nho": {p: {"ten": ten, "ds": self.bn_doc(p), "toi_da": toi_da} for p, (ten, _, toi_da) in PHAN_NHO.items()},
-                "ds_ai": self.ds_ai_tro_ly()}
+                "ds_ai": self.ds_ai_tro_ly(), "loi_moi": self._so_loi_moi()}
 
     def _tl_phat(self):
         self._phat({"loai": "tro_ly", "du_lieu": self.tl_trang_thai()})
@@ -508,6 +509,8 @@ class PhanTroLy:
             self._tl_them("canh_bao", f"{self.ten_ai(kn.ai)} đã tự sửa tệp mà không hỏi app, nên app dừng lượt này:\n"
                           + "\n".join("- " + x for x in self.tl["da_sua"])
                           + "\nApp không hoàn lại tệp. Nếu đó là tệp nhân viên đang làm, hãy xem lại trước khi duyệt.")
+        elif self.tl["bao_cao"]:
+            pass  # kết quả nằm trong sổ lỗi, không vào khung chat
         elif kq.get("bi_dung"):
             self._tl_them("he_thong", "Đã dừng.")
         elif kq.get("loi"):
@@ -516,6 +519,13 @@ class PhanTroLy:
             self._tl_them("tro_ly", kq.get("van_ban") or "(Trợ lý không trả lời. Có thể nó vừa thử làm một việc không được phép.)")
         if self.tl["tom_tat"] and (self.tl["da_sua"] or kq.get("bi_dung") or kq.get("loi")):
             self._tl_them("he_thong", self.tl["tom_tat"])  # tóm tắt hỏng: người dùng vẫn đọc được câu trả lời
+        ds, self.tl["bao_cao"] = self.tl["bao_cao"], []
+        if ds:
+            hong = "bạn đã bấm dừng" if kq.get("bi_dung") else kq.get("loi")
+            try:
+                self._luu_bao_cao(ds, "" if hong else kq.get("van_ban") or "", str(hong or "AI không trả lời"))
+            except OSError as e:
+                self._tl_them("he_thong", f"Chưa lưu được báo cáo lỗi: {e}")
         self._tl_dat(ban=False, dang="", tom_tat="")
         self._tl_tom_tat()
         lan = self.tl["lan"]

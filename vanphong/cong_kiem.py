@@ -10,6 +10,7 @@ from pathlib import Path
 
 from .tien_ich import KHONG_HIEN_CUA_SO, TREN_WINDOWS
 from .tien_trinh import ViecNhom
+from .tim_lenh import lam_moi_path
 
 THOI_HAN_GIAY = 600
 KHONG_DOI = {"dat": True, "tep_ngoai": [], "tep_doi": [],  # tạo ảnh trên web, tra cứu…: lệnh test hỏng cũng không phải lỗi của việc
@@ -59,6 +60,7 @@ def chay_lenh_shell(lenh: str, cwd: str, thoi_gian: float = THOI_HAN_GIAY) -> tu
     """Lệnh người dùng đã duyệt, chạy qua cmd (Windows) hoặc sh."""
     # Windows: truyền nguyên chuỗi; /s bỏ cặp ngoặc kép ngoài cùng nên lệnh của người dùng giữ nguyên dấu ngoặc
     ts = f'cmd /d /s /c "{lenh}"' if TREN_WINDOWS else ["sh", "-c", lenh]
+    lam_moi_path()  # AI có thể vừa cài công cụ mà lệnh này cần
     nhom = ViecNhom()  # quá giờ phải tắt cả cây: chỉ tắt cmd thì lệnh test còn chạy, giữ ống ra và app đứng đợi
     try:
         p = subprocess.Popen(ts, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8",

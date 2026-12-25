@@ -1,6 +1,7 @@
 """Công cụ MCP `vanphong` (mục 8). AI không ghi thẳng vào cơ sở dữ liệu: máy chủ MCP chuyển về đây, lõi kiểm rồi ghi."""
 
 import time
+import traceback
 
 from . import kien_thuc, tai_lieu
 from .du_an import LoiDuAn, git
@@ -58,6 +59,8 @@ class PhanMCP:
         except LoiDuAn as e:
             return {"text": str(e), "loi": True}
         except (TypeError, ValueError, KeyError) as e:
+            if len(traceback.extract_tb(e.__traceback__)) > 2:  # hỏng sâu bên trong app; ngay ở công cụ thì là AI gửi thiếu, gửi sai
+                self.ghi_loi_app(f"công cụ {ten}", e)
             return {"text": f"Tham số không hợp lệ: {e}", "loi": True}
 
     # ---------- trưởng nhóm ----------
@@ -92,12 +95,14 @@ class PhanMCP:
             ds = [str(x) for x in (ds if isinstance(ds, list) else [ds]) if str(x or "").strip()]
             return f"\n\n{ten}\n" + "\n".join(f"- {x}" for x in ds) if ds else ""
         viec = self.kh_doc_viec(ts.get("viec"), len(buoc) if isinstance(buoc, list) else 1)
+        can = self.kh_doc_can(ts.get("can_trinh_duyet"), ts.get("can_phan_mem"))
         self.xoa_the_loai("duyet_ke_hoach", nguoi=t["ma"])  # bản mới thay bản cũ
+        self.db.dat_cd("ke_hoach_can", can)
         self.db.dat_cd("ke_hoach_duyet", None)
         self.db.dat_cd("ke_hoach_buoc", len(buoc) if isinstance(buoc, list) else 1)
         tieu_de = str(ts.get("tieu_de") or "").strip().removeprefix("Kế hoạch:").strip()[:200]
         chu = (f"Bạn sẽ có\n{co}" + muc("Các bước", buoc) + muc("Không làm", ts.get("khong_lam"))
-               + muc("Trưởng nhóm tự quyết", ts.get("tu_quyet")) + muc("Rủi ro", ts.get("rui_ro")))[:20000]
+               + muc("Trưởng nhóm tự quyết", ts.get("tu_quyet")) + muc("Rủi ro", ts.get("rui_ro")))[:16000] + self.kh_chu_can(can)[:4000]
         if self.pb_nhan(t["ma"], tieu_de, chu, ts.get("tra_loi_phan_bien"), viec):
             return "Đã nhận kế hoạch, một AI khác hãng đang phản biện trước khi trình người dùng. Kết thúc lượt bằng một câu báo kế hoạch đang được phản biện, đừng kể lại nội dung kế hoạch; góp ý hoặc kết quả duyệt sẽ đến ở lượt sau."
         return "Đã gửi kế hoạch cho người dùng duyệt. Kết thúc lượt; kết quả sẽ đến ở lượt sau."

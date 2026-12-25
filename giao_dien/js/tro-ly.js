@@ -100,7 +100,7 @@ function TheKyNang({ k, lenh }) {
       <button class="nut nho" onClick=${async () => { if (await hoi_lai(`Bỏ kỹ năng “${k.ten}” trợ lý vừa soạn?`)) lenh("tro_ly_ky_nang", { id: k.id, chon: "bo" }); }}>Bỏ</button></div></div>`;
 }
 
-export function TroLy({ tt, lenh, bao, mo, dat_mo, mo_cai_dat, co_cot }) {
+export function TroLy({ tt, lenh, bao, mo, dat_mo, mo_cai_dat, mo_so, co_cot }) {
   const [chu, dat_chu] = useState("");
   const [cua, dat_cua] = useState({ w: innerWidth, h: innerHeight });
   const [keo, dat_keo] = useState(null);  // chỗ bong bóng khi đang kéo
@@ -219,7 +219,9 @@ export function TroLy({ tt, lenh, bao, mo, dat_mo, mo_cai_dat, co_cot }) {
       </div>
       <div class="goi"><button class="nut nho" onClick=${toi_dau}>Tới đâu rồi?</button>
         ${tl.ai && [["Tìm kỹ năng", "Tìm trong kho kỹ năng về "], ["Nhờ một phòng", "Nhờ phòng … làm: "]].map(([ten, mau]) => html`<button key=${ten} class="nut nho"
-          onClick=${() => { dat_chu(mau); const o = o_chat.current.querySelector("textarea"); o.focus(); }}>${ten}</button>`)}</div>
+          onClick=${() => { dat_chu(mau); const o = o_chat.current.querySelector("textarea"); o.focus(); }}>${ten}</button>`)}
+        <button class="nut nho" onClick=${() => mo_so("duyet")}>Đã duyệt gì?</button>
+        <button class="nut nho" onClick=${() => mo_so("loi")}>Lỗi của app${tl.loi_moi ? ` (${tl.loi_moi})` : ""}</button></div>
       ${tl.ai ? html`<form class="o-nhap" onSubmit=${gui}>
           <label class="an-chu" for="nhap-tro-ly">Hỏi trợ lý</label>
           <textarea id="nhap-tro-ly" rows="1" title="Enter gửi, Shift+Enter xuống dòng" placeholder="Hỏi trợ lý…" value=${chu}

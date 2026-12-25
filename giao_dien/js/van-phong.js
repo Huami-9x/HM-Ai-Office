@@ -237,15 +237,16 @@ function DaiDoi({ lop, children }) {
 // Trò chuyện: chat ở giữa vẫn là CotPhai (popup.js), trang này chỉ vẽ đầu trang, danh sách người và kế hoạch; app.css xếp vào lưới.
 const TU_DUYET = [["Tắt", "Hỏi bạn trước khi chạy lệnh và trước khi đưa việc vào dự án chính.", BT.tai_khoan],
   ["Bật", "Lệnh trong dự án chạy luôn, việc đã rà soát tự vào dự án chính. Việc nguy hiểm vẫn hỏi bạn.", BT.dau_tich],
-  ["Trợ lý", "Như mức Bật. Thêm: bạn không thao tác trong app 1 phút thì Trợ lý đọc thẻ rồi quyết thay.", BT.tro_ly]];
+  ["Trợ lý", "Như mức Bật. Thêm: bạn không thao tác trong app 1 phút thì Trợ lý đọc thẻ rồi quyết thay; hết lượt thì đợi có lượt lại rồi làm tiếp.", BT.tro_ly]];
 
-function NutTuDuyet({ muc, lenh }) {
+function NutTuDuyet({ muc, lenh, mo_hop }) {
   return html`<button class=${"nut-tu-duyet muc-" + muc} popovertarget="chon-tu-duyet" aria-label=${"Tự duyệt: " + TU_DUYET[muc][0]} title=${TU_DUYET[muc][1]}>
       <i class="o-muc">${TU_DUYET[muc][2]}</i><span class="an-hep">Tự duyệt:</span> ${TU_DUYET[muc][0]}<i class="mui">${BT.mui}</i></button>
     <div id="chon-tu-duyet" popover="auto" class="bang-han-muc bang-tu-duyet" role="group" aria-label="Tự duyệt">
       ${TU_DUYET.map(([ten, mo_ta, hinh], i) => html`<button key=${i} class=${"muc-" + i} aria-pressed=${i === muc} popovertarget="chon-tu-duyet" popovertargetaction="hide"
         onClick=${() => i !== muc && lenh("du_an_cai_dat", { tu_duyet: i })}><i class="o-muc">${hinh}</i><span><b>${ten}</b><small>${mo_ta}</small></span></button>`)}
-      <p>Mức nào cũng chờ bạn: sửa tệp hệ thống, gửi dữ liệu ra ngoài, thanh toán, mật khẩu, đổi cài đặt quan trọng của Windows. Mức Trợ lý còn khóa cả tải và cài phần mềm từ bên ngoài; app do chính dự án làm ra thì cài được.</p>
+      <p>Mức nào cũng chờ bạn: sửa tệp hệ thống, gửi dữ liệu ra ngoài, thanh toán, mật khẩu, đổi cài đặt quan trọng của Windows. Mức Trợ lý còn khóa bộ cài lạ từ bên ngoài; cài từ kho chính thức (winget, npm, pip) và tải ảnh, nhạc, font về dự án thì Trợ lý đọc rồi quyết.</p>
+      <p><button class="nut-chu" popovertarget="chon-tu-duyet" popovertargetaction="hide" onClick=${() => mo_hop({ loai: "so_tro_ly", muc: "duyet" })}>Xem lại Trợ lý đã duyệt gì</button></p>
     </div>`;
 }
 
@@ -272,7 +273,7 @@ export function VanPhong({ tt, dang_chat, mo_chat, mo_phong, o_phong, bo_cuc, le
       ${can_quyet > 0 && !tro_chuyen && html`<button class="nut nho chinh" aria-expanded=${rong_gio ? mo_khoi : null} onClick=${rong_gio && mo_khoi ? () => dat_mo_khoi(false) : len_dau}
         title="Xem các thẻ đang chờ bạn">${rong_gio && mo_khoi ? "Thu gọn thẻ" : html`${can_quyet} thẻ chờ<span class="an-hep"> bạn quyết</span>`}</button>`}
       <span class="gian"></span>
-      <${NutTuDuyet} muc=${da.tu_duyet} lenh=${lenh} />
+      <${NutTuDuyet} muc=${da.tu_duyet} lenh=${lenh} mo_hop=${mo_hop} />
       ${mo_phong && !tro_chuyen && html`<button class="nut nho nut-phong" aria-label="Phòng chung" title="Phòng chung" onClick=${mo_phong}>${BT.phong}<span class="an-hep"> Phòng chung</span></button>`}
       ${da.lenh_build && html`<button class="nut nho" onClick=${() => lenh("chay_build")} title=${da.lenh_build}>Chạy build</button>`}
       <button class="nut-bieu-tuong" aria-label="Thêm nhân viên" title="Thêm nhân viên" onClick=${() => mo_hop({ loai: "thanh_vien" })}>${BT.them_nguoi}</button>

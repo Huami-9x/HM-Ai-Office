@@ -30,9 +30,9 @@ class MCP:
 
 
 def lenh_trong(tin: str):
-    """Các dòng #GỌI, #SỬA, #LỆNH, #KẾ_HOẠCH, #GIỚI_HẠN, #NGỦ trong tin."""
+    """Các dòng #GỌI, #SỬA, #LỆNH, #KẾ_HOẠCH, #GIỚI_HẠN, #NGỦ, #TÌM trong tin."""
     for dong in tin.splitlines():
-        m = re.match(r"#(GỌI|SỬA|LỆNH|KẾ_HOẠCH|GIỚI_HẠN|NGỦ|LỖI)\s+(.*)", dong.strip())
+        m = re.match(r"#(GỌI|SỬA|LỆNH|KẾ_HOẠCH|GIỚI_HẠN|NGỦ|LỖI|TÌM)\s+(.*)", dong.strip())
         if m:
             yield m.group(1), m.group(2)
 

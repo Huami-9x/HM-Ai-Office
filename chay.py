@@ -23,6 +23,7 @@ sys.path.insert(0, str(GOC))
 from vanphong.cai_dat import THU_MUC_DU_LIEU, CaiDat  # noqa: E402
 from vanphong.may_chu import tao_may_chu  # noqa: E402
 from vanphong.nhieu_du_an import ToaNha  # noqa: E402
+from vanphong.p_so_tro_ly import bat_loi_luong  # noqa: E402
 from vanphong.thong_bao import theo_doi, to_tieu_de  # noqa: E402
 
 TIEU_DE = "HM Ai Office"
@@ -84,6 +85,7 @@ def main():
         if sys.platform == "win32":  # bộ cài thấy tên này thì nhắc đóng app trước khi nâng bản hay gỡ
             ctypes.windll.kernel32.CreateMutexW(None, False, "HM-Ai-Office-dang-chay")
         loi = ToaNha(CaiDat())
+        bat_loi_luong(loi)
         token = secrets.token_hex(16)
         may = tim_cong(lambda c: tao_may_chu(loi, token, c))
         url = f"http://127.0.0.1:{may.server_address[1]}/"
@@ -114,7 +116,8 @@ def main():
                 loi.tat_app()
                 may.shutdown()
                 return
-            except Exception:
+            except Exception as e:
+                loi.ghi_loi_app("mở cửa sổ app", e)
                 with open(nhat_ky, "a", encoding="utf-8") as f:
                     f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + "Không mở được cửa sổ riêng, chuyển sang trình duyệt:\n"
                             + traceback.format_exc())

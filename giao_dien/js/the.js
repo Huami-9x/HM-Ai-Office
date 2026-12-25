@@ -65,10 +65,21 @@ function ThieuNguoi({ t, x, tt, lenh }) {
     ${ai === nguoi.ai && html`<p class="ghi-chu">Người mới dùng chung hạn mức ${tt.ten_ai[ai]} với ${nguoi.ten}, nên hết lượt nhanh hơn.</p>`}</div>`;
 }
 
+// Trình duyệt và phần mềm kế hoạch cần: duyệt là app bật và cho cài, bỏ tick món nào thì món đó không được.
+function CanDung({ ds, bo, dat_bo }) {
+  return html`<div class="loi-kd can-dung" role="group" aria-label="Cần dùng"><b>Cần dùng</b>
+    ${ds.map((x, i) => { const web = x.loai === "trinh_duyet", ten = web ? `Trình duyệt cho ${x.ten}` : x.ten, chu = html`<span><b>${ten}</b>${x.de && `: ${x.de}`}
+        <span class="ghi-chu"> · ${x.co ? (web ? "Đã bật." : "Máy có sẵn.") : web ? "Đang tắt, duyệt là app bật." : x.lenh_cai ? html`Chưa có, đội sẽ cài: <code>${x.lenh_cai}</code>` : "Chưa có, bạn phải tự cài."}</span></span>`;
+      return x.co || !(web || x.lenh_cai) ? html`<p key=${i}>${chu}</p>`
+        : html`<label key=${i} class="cong-tac"><input role="switch" type="checkbox" checked=${!bo.includes(i)} onChange=${(e) => dat_bo(e.target.checked ? bo.filter((k) => k !== i) : [...bo, i])} /> ${chu}</label>`; })}</div>`;
+}
+
 function TheKeHoach({ t, tt, lenh }) {
-  const [ly_do, dat] = useState(""), [theo, dat_theo] = useState([]);
-  const tra = (chon) => lenh("tra_loi_the", { id: t.id, chon, ly_do, theo_phan_bien: theo });
-  return html`<${Khung} t=${t} tt=${tt} rong=${true} hoi=${t.ngan} ly=${t.phan_bien && t.phan_bien.chu} phai=${html`<pre class="ke-hoach">${t.chi_tiet}</pre>
+  const [ly_do, dat] = useState(""), [theo, dat_theo] = useState([]), [bo, dat_bo] = useState([]);
+  const tra = (chon) => lenh("tra_loi_the", { id: t.id, chon, ly_do, theo_phan_bien: theo, bo_can: bo });
+  const can = t.can_dung || [], chu = can.length ? t.chi_tiet.split("\n\nCần dùng\n")[0] : t.chi_tiet; // bản chữ có mục này cho AI đọc, ở đây đã có ô tick
+  return html`<${Khung} t=${t} tt=${tt} rong=${true} hoi=${t.ngan} ly=${t.phan_bien && t.phan_bien.chu} phai=${html`<pre class="ke-hoach">${chu}</pre>
+      ${can.length > 0 && html`<${CanDung} ds=${can} bo=${bo} dat_bo=${dat_bo} />`}
       ${t.viec && html`${t.thieu.map((x) => html`<${ThieuNguoi} key=${x.nguoi} t=${t} x=${x} tt=${tt} lenh=${lenh} />`)}<${SoDoKeHoach} tt=${tt} t=${t} />`}
       ${t.phan_bien && t.phan_bien.ds.length > 0 && html`<${PhanBien} pb=${t.phan_bien} theo=${theo} dat_theo=${dat_theo} />`}`} nut=${html`
     <label class="an-chu" for=${"kh-" + t.id}>Góp ý nếu chưa duyệt</label>
@@ -155,14 +166,15 @@ function KetQuaTimHieu({ t, tt, lenh }) {
 
 const NUT_THE = {
   tam_dung: (t) => t.ly_do === "khoi_dong" ? [["tiep", "Làm tiếp", "chinh"], ["bo", "Bỏ", ""]] : [["tiep", "Cho nhóm làm tiếp", "chinh"]],
-  het_luot: (t, tt) => [...t.doi_sang.map((a, i) => ["doi:" + a, `Đổi sang ${tt.ten_ai[a]}`, i ? "" : "chinh"]), ["giu", t.het ? "Đợi" : "Giữ nguyên", ""]],
-  tinh_tien: () => [["tiep", "Chạy tiếp (có thể bị tính tiền)", "nguy"], ["doi", "Đợi", ""]],
+  het_luot: (t, tt) => [...t.doi_sang.map((a, i) => ["doi:" + a, `Đổi sang ${tt.ten_ai[a]}`, i ? "" : "chinh"]), ["giu", t.het ? "Đợi rồi tự làm tiếp" : "Giữ nguyên", ""]],
+  tinh_tien: () => [["tiep", "Chạy tiếp (có thể bị tính tiền)", "nguy"], ["doi", "Đợi rồi tự làm tiếp", ""]],
   ket: () => [["tiep", "Cho làm tiếp", "chinh"], ["huy", "Hủy việc", "nguy"]],
   thong_bao: () => [["ok", "Đã hiểu", ""]],
 };
 
 function TheChung({ t, tt, lenh }) {
-  return html`<${Khung} t=${t} tt=${tt} hoi=${t.chu} ly=${t.loai === "tinh_tien" && "Tài khoản đang dùng lượt mua thêm: chạy tiếp có thể bị tính tiền."}
+  return html`<${Khung} t=${t} tt=${tt} hoi=${t.chu} ly=${[t.loai === "tinh_tien" && "Tài khoản đang dùng lượt mua thêm: chạy tiếp có thể bị tính tiền.",
+      (t.loai === "tinh_tien" || t.het) && "Bấm Đợi thì có lượt lại app tự cho làm tiếp, miễn là app đang mở và máy không ngủ."].filter(Boolean).join(" ")}
     nut=${(NUT_THE[t.loai] || NUT_THE.thong_bao)(t, tt).map((n) => nut_tra(t, lenh)(...n))} />`;
 }
 

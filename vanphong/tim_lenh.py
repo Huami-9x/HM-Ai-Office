@@ -43,6 +43,18 @@ def co_chuong_trinh(ten: str) -> bool:
     return True
 
 
+def lam_moi_path() -> str:
+    """Nối thư mục của phần mềm vừa cài vào cuối PATH của app, để AI và lệnh test mở sau đó gọi được bằng tên."""
+    co = os.environ.get("PATH", "").split(os.pathsep)
+    gon = {os.path.normcase(x.rstrip("\\/")) for x in ("", *co)}
+    for x in _path_moi_nhat().split(os.pathsep):
+        if (g := os.path.normcase(x.rstrip("\\/"))) not in gon:
+            gon.add(g)
+            co.append(x)
+            os.environ["PATH"] = os.pathsep.join(co)
+    return os.environ.get("PATH", "")
+
+
 def _path_moi_nhat() -> str:
     """Trên Windows đọc lại PATH từ registry (người dùng có thể vừa cài claude/agy)."""
     if not TREN_WINDOWS:

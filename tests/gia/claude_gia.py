@@ -1,6 +1,7 @@
 """Claude giả lập (stream-json) để thử app không cần Claude thật."""
 import json
 import os
+import shutil
 import sys
 import threading
 import time
@@ -86,6 +87,8 @@ def luot(tin):
                                                                  "utilization": 0.85}})
         elif loai == "NGỦ":
             time.sleep(float(noi))
+        elif loai == "TÌM":  # chương trình mà lệnh con của AI gọi được bằng tên
+            tra_loi.append(f"{noi}: {'thấy' if shutil.which(noi) else 'không thấy'}")
         elif loai == "LỖI":
             return None, noi
     # hành vi mặc định

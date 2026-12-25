@@ -32,13 +32,16 @@ class PhanDuyetThay:
         if not self.db or self.muc_tu_duyet() != TRO_LY:
             self.the_thay = {}
             return
-        bay_gio, ds = time.monotonic(), [t for t in self.ds_the() if t["loai"] in LOAI_THE]
+        bay_gio, ds = time.monotonic(), [t for t in self.ds_the() if t["loai"] in LOAI_THE or t["loai"] == "tinh_tien" or t["loai"] == "het_luot" and t["het"]]
         self.the_thay = {t["id"]: self.the_thay.get(t["id"], bay_gio) for t in ds}
         if self.dang_duyet_thay or self.tam_dung or not self._vang():
             return
         the = next((t for t in ds if bay_gio - self.the_thay[t["id"]] >= CHO_VANG and t["id"] not in self.da_duyet_thay
-                    and not t.get("khoa") and t.get("ra_soat") != "dang"), None)
-        if the:
+                    and not (t.get("khoa") and t["loai"] in LOAI_THE) and t.get("ra_soat") != "dang"), None)  # thẻ hết lượt: khoa là tên hạn mức
+        if the and the["loai"] in ("het_luot", "tinh_tien"):  # người dùng chốt 26/12/2026: vắng thì coi như đã bấm Đợi, không tự đổi AI, không tốn tiền
+            self.lenh_tra_loi_the({"id": the["id"], "chon": "giu"})
+            self.ghi_so_duyet(the, "đợi có lượt lại rồi làm tiếp", True, "Bạn vắng, nên không tự đổi AI và không chạy phần có thể bị tính tiền.")
+        elif the:
             self.dang_duyet_thay = True
             self._nen(self._duyet_thay, the)
 
@@ -67,6 +70,7 @@ class PhanDuyetThay:
                 except LoiDuAn as e:
                     duoc, vi_sao = False, str(e)
             self.da_duyet_thay.add(the["id"])
+            self.ghi_so_duyet(the, ten, duoc, vi_sao, tra_loi)
             self.he_thong(f"Bạn vắng 1 phút, Trợ lý {'đã duyệt thay' if duoc else 'để lại cho bạn quyết'}: {ten}.\nVì: {vi_sao}", ma_viec=the.get("viec"))
         finally:
             self.dang_duyet_thay = False
@@ -121,5 +125,6 @@ class PhanDuyetThay:
         else:  # hết lượt ngay giữa lúc đọc
             return het_luot
         if len(m) != 1:
+            self.ghi_loi_app("Trợ lý đọc thẻ để duyệt thay", kq.get("loi") or "AI trả lời không đúng mẫu")
             return False, "Trợ lý chưa đọc được thẻ này", {}
         return m[0][0] == "DUYET", m[0][1][:400] + (f" ({self.ten_ai(a)} dự phòng đọc)" if a != ai else ""), {"chon": "dua_vao" if the["loai"] == "gop" else "cho_phep"}

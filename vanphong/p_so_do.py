@@ -9,6 +9,8 @@ import re
 from . import git_viec, goi_y_ai
 from .du_an import LoiDuAn
 from .p_mcp import _ds
+from .tim_lenh import co_chuong_trinh
+from .xet_lenh import goi_cai
 
 
 def xep_dot(ds: list[dict]) -> tuple[dict, dict]:
@@ -65,6 +67,48 @@ class PhanSoDo:
             raise LoiDuAn(f"{self.tv(moi)['ten']} đang trống trong lúc {self.tv(cu)['ten']} ôm nhiều việc làm được cùng lúc (việc {v['ma']}: {v['tieu_de']}). "
                           f"Giao bớt cho {moi}, hoặc đặt doi nếu việc đó thật sự cần kết quả của việc khác.")
         return kq
+
+    def kh_doc_can(self, web, may) -> list[dict]:
+        """Trình duyệt và phần mềm trưởng nhóm xin trong kế hoạch, để người dùng duyệt một lần. "co": đã bật, hay máy có sẵn."""
+        if not all(isinstance(x, dict) for x in [*(web or []), *(may or [])]):
+            raise LoiDuAn("can_trinh_duyet và can_phan_mem phải là danh sách, mỗi mục có đủ các trường đã khai.")
+        kq = []
+        for x in web or []:
+            t = self.tv(str(x.get("nguoi") or "").strip())
+            if not t or t["la_truong_nhom"]:
+                raise LoiDuAn(f"can_trinh_duyet: Không có nhân viên mã {x.get('nguoi')}.")
+            kq.append({"loai": "trinh_duyet", "nguoi": t["ma"], "ten": t["ten"], "de": str(x.get("de_lam_gi") or "")[:300], "co": bool(t["dung_chrome"])})
+        for x in may or []:
+            ten, goi, lenh = (str(x.get(k) or "").strip()[:300] for k in ("ten", "lenh_goi", "lenh_cai"))
+            if not ten:
+                raise LoiDuAn("can_phan_mem: mỗi phần mềm phải có ten.")
+            co = bool(goi) and co_chuong_trinh(goi)
+            if lenh and not co and not goi_cai(lenh, self.du_an["duong_dan"]):
+                raise LoiDuAn(f"can_phan_mem: lenh_cai của {ten} phải là một lệnh cài đơn giản bằng winget, npm hoặc pip, ví dụ "
+                              "winget install --id Gyan.FFmpeg -e. Không có trong ba kho đó thì để trống lenh_cai.")
+            kq.append({"loai": "phan_mem", "ten": ten, "de": str(x.get("de_lam_gi") or "")[:300], "lenh_cai": lenh, "co": co})
+        return kq
+
+    @staticmethod
+    def kh_chu_can(can: list[dict]) -> str:
+        """Mục "Cần dùng" trong bản chữ của kế hoạch, cho người phản biện, Trợ lý và sổ kế hoạch. Phải đứng cuối: thẻ duyệt cắt nó ra để vẽ ô tick."""
+        return "\n\nCần dùng\n" + "\n".join(
+            (f"- Trình duyệt cho {x['ten']}" if x["loai"] == "trinh_duyet" else f"- {x['ten']}") + f": {x['de']} "
+            + ("(đã có)" if x["co"] else "(chưa bật)" if x["loai"] == "trinh_duyet" else f"(chưa có, cài bằng: {x['lenh_cai']})" if x["lenh_cai"] else "(chưa có, bạn tự cài)")
+            for x in can) if can else ""
+
+    def kh_bat_can(self, can: list[dict], bo: set[int]) -> str:
+        """Người dùng vừa duyệt: bật trình duyệt cho đúng người, nhớ các gói được cài. Trả về lời báo cho trưởng nhóm."""
+        thieu = [(i, x) for i, x in enumerate(can) if not x["co"]]
+        for i, x in thieu:
+            if x["loai"] == "trinh_duyet" and i not in bo and self.tv(x["nguoi"]):
+                self.lenh_sua_thanh_vien({"ma": x["nguoi"], "dung_chrome": True})
+        cai = [x["lenh_cai"] for i, x in thieu if x["loai"] == "phan_mem" and x["lenh_cai"] and i not in bo]
+        self.db.dat_cd("cai_duyet", sorted(set().union(*(goi_cai(l, self.du_an["duong_dan"]) for l in cai))))
+        khong = [f"trình duyệt cho {x['ten']}" if x["loai"] == "trinh_duyet" else f"cài {x['ten']}" for i, x in thieu if i in bo]
+        return (("\n\nNgười dùng đã cho cài, app không hỏi lại nếu chạy đúng các lệnh này:\n" + "\n".join(f"- {l}" for l in cai)
+                 + "\nGhi lệnh vào muc_tieu của việc cần nó. Cài xong thì kết thúc lượt: từ lượt sau mới gọi được bằng tên.") if cai else "") \
+            + (f"\n\nNgười dùng không cho: {', '.join(khong)}. Tìm cách làm không cần tới, không được thì hỏi lại." if khong else "")
 
     def kh_chia_deu(self, ds: list[dict]) -> tuple[list, list[dict]]:
         """Trong một đợt mỗi người một việc: việc dư chuyển cho người cùng vai đang trống, sửa thẳng vào ds.

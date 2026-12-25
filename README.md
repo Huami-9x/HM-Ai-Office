@@ -26,7 +26,7 @@ Bấm vào ảnh để xem video khoảng một phút, có nhạc, quay trên b�
 ### App làm được gì
 **Đội và kế hoạch**
 - **Lập đội theo ngành:** phần mềm, SEO, marketing, kế toán… App gợi ý người, AI và model hợp từng vai, kèm lý do. Đổi được tên, vai, AI, model của từng người. Nút **Nhờ phân vai** để trưởng nhóm sắp lại đội.
-- **Duyệt kế hoạch trước khi làm:** trưởng nhóm hỏi lại bằng thẻ chọn (lựa chọn nên dùng đứng đầu), một AI khác hãng phản biện kế hoạch, rồi bạn đồng ý thì mới giao việc. Chỗ hai bên chưa thống nhất thì bạn chọn. Thẻ duyệt có **sơ đồ chia việc** (ai làm gì, việc nào làm cùng lúc, việc nào phải đợi); thiếu người thì bấm **Thêm 1 người**, app chia lại việc. Xong kế hoạch có **báo cáo hoàn thành**: đã làm gì, kiểm gì, bạn cần làm gì tiếp.
+- **Duyệt kế hoạch trước khi làm:** trưởng nhóm hỏi lại bằng thẻ chọn (lựa chọn nên dùng đứng đầu), một AI khác hãng phản biện kế hoạch, rồi bạn đồng ý thì mới giao việc. Chỗ hai bên chưa thống nhất thì bạn chọn. Thẻ duyệt có **sơ đồ chia việc** (ai làm gì, việc nào làm cùng lúc, việc nào phải đợi); thiếu người thì bấm **Thêm 1 người**, app chia lại việc. Kế hoạch ghi sẵn ai cần trình duyệt, cần cài gì, bạn duyệt một lần là xong. Xong kế hoạch có **báo cáo hoàn thành**: đã làm gì, kiểm gì, bạn cần làm gì tiếp.
 - **Sửa nhanh:** thấy lỗi thì nhắn trưởng nhóm, nó tìm đúng chỗ rồi giao thẳng người phụ trách, không lập lại cả kế hoạch, đỡ tốn lượt.
 - **Làm song song:** trưởng nhóm chia việc cho nhiều người làm cùng lúc; việc nào cần kết quả của người khác mới phải đợi. Mỗi việc có thư mục và nhánh Git riêng, nhân viên chỉ sửa tệp trong phạm vi được giao.
 - **Chạy nhiều dự án cùng lúc:** mỗi dự án có đội riêng, đổi qua lại thì dự án kia vẫn làm ở nền.
@@ -34,15 +34,15 @@ Bấm vào ảnh để xem video khoảng một phút, có nhạc, quay trên b�
 **Kiểm tra và an toàn**
 - **Nhiều lớp kiểm tra:** app chạy lệnh test, trưởng nhóm rà soát, người vai Kiểm thử chạy thử cuối mỗi giai đoạn. **Phòng Kiểm định** cho nhiều AI cùng rà toàn dự án, bàn với trưởng nhóm, rồi giao sửa và kiểm lại.
 - **Chỉ gộp khi bạn đồng ý:** thẻ "Đưa vào dự án chính" ghi bạn được gì, thử thế nào, rủi ro gì. Gộp xong mà test hỏng thì app tự hoàn tác.
-- **Tự duyệt ba mức:** Tắt (hỏi bạn), Bật (lệnh trong dự án chạy luôn), Trợ lý (bạn vắng 1 phút thì Trợ lý đọc rồi quyết thay). Việc nhạy cảm như xóa tệp hệ thống, tải phần mềm từ mạng, gửi dữ liệu ra ngoài, mật khẩu, thanh toán thì luôn chờ bạn.
+- **Tự duyệt ba mức:** Tắt (hỏi bạn), Bật (lệnh trong dự án chạy luôn), Trợ lý (bạn vắng 1 phút thì Trợ lý đọc rồi quyết thay). Việc nhạy cảm như xóa tệp hệ thống, chạy bộ cài lạ, gửi dữ liệu ra ngoài, mật khẩu, thanh toán thì luôn chờ bạn. Có sổ xem lại Trợ lý đã duyệt gì, vì sao.
 - **Hỏi lại trước khi xóa:** mọi thao tác xóa, hủy, đóng dự án, dừng cả nhóm đều hỏi một lần nữa.
 - **Quay lại mốc cũ:** mỗi việc giữ 40 mốc, dự án chính có mốc sau mỗi lần gộp. Mất điện giữa chừng thì bấm **Làm tiếp**.
 
 **Theo dõi**
 - **Sáu bố cục:** Văn phòng, Văn phòng cổ điển, Trò chuyện, Dòng thời gian, **Văn phòng 3D** (mỗi người trong đội là một nhân vật, chọn được trong 42 nhân vật, ánh sáng đổi được theo giờ trong ngày), **Sơ đồ việc** (các việc nối nhau như sơ đồ luồng, thấy việc nào đang chạy, việc nào đợi, kèm ô báo cáo cuối mỗi kế hoạch). Thẻ cần bạn quyết tự bung ra to, rõ ở mọi bố cục, kể cả ảnh AI cần bạn xem.
 - **Nhiều chủ đề màu:** sáng, tối, ba chủ đề họa tiết Việt Nam (Đông Hồ, Đông Sơn, Phố Hội) và ba chủ đề họa tiết Trung Quốc (Thủy mặc, Cung đình, Thanh Hoa), mỗi cái có bản đêm.
-- **Hạn mức:** thấy lượt còn lại của từng AI (5 giờ, tuần), DeepSeek thì thấy tiền đã xài và còn lại. Gần hết thì hỏi đổi, hết hẳn thì chuyển sang AI dự phòng bạn đã chọn.
-- **Trợ lý nổi:** xem mọi dự án tới đâu (không tốn lượt), tra cứu, hỏi thẳng một nhân viên vì sao lâu rồi tóm tắt cho bạn, soạn tin gửi trưởng nhóm, soạn kỹ năng mới. Trợ lý chỉ hỏi và xem, không giao việc.
+- **Hạn mức:** thấy lượt còn lại của từng AI (5 giờ, tuần), DeepSeek thì thấy tiền đã xài và còn lại. Gần hết thì hỏi đổi, hết hẳn thì chuyển sang AI dự phòng bạn đã chọn, hoặc bấm đợi để có lượt lại app tự làm tiếp.
+- **Trợ lý nổi:** xem mọi dự án tới đâu (không tốn lượt), tra cứu, hỏi thẳng một nhân viên vì sao lâu rồi tóm tắt cho bạn, soạn tin gửi trưởng nhóm, soạn kỹ năng mới, viết báo cáo khi chính app bị lỗi. Trợ lý chỉ hỏi và xem, không giao việc.
 - **Thông báo Windows**, ảnh đại diện theo chức danh (42 ảnh), gửi ảnh vào chat.
 
 **Nhớ và học**
@@ -76,7 +76,7 @@ Bấm vào ảnh để xem video khoảng một phút, có nhạc, quay trên b�
    ```
    Muốn chắc tệp zip không bị ai sửa: mở PowerShell ở thư mục chứa tệp, chạy lệnh dưới (đổi số phiên bản), rồi so mã in ra với dòng `sha256` cạnh tệp trên trang Releases. Khác nhau thì đừng cài.
    ```powershell
-   Get-FileHash .\HM-Ai-Office-2.7.0.zip
+   Get-FileHash .\HM-Ai-Office-2.8.0.zip
    ```
 2. Bấm đúp `cai-dat.bat`, chờ tới khi báo "Xong". Windows có thể hỏi trước khi chạy tệp tải từ mạng.
 3. Mở app bằng biểu tượng **HM Ai Office** trên Desktop.
@@ -161,7 +161,7 @@ Click the image to watch the one-minute video (with music), recorded on the **Ta
 ### What it does
 **Team and planning**
 - **Industry-based teams:** software, SEO, marketing, accounting and more. The app suggests people, an AI and a model for each role, with a reason. You can change anyone's name, role, AI and model. **Nhờ phân vai** (Suggest roles) lets the lead rearrange the team.
-- **Approve the plan first:** the lead asks follow-up questions as choice cards (the recommended option first), has an AI from another vendor challenge the plan, and assigns work only after you approve. Where the two disagree, you choose. The approval card draws a **task map** (who does what, what runs in parallel, what has to wait); if the team is short-handed, click **Thêm 1 người** (Add 1 person) and the app splits the work again. A **completion report** at the end says what was done, what was checked and what you should do next.
+- **Approve the plan first:** the lead asks follow-up questions as choice cards (the recommended option first), has an AI from another vendor challenge the plan, and assigns work only after you approve. Where the two disagree, you choose. The approval card draws a **task map** (who does what, what runs in parallel, what has to wait); if the team is short-handed, click **Thêm 1 người** (Add 1 person) and the app splits the work again. The plan also lists who needs the browser and what has to be installed, so you approve it all at once. A **completion report** at the end says what was done, what was checked and what you should do next.
 - **Quick fixes:** report a bug to the lead and it finds the exact spot and hands it to the right person, without a whole new plan, which saves usage.
 - **Parallel work:** the lead splits work so as many people as possible work at once; only tasks that need someone else's result wait. Each task has its own folder and Git branch, and staff may only edit files in their assigned scope.
 - **Several projects at once:** each project has its own team and keeps working in the background while you switch.
@@ -169,15 +169,15 @@ Click the image to watch the one-minute video (with music), recorded on the **Ta
 **Checks and safety**
 - **Layered checks:** the app runs your tests, the lead reviews, and a tester role tries the result at the end of each stage. The **Audit room** lets several AIs review the whole project, discuss findings with the lead, then fix and re-check.
 - **Nothing merges without you:** the merge card says what you get, how to try it and the risks. If tests fail after a merge, the app rolls it back.
-- **Three auto-approve levels:** Off (asks you), On (commands inside the project run directly), Assistant (after 1 minute without you, the assistant reads and decides). Sensitive actions such as deleting system files, downloading software, sending data out, passwords and payments always wait for you.
+- **Three auto-approve levels:** Off (asks you), On (commands inside the project run directly), Assistant (after 1 minute without you, the assistant reads and decides). Sensitive actions such as deleting system files, running unknown installers, sending data out, passwords and payments always wait for you. A log shows what the assistant approved and why.
 - **Confirm before deleting:** every delete, cancel, close-project and stop-all action asks once more.
 - **Roll back:** each task keeps 40 checkpoints, and the main project gets one after each merge. After a power cut, click **Làm tiếp** (Continue).
 
 **Monitoring**
 - **Six layouts:** Office, Classic office, Chat, Timeline, **3D office** (every team member is a character you pick from 42, and the lighting can follow the time of day) and **Task map** (tasks linked like a flow chart, showing what is running and what is waiting, with a report box at the end of each plan). Cards that need your decision pop up large in every layout, including images the AI wants you to look at.
 - **Color themes:** light, dark, three Vietnamese-style themes (Dong Ho woodcut, Dong Son bronze drum, Hoi An old town) and three Chinese-style themes (Ink wash, Imperial, Blue-and-white porcelain), each with a night version.
-- **Usage limits:** see each AI's remaining usage (5-hour and weekly), and for DeepSeek the money spent and left. Near the limit the app offers to switch; at the limit it moves to the backup AI you chose.
-- **Floating assistant:** shows how every project is doing (no usage cost), looks things up, asks a staff member directly why a step is slow and sums up the answer, drafts messages to the lead and drafts new skills. The assistant only asks and reads; it never assigns work.
+- **Usage limits:** see each AI's remaining usage (5-hour and weekly), and for DeepSeek the money spent and left. Near the limit the app offers to switch; at the limit it moves to the backup AI you chose, or waits and continues by itself once usage resets.
+- **Floating assistant:** shows how every project is doing (no usage cost), looks things up, asks a staff member directly why a step is slow and sums up the answer, drafts messages to the lead, drafts new skills and writes a report when the app itself has errors. The assistant only asks and reads; it never assigns work.
 - **Windows notifications**, avatars by job title (42 images), images in chat.
 
 **Memory and learning**
@@ -211,7 +211,7 @@ Click the image to watch the one-minute video (with music), recorded on the **Ta
    ```
    To make sure the zip has not been tampered with, open PowerShell in its folder, run the command below (change the version), and compare the output with the `sha256` shown next to the file on the Releases page. If they differ, do not install it.
    ```powershell
-   Get-FileHash .\HM-Ai-Office-2.7.0.zip
+   Get-FileHash .\HM-Ai-Office-2.8.0.zip
    ```
 2. Double-click `cai-dat.bat` and wait until it says "Xong" (done). Windows may ask for confirmation before running a downloaded file.
 3. Open the app with the **HM Ai Office** icon on your desktop.

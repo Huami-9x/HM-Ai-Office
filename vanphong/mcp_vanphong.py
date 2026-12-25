@@ -73,6 +73,16 @@ CONG_CU = {
                                                                                             "bỏ trống thì đợi xong mọi giai đoạn trước"},
                       "pham_vi": {**DS, "description": "tệp hoặc mẫu tệp được sửa; hai việc làm cùng lúc không được trùng"}},
                       "required": ["ten", "nguoi", "giai_doan", "pham_vi"]}},
+         "can_trinh_duyet": {"type": "array", "description": "nhân viên phải mở trang web để làm việc của mình (tạo ảnh, tạo video, tra cứu, tải tệp trên web) mà danh sách đội "
+                                                             "chưa ghi 'dùng được trình duyệt'. Người dùng duyệt kế hoạch thì app tự bật",
+                             "items": {"type": "object", "properties": {"nguoi": {**S, "description": "mã nhân viên"}, "de_lam_gi": {**S, "description": "lời thường, dưới 15 từ"}},
+                                       "required": ["nguoi", "de_lam_gi"]}},
+         "can_phan_mem": {"type": "array", "description": "mọi phần mềm, thư viện cài vào máy mà kế hoạch cần để làm và thử, kể cả thứ máy có rồi. Người dùng duyệt thì đội được chạy đúng các lệnh cài này, không bị hỏi lại",
+                          "items": {"type": "object", "properties": {
+                              "ten": {**S, "description": "tên người dùng nhận ra, ví dụ FFmpeg"}, "de_lam_gi": {**S, "description": "lời thường, dưới 15 từ"},
+                              "lenh_goi": {**S, "description": "tên lệnh để app kiểm máy có chưa, ví dụ ffmpeg; thư viện thì để trống"},
+                              "lenh_cai": {**S, "description": "một lệnh winget, npm hoặc pip, ví dụ 'winget install --id Gyan.FFmpeg -e'. Tra đúng mã gói trước. Không có trong ba kho này thì để trống, người dùng tự cài"}},
+                              "required": ["ten", "de_lam_gi", "lenh_goi", "lenh_cai"]}},
          "tra_loi_phan_bien": {"type": "array", "description": "chỉ khi trình lại sau góp ý của người phản biện: trả lời từng góp ý. "
                                                                "sua: đã sửa trong bản này; giu: giữ nguyên, ly_do nói vì sao (người dùng sẽ đọc)",
                                "items": {"type": "object", "properties": {"ma": S, "quyet_dinh": {"type": "string", "enum": ["sua", "giu"]}, "ly_do": S},

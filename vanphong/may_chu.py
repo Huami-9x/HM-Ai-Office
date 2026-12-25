@@ -212,10 +212,15 @@ def tao_may_chu(loi, token: str, cong: int = 0) -> MayChu:
                 return self._json({"ok": False, "loi": "Dữ liệu gửi lên không hợp lệ."}, 400)
             if not isinstance(d, dict):
                 return self._json({"ok": False, "loi": "Dữ liệu gửi lên không hợp lệ."}, 400)
-            if duong == "/api/noi-bo/mcp":
-                return self._json(loi.xu_ly_mcp(ma_kn, str(d.get("cong_cu", "")), d.get("tham_so") or {}))
-            if duong == "/api/noi-bo/xin-quyen":
-                return self._json(loi.xu_ly_xin_quyen(ma_kn, str(d.get("tool_name", "")), d.get("input") or {}))
+            if noi_bo:
+                try:
+                    kq = loi.xu_ly_mcp(ma_kn, str(d.get("cong_cu", "")), d.get("tham_so") or {}) if duong == "/api/noi-bo/mcp" else \
+                        loi.xu_ly_xin_quyen(ma_kn, str(d.get("tool_name", "")), d.get("input") or {})
+                except Exception as e:
+                    loi.ghi_loi_app(f"AI gọi {d.get('cong_cu') or 'xin quyền'}", e)
+                    chu = f"App gặp lỗi ({type(e).__name__}), không phải lỗi của bạn. Đừng thử lại nhiều lần; báo lại trong câu trả lời."
+                    kq = {"text": chu, "loi": True, "cho_phep": False, "ly_do": chu}
+                return self._json(kq)
             self._json(loi.xu_ly(str(d.pop("lenh", "")), d))
 
     may = MayChu(("127.0.0.1", cong), XuLy)
